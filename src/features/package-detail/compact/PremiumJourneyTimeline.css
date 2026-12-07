@@ -1,0 +1,272 @@
+/*
+ * Premium Journey Timeline
+ * Scoped styles only. Do not style the existing right-side itinerary panel.
+ * Approved design source: Enchanting_B2B_Premium_Journey_Timeline_Interactive.html
+ */
+.pjt-sidebar {
+  --pjt-forest: #14623d;
+  --pjt-gold: #c59b54;
+  --pjt-paper: #fcfcfa;
+  --pjt-art-opacity: .75;
+  /* Tune from 0 to .25 without editing markup */
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 24px 15px 26px 12px;
+  overflow: hidden;
+  border-right: 1px solid #e2e9e1;
+  background-color: var(--pjt-paper);
+}
+
+.pjt-sidebar *,
+.pjt-sidebar *::before,
+.pjt-sidebar *::after {
+  box-sizing: border-box;
+}
+
+/* Original, subdued heritage watercolor texture, below the entire sidebar UI.
+   Optional: remove this pseudo-element if your brand review prefers plain ivory. */
+.pjt-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--pjt-art-opacity);
+  background-image: url('/itinerary-assets/heritage-journey-illustration.webp');
+  background-size: auto 100%;
+  background-position: 73% 100%;
+  background-repeat: no-repeat;
+}
+
+.pjt-sidebar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .77), rgba(255, 255, 255, .37) 45%, rgba(255, 255, 255, .55));
+}
+
+.pjt-caption {
+  margin: 0 0 12px 13px;
+  color: #a27c45;
+  font: 800 10px/1.5 Arial, Helvetica, sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.pjt-timeline {
+  position: relative;
+  min-width: 0;
+}
+
+.pjt-track,
+.pjt-progress {
+  position: absolute;
+  left: 22px;
+  top: var(--pjt-track-top, 44px);
+  width: 4px;
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.pjt-track {
+  height: var(--pjt-track-height, 0px);
+  background: #d9dfd6;
+}
+
+.pjt-progress {
+  height: var(--pjt-progress-height, 0px);
+  background: linear-gradient(180deg, var(--pjt-gold), #168050);
+  transition: height 900ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.pjt-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 89px;
+}
+
+.pjt-node-slot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: 0 0 44px;
+}
+
+.pjt-node {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #c7d0c5;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pjt-row--visited .pjt-node {
+  background: #69a681;
+  border-color: #69a681;
+}
+
+.pjt-row--selected .pjt-node {
+  opacity: 0;
+}
+
+.pjt-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #eff3ed;
+  color: #284737;
+  text-align: left;
+  font-family: Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pjt-day:hover:not(.pjt-day--selected) {
+  border-color: #afcbb9;
+  background: #e8f0e7;
+}
+
+.pjt-day--selected {
+  background: linear-gradient(110deg, #176b43, #0d5233);
+  color: #fff;
+  box-shadow: 0 4px 12px #0d4e322b;
+}
+
+.pjt-day-number {
+  flex: 0 0 49px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pjt-day-label {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pjt-dot {
+  position: absolute;
+  z-index: 5;
+  left: 24px;
+  top: var(--pjt-dot-top, 44px);
+  width: 22px;
+  height: 22px;
+  border: 3px solid #e7cf98;
+  border-radius: 50%;
+  background: #12663f;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px var(--pjt-paper), 0 3px 12px #12563755;
+  transition: top 900ms cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+.pjt-dot::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 2px solid #339e69;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.pjt-dot--pulsing::before {
+  animation: pjt-pulse 1.7s ease-out infinite;
+}
+
+.pjt-dot::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pjt-dot--pulsing::after {
+  animation: pjt-blink 1.7s ease-in-out infinite;
+}
+
+@keyframes pjt-pulse {
+  0% {
+    opacity: .8;
+    transform: scale(.5);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes pjt-blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .16;
+  }
+}
+
+.pjt-day:focus-visible {
+  outline: 3px solid #cb9f5f;
+  outline-offset: 2px;
+}
+
+@media (max-width: 660px) {
+  .pjt-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid #e2e9e1;
+    padding: 18px 14px;
+  }
+
+  .pjt-row {
+    min-height: 67px;
+  }
+
+  .pjt-day {
+    min-height: 58px;
+    padding: 10px;
+  }
+
+  .pjt-day-label {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pjt-dot,
+  .pjt-progress,
+  .pjt-day {
+    transition: none !important;
+  }
+
+  .pjt-dot::before,
+  .pjt-dot::after {
+    animation: none !important;
+  }
+}
