@@ -30,9 +30,11 @@ function isPublicPackage(value: unknown): value is PublicPackage {
 }
 
 async function getJson(url: URL): Promise<unknown> {
+  const publicKey = String(import.meta.env.VITE_CRM_API_PUBLISHABLE_KEY ?? '').trim();
+  if (!publicKey) throw new Error('CRM API publishable key is not configured.');
   const response = await fetch(url.toString(), {
     method: 'GET',
-    headers: { Accept: 'application/json' },
+    headers: { Accept: 'application/json', apikey: publicKey },
     credentials: 'omit',
     cache: 'no-store',
   });
@@ -45,7 +47,7 @@ export class HostingerCrmPackageRepository implements PackageRepository {
   private readonly base = getApiBase();
 
   async listPublishedPackages(query: PackageQuery = {}): Promise<PublicPackage[]> {
-    const url = new URL(this.base + '/api/portal/packages');
+    const url = new URL(this.base + '/functions/v1/portal-public-packages');
     url.searchParams.set('offset', String(Math.max(0, query.offset ?? 0)));
     url.searchParams.set('limit', String(Math.max(0, Math.min(100, query.limit ?? 100))));
     if (query.search?.trim()) url.searchParams.set('search', query.search.trim());
@@ -61,7 +63,8 @@ export class HostingerCrmPackageRepository implements PackageRepository {
   async getPublishedPackageBySlug(slug: string): Promise<PublicPackage | undefined> {
     const normalized = slug.trim().toLowerCase();
     if (!/^[a-z0-9-]+$/.test(normalized)) return undefined;
-    const url = new URL(this.base + '/api/portal/packages/' + encodeURIComponent(normalized));
+    const url = new URL(this.base + '/functions/v1/portal-public-packages');
+    url.searchParams.set('slug', normalized);
     const result = await getJson(url) as PackageEnvelope | undefined;
     if (!result) return undefined;
     const pkg = 'package' in result ? result.package : result;
