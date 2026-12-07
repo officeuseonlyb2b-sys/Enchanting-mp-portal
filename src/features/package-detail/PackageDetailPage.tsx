@@ -36,7 +36,8 @@ const pricingPreviewOptions: PricingOptions = {
 export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
   const params = useParams<{ slug?: string }>();
   const slug = (slugOverride ?? params.slug)?.toLowerCase();
-  const pricingPreview = true;
+  // Real CRM packages must never display demo pricing or imply agent authorization.
+  const pricingPreview = !isCrmIntegrationEnabled();
   const [pkg, setPackage] = useState<PublicPackage | undefined>(() =>
     isCrmIntegrationEnabled() ? undefined : getPublicPackageBySlug(slug)
   );
@@ -124,7 +125,7 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
       packageData={pkg}
       media={media}
       isDemoBanner={isDemoBanner}
-      agentAuthorized={pricingPreview}
+      agentAuthorized={false}
       previewMode={pricingPreview}
       pricingOptions={pricingPreview ? pricingPreviewOptions : undefined}
     />

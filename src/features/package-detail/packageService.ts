@@ -30,6 +30,7 @@ import {
   getActiveProjectRef,
 } from '../../lib/supabaseClient';
 import { SupabaseCrmPackageRepository } from './supabaseCrmRepository';
+import { HostingerCrmPackageRepository } from './hostingerCrmRepository';
 
 // ─── Local synchronous helpers (always from local JSON) ───────────────────────
 
@@ -107,6 +108,12 @@ class MissingCredentialsCrmPackageRepository implements PackageRepository {
 function buildActiveRepository(): PackageRepository {
   if (!isCrmIntegrationEnabled()) {
     return localMockPackageRepository;
+  }
+
+  // Prefer the Hostinger VPS-backed CRM API when explicitly configured.
+  // Existing Supabase behavior remains available for legacy environments.
+  if (String(import.meta.env.VITE_CRM_API_BASE_URL ?? '').trim()) {
+    return new HostingerCrmPackageRepository();
   }
 
   const projectRef = getActiveProjectRef();
