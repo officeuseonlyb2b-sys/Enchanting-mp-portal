@@ -13,26 +13,27 @@ Status: **frontend adapter implemented on this branch; Hostinger API and deploym
 
 ```dotenv
 VITE_USE_CRM_PACKAGES=true
-VITE_CRM_API_BASE_URL=https://YOUR-APPROVED-CRM-API-HOST
+VITE_CRM_API_BASE_URL=https://crm-api.enchantingmp.com
+VITE_CRM_API_PUBLISHABLE_KEY=YOUR_VPS_PUBLIC_ANON_OR_PUBLISHABLE_KEY
 ```
 
 Do not set the URL to the bare VPS IP unless it has a verified HTTPS certificate. A `VITE_` variable is public and must NEVER contain passwords, DB URLs, tokens, service keys or SSH credentials.
 
 If `VITE_CRM_API_BASE_URL` is configured, the portal uses the VPS package adapter; otherwise the prior Supabase code path is preserved. CRM mode does not silently use sample packages when the API is unavailable.
 
-## Required public read endpoints (to implement on the VPS)
+## Read-only package endpoint (VPS Edge Function source prepared; not yet deployed)
 
-`GET /api/portal/packages?offset=0&limit=100&search=...`
+`GET /functions/v1/portal-public-packages?offset=0&limit=100&search=...`
 
 Response: `{"packages":[PublicPackage, ...]}` or a bare array. Return ONLY `status: "published"` records and paginate safely.
 
-`GET /api/portal/packages/:slug`
+`GET /functions/v1/portal-public-packages?slug=your-package-slug`
 
 Response: `{"package":PublicPackage}` or bare `PublicPackage`; 404 if missing/unpublished. Slug lowercase alphanumeric and hyphens. All responses should send `Content-Type: application/json`, apply an explicit allowlist of public fields, and use restrictive CORS for the portal domain.
 
 `PublicPackage` is the existing type in `src/features/package-detail/types.ts`. Mandatory fields: `schemaVersion, code, slug, title, durationDays, durationNights, nightsDerived, routeRaw, highlights, itineraries, inclusions, exclusions, facts, publicNotes, media, status, source, reviewFlags`.
 
-The server must **not** include supplier net amounts, cost breakdowns, agent secrets, margin, commission, private notes, or unpublished revisions. Never expose the raw CRM record as-is. Only approved brochures should be eligible.
+The client sends the VPS public `apikey` header; it must correspond to the VPS gateway, not an unrelated hosted Supabase project. The server must **not** include supplier net amounts, cost breakdowns, agent secrets, margin, commission, private notes, or unpublished revisions. Never expose the raw CRM record as-is. Only approved brochures should be eligible.
 
 ## Secure trade pricing — backend still required
 
@@ -43,7 +44,7 @@ Publishing must be an authenticated and authorized CRM action that checks the in
 ## Deployment checklist
 
 1. Confirm the Hostinger VPS API repository/SSH or deployment connector, current live routes, PostgreSQL schema and backup.
-2. Implement and test the public endpoints above **in the existing VPS backend**, using migrations reviewed for the real PostgreSQL database (not the Supabase migrations by assumption).
+2. Deploy and test `supabase/functions/portal-public-packages/index.ts` in the existing VPS Edge Functions runtime and add its path to **both** Traefik layers; no DB migration should be assumed necessary.
 3. Add protected agent price-options and exact price-lookup API and real agent authentication; do not ship production before these checks pass.
 4. Verify CORS, TLS, rate limits, logs, publication permissions, backup/restore and rollback.
 5. Configure the HTTPS API base URL, build Portal, and test CRM publish → package URL → public content → agent login → exact price.
