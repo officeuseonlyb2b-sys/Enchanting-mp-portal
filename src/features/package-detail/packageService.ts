@@ -25,11 +25,10 @@ import {
   type PackageRepository,
 } from './packageRepository';
 import {
-  getSupabaseClient,
   isCrmIntegrationEnabled,
   getActiveProjectRef,
 } from '../../lib/supabaseClient';
-import { SupabaseCrmPackageRepository } from './supabaseCrmRepository';
+import { createPublicCrmPackageRepository } from './publicCrmPackageRepository';
 
 // ─── Local synchronous helpers (always from local JSON) ───────────────────────
 
@@ -109,22 +108,17 @@ function buildActiveRepository(): PackageRepository {
     return localMockPackageRepository;
   }
 
+  // Public Portal users are anonymous. The portal_packages table intentionally
+  // blocks direct anon SELECT via RLS. Use the CRM's published-only, public-field
+  // projection Edge Function; never fall back to mock records on an API error.
   const projectRef = getActiveProjectRef();
-  const client = getSupabaseClient();
-  if (!client) {
-    console.error(
-      `[packageService] CRM integration requested (VITE_USE_CRM_PACKAGES=true), but Supabase ` +
-      `credentials (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY) are missing. ` +
-      `Target project: ${projectRef}. Live CRM reads cannot proceed. No silent fallback to local JSON.`
-    );
+  console.info("[packageService] Approved CRM package catalog enabled for project:", projectRef);
+  try {
+    return createPublicCrmPackageRepository();
+  } catch (error) {
+    console.error("[packageService] Public CRM package catalog configuration error:", error);
     return new MissingCredentialsCrmPackageRepository(projectRef);
   }
-
-  console.info(
-    `[packageService] Live CRM integration active — targeting Supabase project: ${projectRef}. ` +
-    `Querying portal_packages (publication_state = 'published').`
-  );
-  return new SupabaseCrmPackageRepository(client);
 }
 
 // Lazily initialized to allow env vars to settle at module load time.
