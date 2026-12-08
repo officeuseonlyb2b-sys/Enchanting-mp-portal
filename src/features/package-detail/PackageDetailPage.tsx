@@ -1,10 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams } from '../../router/Router';
-import {
-  getPublicPackageBySlug,
-  getPublishedPackageBySlug,
-} from './packageService';
-import { isCrmIntegrationEnabled } from '../../lib/supabaseClient';
+import { getPublishedPackageBySlug } from './packageService';
 import { resolvePackageBanner } from './mediaResolver';
 import type { PublicPackage } from './types';
 import { NotFoundPage } from '../../pages/NotFoundPage';
@@ -37,9 +33,7 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
   const params = useParams<{ slug?: string }>();
   const slug = (slugOverride ?? params.slug)?.toLowerCase();
   const pricingPreview = true;
-  const [pkg, setPackage] = useState<PublicPackage | undefined>(() =>
-    isCrmIntegrationEnabled() ? undefined : getPublicPackageBySlug(slug)
-  );
+  const [pkg, setPackage] = useState<PublicPackage | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(Boolean(slug));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [request, setRequest] = useState(0);

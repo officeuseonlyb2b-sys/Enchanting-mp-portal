@@ -31,6 +31,8 @@ export interface PackageSourceInfo {
   importMode: string;
 }
 
+export type PublicPricingAvailability = { status: string; hotelCategories: { category: string; available: boolean; label: string }[] };
+
 export interface PublicPackage {
   schemaVersion: number;
   code: string;
@@ -50,6 +52,7 @@ export interface PublicPackage {
   status: string;
   source: PackageSourceInfo;
   reviewFlags: string[];
+  pricingAvailability?: PublicPricingAvailability;
 }
 
 export interface ResolvedPhoto {

@@ -83,6 +83,12 @@ export function mapCrmRowToPublicPackage(row: CrmPortalPackageRow): PublicPackag
       importMode: p.source?.importMode ?? 'crm',
     },
     reviewFlags: Array.isArray(p.reviewFlags) ? p.reviewFlags : [],
+    pricingAvailability: p.pricingAvailability && Array.isArray(p.pricingAvailability.hotelCategories) ? {
+      status: p.pricingAvailability.status,
+      hotelCategories: p.pricingAvailability.hotelCategories
+        .filter((entry) => typeof entry.category === "string")
+        .map((entry) => ({category: entry.category, available: entry.available === true, label: String(entry.label || "Price Not Available")})),
+    } : undefined,
   };
 }
 

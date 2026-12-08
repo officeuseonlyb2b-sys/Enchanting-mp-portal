@@ -66,6 +66,7 @@ export interface CrmPublicPayload {
     importMode: string;
   };
   reviewFlags: string[];
+  pricingAvailability?: { status: string; hotelCategories: { category: string; available: boolean; label: string }[] };
 }
 
 /**
