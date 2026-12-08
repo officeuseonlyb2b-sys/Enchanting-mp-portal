@@ -5,6 +5,7 @@ import { offeringsNavigation } from "../data/navigation";
 import { discoverThemes } from "../data/themes";
 import { getDestination } from "../data/destinations";
 import { listPublishedPackages } from "../features/package-detail/packageService";
+import { isCrmIntegrationEnabled } from "../lib/supabaseClient";
 import type { PublicPackage } from "../features/package-detail/types";
 import type { PackageCategory, TravelPackage } from "../types";
 import {
@@ -93,7 +94,7 @@ export function PackagesPage() {
     setPilotLoading(true);
     setPilotError(null);
 
-    void listPublishedPackages({ offset: 0, limit: 12 })
+    void listPublishedPackages({ offset: 0, limit: 100 })
       .then((result) => {
         if (active) setPilotPackages(result);
       })
@@ -130,6 +131,7 @@ export function PackagesPage() {
       categories={allFilters}
       activeCategory={category}
       pilotPackages={pilotPackages}
+      pilotIsCrmLive={isCrmIntegrationEnabled()}
       pilotLoading={pilotLoading}
       pilotError={pilotError}
       onRetryPilotPackages={() => setPilotRequest((request) => request + 1)}
