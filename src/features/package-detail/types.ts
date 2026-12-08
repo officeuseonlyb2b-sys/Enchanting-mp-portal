@@ -32,6 +32,11 @@ export interface PackageSourceInfo {
 }
 
 export interface PublicPackage {
+  /** Public availability flags only. No prices, supplier costs or markup. */
+  pricingAvailability?: {
+    status: "partial-or-ready" | "price-on-request";
+    hotelCategories: Array<{ category: string; available: boolean; label: string }>;
+  };
   schemaVersion: number;
   code: string;
   slug: string;
