@@ -105,6 +105,11 @@ function PilotPackageCard({ pkg, onNavigate }: { pkg: PublicPackage; onNavigate?
         <p className="op-package-summary">
           {pkg.highlights[0] ?? `A comprehensive ${pkg.durationDays}-day trade-ready journey with complete day-by-day programme.`}
         </p>
+        {pkg.pricingAvailability?.hotelCategories.some((item) => !item.available) && (
+          <p className="op-package-summary" aria-label="Hotel categories with unavailable prices">
+            Price Not Available: {pkg.pricingAvailability.hotelCategories.filter((item) => !item.available).map((item) => item.category).join(", ")}
+          </p>
+        )}
         <div className="op-package-bottom" style={{ alignItems: 'center' }}>
           <UiLink onNavigate={onNavigate} to={`/packages/${pkg.slug}`} style={{ fontWeight: 700, fontSize: '12px', color: 'var(--op-forest, #285C41)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             View Programme Itinerary <Icon name="arrow" size={13}/>
