@@ -26,13 +26,18 @@ export class PublicCrmPackageRepository implements PackageRepository {
 
   private async request(searchParams: URLSearchParams): Promise<PublicCatalogResponse | null> {
     const uri = this.endpoint + (searchParams.size ? "?" + searchParams.toString() : "");
+    // Legacy anon keys are JWTs; newer sb_publishable_* keys are not. Kong
+    // receives the public apikey in both cases. Never send a made-up Bearer
+    // token or a privileged service-role key from the browser.
+    const headers: Record<string,string> = {
+      apikey: this.publishableKey,
+      Accept: "application/json",
+    };
+    if (this.publishableKey.split(".").length === 3)
+      headers.Authorization = "Bearer " + this.publishableKey;
     const response = await fetch(uri, {
       method: "GET",
-      headers: {
-        apikey: this.publishableKey,
-        Authorization: "Bearer " + this.publishableKey,
-        Accept: "application/json",
-      },
+      headers,
       cache: "no-store",
     });
     if (response.status === 404 && searchParams.has("slug")) return null;
