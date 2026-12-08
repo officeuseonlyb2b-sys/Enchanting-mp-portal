@@ -29,6 +29,7 @@ export type OfferingsPremiumViewProps = {
   categories: OfferingCategoryLink[];
   activeCategory: string;
   pilotPackages?: PublicPackage[];
+  pilotIsCrmLive?: boolean;
   pilotLoading?: boolean;
   pilotError?: string | null;
   onRetryPilotPackages?: () => void;
@@ -122,6 +123,7 @@ export function OfferingsPremiumView({
   categories,
   activeCategory,
   pilotPackages,
+  pilotIsCrmLive = false,
   pilotLoading = false,
   pilotError,
   onRetryPilotPackages,
@@ -192,10 +194,10 @@ export function OfferingsPremiumView({
           <section className="op-pilot-collection" aria-labelledby="op-pilot-heading" style={{ marginBottom: '56px' }}>
             <div className="op-section-heading">
               <div>
-                <p className="op-eyebrow">Verified Programme Itineraries</p>
-                <h2 id="op-pilot-heading">Featured <em>Immersive Journeys</em></h2>
+                <p className="op-eyebrow">{pilotIsCrmLive ? "Approved CRM Publications" : "Sample Programme Itineraries"}</p>
+                <h2 id="op-pilot-heading">{pilotIsCrmLive ? "Published" : "Featured"} <em>Immersive Journeys</em></h2>
               </div>
-              <span className="op-section-heading-aside">Full Excel-derived day-by-day programme pages</span>
+              <span className="op-section-heading-aside">{pilotIsCrmLive ? "Published packages from Enchanting CRM" : "Illustrative day-by-day programme pages"}</span>
             </div>
             {pilotLoading && <p role="status">Loading published journeys...</p>}
             {pilotError && (
