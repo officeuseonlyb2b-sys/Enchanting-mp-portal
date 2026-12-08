@@ -253,6 +253,11 @@ export function CompactPackageDetailView({
   onSubmitExactQuote,
 }: CompactPackageDetailViewProps) {
   const pkg = adaptCompactPackage(packageData, media);
+  const pricingAvailability = packageData && typeof packageData === 'object' && 'pricingAvailability' in packageData
+    ? (packageData as { pricingAvailability?: { status?: string; hotelCategories?: Array<{ category: string; available: boolean; label: string }> } }).pricingAvailability
+    : undefined;
+  const hotelCategories = Array.isArray(pricingAvailability?.hotelCategories) ? pricingAvailability.hotelCategories : [];
+
   const [activeSection, setActiveSection] = useState<NavSectionId>('highlights');
 
   // Accordion open states
@@ -515,6 +520,27 @@ export function CompactPackageDetailView({
 
         <section className="cpd-card cpd-section cpd-pricing" id="cpd-pricing">
           <div className="cpd-panel-heading"><h2>Pricing</h2></div>
+          {pricingAvailability && (
+            <div role="status" aria-label="Hotel category price availability" style={{ marginBottom: '1.25rem' }}>
+              <p style={{ margin: '0 0 0.8rem', fontWeight: 600 }}>
+                {pricingAvailability.status === 'price-on-request' ? 'Package Price on Request' : 'Hotel category pricing'}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+                {hotelCategories.map((option) => (
+                  <div key={option.category} style={{ padding: '0.9rem', border: '1px solid #d7ddd9', borderRadius: '0.7rem' }}>
+                    <strong>{option.category}</strong>
+                    <div style={{ marginTop: '0.4rem', fontSize: '0.9rem' }}>
+                      {option.available ? 'Price available to verified B2B agents' : 'Price Not Available'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p style={{ marginTop: '0.75rem', fontSize: '0.85rem' }}>
+                Rates depend on pax, vehicle, occupancy and travel dates. Missing options are not ₹0.
+                Please contact the trade desk for unavailable categories.
+              </p>
+            </div>
+          )}
           {agentAuthorized ? (
             <LuxuryTradeDeskPricing
               packageTitle={pkg.title}
