@@ -4,8 +4,8 @@
  * Single entry point for package data throughout the frontend.
  *
  * Data sources (controlled by feature flag VITE_USE_CRM_PACKAGES):
- *   false (default): LocalMockPackageRepository — reads from local JSON (safe, always works)
- *   true  (staging): SupabaseCrmPackageRepository — reads live CRM published packages
+ *   false (default): Rejects live package requests until the public CRM endpoint is configured; no demo fallback
+ *   true: PublicCrmPackageRepository — reads approved CRM publications only
  *
  * SAFETY & INTEGRATION RULES:
  *   - CRM integration is NEVER automatically active in production builds.
@@ -20,7 +20,6 @@
 import type { PublicPackage } from './types';
 import rawPackages from './data/public-packages.json';
 import {
-  localMockPackageRepository,
   type PackageQuery,
   type PackageRepository,
 } from './packageRepository';
@@ -105,7 +104,9 @@ class MissingCredentialsCrmPackageRepository implements PackageRepository {
 
 function buildActiveRepository(): PackageRepository {
   if (!isCrmIntegrationEnabled()) {
-    return localMockPackageRepository;
+    // CRM-only production rule: never show illustrative journeys when the
+    // verified published-package endpoint is not configured.
+    return new MissingCredentialsCrmPackageRepository(getActiveProjectRef());
   }
 
   // Public Portal users are anonymous. The portal_packages table intentionally
