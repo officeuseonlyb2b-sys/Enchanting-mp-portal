@@ -42,6 +42,7 @@ export class SupabaseCrmPackageRepository implements PackageRepository {
       .from(TABLE)
       .select(SELECT_FIELDS)
       .eq('publication_state', PUBLICATION_STATE_FILTER)
+      .order('id', { ascending: true })
       .range(offset, offset + limit - 1);
 
     const { data, error } = await req;

@@ -5,6 +5,7 @@ import { offeringsNavigation } from "../data/navigation";
 import { discoverThemes } from "../data/themes";
 import { getDestination } from "../data/destinations";
 import { listPublishedPackages } from "../features/package-detail/packageService";
+import { isCrmIntegrationEnabled } from "../lib/supabaseClient";
 import type { PublicPackage } from "../features/package-detail/types";
 import type { PackageCategory, TravelPackage } from "../types";
 import {
@@ -83,6 +84,7 @@ export function PackagesPage() {
   const params = useSearchParams();
   const navigate = useNavigate();
   const category = params.get("category") ?? "all";
+  const crmMode = isCrmIntegrationEnabled();
   const [pilotPackages, setPilotPackages] = useState<PublicPackage[]>([]);
   const [pilotLoading, setPilotLoading] = useState(true);
   const [pilotError, setPilotError] = useState<string | null>(null);
@@ -93,7 +95,21 @@ export function PackagesPage() {
     setPilotLoading(true);
     setPilotError(null);
 
-    void listPublishedPackages({ offset: 0, limit: 12 })
+    // CRM mode shows the published catalogue, not the twelve-item local preview.
+    // Page through the read-only repository to avoid silently truncating packages.
+    const loadPackages = async (): Promise<PublicPackage[]> => {
+      if (!crmMode) return listPublishedPackages({ offset: 0, limit: 12 });
+      const all: PublicPackage[] = [];
+      const pageSize = 100;
+      for (let offset = 0; offset < 10000; offset += pageSize) {
+        const page = await listPublishedPackages({ offset, limit: pageSize });
+        all.push(...page);
+        if (page.length < pageSize) return all;
+      }
+      throw new Error("Published catalogue exceeded the safe listing limit.");
+    };
+
+    void loadPackages()
       .then((result) => {
         if (active) setPilotPackages(result);
       })
@@ -111,9 +127,9 @@ export function PackagesPage() {
     return () => {
       active = false;
     };
-  }, [pilotRequest]);
+  }, [crmMode, pilotRequest]);
 
-  const filtered =
+  const filtered = crmMode ? [] :
     category === "all"
       ? packages
       : packages.filter(
@@ -127,8 +143,9 @@ export function PackagesPage() {
   return (
     <OfferingsPremiumView
       packages={cardData}
-      categories={allFilters}
-      activeCategory={category}
+      categories={crmMode ? [{ id: "all", label: "All Packages" }] : allFilters}
+      activeCategory={crmMode ? "all" : category}
+      crmMode={crmMode}
       pilotPackages={pilotPackages}
       pilotLoading={pilotLoading}
       pilotError={pilotError}
