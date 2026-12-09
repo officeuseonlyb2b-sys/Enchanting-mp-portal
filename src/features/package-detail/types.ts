@@ -36,6 +36,7 @@ export interface PublicPackage {
   code: string;
   slug: string;
   title: string;
+  overview?: string;
   durationDays: number;
   durationNights: number;
   nightsDerived: boolean;
