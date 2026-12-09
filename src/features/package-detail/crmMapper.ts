@@ -65,6 +65,7 @@ export function mapCrmRowToPublicPackage(row: CrmPortalPackageRow): PublicPackag
     code: p.code ?? '',
     slug: (p.slug ?? row.slug ?? '').toLowerCase(),
     title: p.title ?? '',
+    overview: p.overview,
     durationDays: typeof p.durationDays === 'number' ? p.durationDays : 0,
     durationNights: typeof p.durationNights === 'number' ? p.durationNights : 0,
     nightsDerived: Boolean(p.nightsDerived),
