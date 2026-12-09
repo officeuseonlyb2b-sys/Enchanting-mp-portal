@@ -82,11 +82,12 @@ function PackageCard({ pkg, onNavigate }: { pkg: OfferingCardData; onNavigate?: 
   );
 }
 
-function PilotPackageCard({ pkg, onNavigate }: { pkg: PublicPackage; onNavigate?: (href: string) => void }) {
-  const banner = resolvePackageBanner(pkg, import.meta.env.PROD);
+function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: PublicPackage; onNavigate?: (href: string) => void; crmPublished?: boolean }) {
+  // Live CRM content must never fall back to demo photography, even in dev mode.
+  const banner = resolvePackageBanner(pkg, crmPublished || import.meta.env.PROD);
   const routeStops = pkg.routeRaw.split(/\s*→\s*|\s+-\s+/).map((s) => s.trim()).filter(Boolean);
   const destinationsLabel = routeStops.slice(0, 4).join(" · ");
-  const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : 'heritage';
+  const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : crmPublished ? 'inbound' : 'heritage';
 
   return (
     <article className="op-package-card">
@@ -230,7 +231,7 @@ export function OfferingsPremiumView({
               {pilotLoading && <p role="status">Loading CRM published packages...</p>}
               {pilotError && <div role="alert"><p>{pilotError}</p>{onRetryPilotPackages && <button type="button" onClick={onRetryPilotPackages}>Retry</button>}</div>}
               {!pilotLoading && !pilotError && (pilotPackages?.length
-                ? <div className="op-package-grid">{pilotPackages.map(p=><PilotPackageCard key={p.slug} pkg={p} onNavigate={onNavigate}/>)}</div>
+                ? <div className="op-package-grid">{pilotPackages.map(p=><PilotPackageCard key={p.slug} pkg={p} onNavigate={onNavigate} crmPublished/>)}</div>
                 : <div className="op-empty">No published packages are available yet.</div>)}
             </>
           ) : (items.length
