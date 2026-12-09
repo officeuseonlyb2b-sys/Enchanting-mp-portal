@@ -47,6 +47,7 @@ export interface CrmPublicPayload {
   code: string;
   slug: string;
   title: string;
+  overview?: string;
   durationDays: number;
   durationNights: number;
   nightsDerived: boolean;
