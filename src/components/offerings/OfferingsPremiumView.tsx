@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode } from 'react';
 import { offeringsVisualConfig } from '../../config/offeringsVisualConfig';
 import type { PublicPackage } from '../../features/package-detail/types';
-import { getPackagePhotos } from '../../features/package-detail/photoMapping';
+import { resolvePackageBanner } from '../../features/package-detail/mediaResolver';
 import './premiumOfferings.css';
 
 /** A presentation model; the integration adapter maps the site's real TravelPackage here. */
@@ -29,6 +29,8 @@ export type OfferingsPremiumViewProps = {
   categories: OfferingCategoryLink[];
   activeCategory: string;
   pilotPackages?: PublicPackage[];
+  /** When true, the primary listing is the live, published CRM catalogue. */
+  crmMode?: boolean;
   pilotLoading?: boolean;
   pilotError?: string | null;
   onRetryPilotPackages?: () => void;
@@ -81,15 +83,15 @@ function PackageCard({ pkg, onNavigate }: { pkg: OfferingCardData; onNavigate?: 
 }
 
 function PilotPackageCard({ pkg, onNavigate }: { pkg: PublicPackage; onNavigate?: (href: string) => void }) {
-  const photos = getPackagePhotos(pkg);
-  const routeStops = pkg.routeRaw.split(/\s+-\s+/).map((s) => s.trim()).filter(Boolean);
+  const banner = resolvePackageBanner(pkg, import.meta.env.PROD);
+  const routeStops = pkg.routeRaw.split(/\s*→\s*|\s+-\s+/).map((s) => s.trim()).filter(Boolean);
   const destinationsLabel = routeStops.slice(0, 4).join(" · ");
   const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : 'heritage';
 
   return (
     <article className="op-package-card">
       <div className="op-package-image-wrap">
-        <img className="op-package-image" src={photos.hero.src} alt={photos.hero.alt} loading="lazy" />
+        <img className="op-package-image" src={banner.src} alt={banner.alt} loading="lazy" />
         <span className={`op-package-badge op-package-badge--${tone}`}>{pkg.code} · Detailed Itinerary</span>
       </div>
       <div className="op-package-body">
@@ -122,6 +124,7 @@ export function OfferingsPremiumView({
   categories,
   activeCategory,
   pilotPackages,
+  crmMode = false,
   pilotLoading = false,
   pilotError,
   onRetryPilotPackages,
@@ -188,7 +191,7 @@ export function OfferingsPremiumView({
           <div className="op-discovery-corner" aria-hidden="true">❀</div>
         </section>
 
-        {isAll && (pilotLoading || pilotError || pilotPackages) && (
+        {!crmMode && isAll && (pilotLoading || pilotError || pilotPackages) && (
           <section className="op-pilot-collection" aria-labelledby="op-pilot-heading" style={{ marginBottom: '56px' }}>
             <div className="op-section-heading">
               <div>
@@ -218,16 +221,26 @@ export function OfferingsPremiumView({
         )}
 
         <section className="op-main-collection" aria-labelledby="op-results-heading">
-          <div className="op-results-bar"><div><span className="op-results-number">{items.length}</span> {items.length === 1 ? 'programme' : 'programmes'} found <span className="op-results-sub">· real existing collection</span></div><div className="op-results-right">{!isAll && <span className="op-current-filter">Selected: {categories.find(c=>c.id === activeCategory)?.label ?? activeCategory}</span>}<span className="op-results-sorting">Advanced sorting arrives with filters</span></div></div>
+          <div className="op-results-bar"><div><span className="op-results-number">{crmMode ? (pilotPackages?.length ?? 0) : items.length}</span> {(crmMode ? (pilotPackages?.length ?? 0) : items.length) === 1 ? 'programme' : 'programmes'} found <span className="op-results-sub">· {crmMode ? 'published from CRM' : 'curated collection'}</span></div><div className="op-results-right">{!isAll && <span className="op-current-filter">Selected: {categories.find(c=>c.id === activeCategory)?.label ?? activeCategory}</span>}<span className="op-results-sorting">Advanced sorting arrives with filters</span></div></div>
           {config.features.showOptionalCollectionHeading && (
-            <div className="op-section-heading"><div><p className="op-eyebrow">Curated for the travel trade</p><h2 id="op-results-heading">Explore Our <em>Journeys</em></h2></div><span className="op-section-heading-aside">Handpicked routes across the heart of India</span></div>
+            <div className="op-section-heading"><div><p className="op-eyebrow">Curated for the travel trade</p><h2 id="op-results-heading">{crmMode ? "Published" : "Explore Our"} <em>Journeys</em></h2></div><span className="op-section-heading-aside">Handpicked routes across the heart of India</span></div>
           )}
-          {items.length ? <div className="op-package-grid">{firstCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div> : <div className="op-empty">No programmes in this category yet. <UiLink to="/packages" onNavigate={onNavigate}>View all journeys</UiLink></div>}
+          {crmMode ? (
+            <>
+              {pilotLoading && <p role="status">Loading CRM published packages...</p>}
+              {pilotError && <div role="alert"><p>{pilotError}</p>{onRetryPilotPackages && <button type="button" onClick={onRetryPilotPackages}>Retry</button>}</div>}
+              {!pilotLoading && !pilotError && (pilotPackages?.length
+                ? <div className="op-package-grid">{pilotPackages.map(p=><PilotPackageCard key={p.slug} pkg={p} onNavigate={onNavigate}/>)}</div>
+                : <div className="op-empty">No published packages are available yet.</div>)}
+            </>
+          ) : (items.length
+            ? <div className="op-package-grid">{firstCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div>
+            : <div className="op-empty">No programmes in this category yet. <UiLink to="/packages" onNavigate={onNavigate}>View all journeys</UiLink></div>)}
         </section>
 
         {config.features.showCustomJourneyBand && isAll && <section className="op-custom-band" aria-label="Custom itineraries"><div className="op-custom-art" aria-hidden="true"><svg viewBox="0 0 290 170" fill="none"><g stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"><path d="M14 143H272M35 138V67l21-31 20 31v71M41 67h30M51 138V85h10v53M34 89h44M99 138V49l33-34 35 34v89M106 50h54M115 138V74h37v64M117 69h37M128 34h10M179 138V74l26-29 26 29v64M185 75h40M197 138V94h14v44M241 138V99l14-20 14 20v39M7 151h278M69 141q25-20 36 4M168 149q25-29 50 0"/></g></svg></div><div className="op-custom-copy"><p className="op-eyebrow">For Our Trade Partners</p><h2>Custom Itineraries for<br/><em>Unique Traveller Needs</em></h2></div><div className="op-custom-action"><p>Looking for a customised itinerary, group departure or a special interest programme? Our team can craft the perfect Madhya Pradesh experience for your clients.</p><UiLink to="/create-query" onNavigate={onNavigate} className="op-custom-link">Discuss a Custom Journey <Icon name="arrow" size={16}/></UiLink></div></section>}
 
-        {remainingCollection.length > 0 && <section className="op-more-collection" aria-labelledby="op-more-heading"><div className="op-section-heading op-more-head"><div><p className="op-eyebrow">Featured Collections</p><h2 id="op-more-heading">More Journeys <em>to Explore</em></h2></div><p>From wildlife and living heritage to spiritual trails and special-interest programmes — explore more of our trade-ready collection.</p></div><div className="op-package-grid">{remainingCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div></section>}
+        {!crmMode && remainingCollection.length > 0 && <section className="op-more-collection" aria-labelledby="op-more-heading"><div className="op-section-heading op-more-head"><div><p className="op-eyebrow">Featured Collections</p><h2 id="op-more-heading">More Journeys <em>to Explore</em></h2></div><p>From wildlife and living heritage to spiritual trails and special-interest programmes — explore more of our trade-ready collection.</p></div><div className="op-package-grid">{remainingCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div></section>}
       </div>
     </div>
   );
