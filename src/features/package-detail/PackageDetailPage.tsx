@@ -5,7 +5,8 @@ import {
   getPublishedPackageBySlug,
 } from './packageService';
 import { isCrmIntegrationEnabled } from '../../lib/supabaseClient';
-import { resolvePackageBanner } from './mediaResolver';
+import { PACKAGE_BANNER_PLACEHOLDER, resolvePackageBanner } from './mediaResolver';
+import { usePublishedCrmBanner } from './usePublishedCrmBanner';
 import type { PublicPackage } from './types';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { CompactPackageDetailView } from './compact/CompactPackageDetailView';
@@ -85,16 +86,19 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
 
   const currentPackage = pkg?.slug.toLowerCase() === slug;
 
+  const authenticatedBannerSrc = usePublishedCrmBanner(pkg, isCrmIntegrationEnabled());
+
   const media = useMemo<CompactMediaOverrides>(() => {
     if (!pkg) return {};
     const bannerResolved = resolvePackageBanner(pkg, import.meta.env.PROD);
+    const crmStorageBanner = isCrmIntegrationEnabled() && Boolean(pkg.media.banner?.bucket);
     return {
       banner: {
-        src: bannerResolved.src,
+        src: crmStorageBanner ? (authenticatedBannerSrc || PACKAGE_BANNER_PLACEHOLDER) : bannerResolved.src,
         alt: bannerResolved.alt,
       },
     };
-  }, [pkg]);
+  }, [pkg, authenticatedBannerSrc]);
 
   const isDemoBanner = useMemo(() => {
     if (!pkg) return false;
