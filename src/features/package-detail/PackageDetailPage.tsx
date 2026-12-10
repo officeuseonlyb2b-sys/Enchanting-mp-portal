@@ -124,6 +124,7 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
       packageData={pkg}
       media={media}
       isDemoBanner={isDemoBanner}
+      crmPublished={isCrmIntegrationEnabled()}
       agentAuthorized={pricingPreview}
       previewMode={pricingPreview}
       pricingOptions={pricingPreview ? pricingPreviewOptions : undefined}

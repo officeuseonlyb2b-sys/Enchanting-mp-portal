@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode } from 'react';
 import { offeringsVisualConfig } from '../../config/offeringsVisualConfig';
 import type { PublicPackage } from '../../features/package-detail/types';
-import { resolvePackageBanner } from '../../features/package-detail/mediaResolver';
+import { PACKAGE_BANNER_PLACEHOLDER, resolvePackageBanner } from '../../features/package-detail/mediaResolver';
 import './premiumOfferings.css';
 
 /** A presentation model; the integration adapter maps the site's real TravelPackage here. */
@@ -92,7 +92,22 @@ function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: Publ
   return (
     <article className="op-package-card">
       <div className="op-package-image-wrap">
-        <img className="op-package-image" src={banner.src} alt={banner.alt} loading="lazy" />
+        <img
+          className="op-package-image"
+          src={banner.src}
+          alt={banner.alt}
+          loading="lazy"
+          onError={(event) => {
+            // Never silently substitute a different destination or a demo image.
+            // Show a neutral branded placeholder if the published Storage object
+            // cannot be loaded, so a broken-image icon is not shown to agents.
+            const img = event.currentTarget;
+            if (!img.dataset.crmBannerFallback) {
+              img.dataset.crmBannerFallback = '1';
+              img.src = PACKAGE_BANNER_PLACEHOLDER;
+            }
+          }}
+        />
         <span className={`op-package-badge op-package-badge--${tone}`}>{pkg.code} · Detailed Itinerary</span>
       </div>
       <div className="op-package-body">
