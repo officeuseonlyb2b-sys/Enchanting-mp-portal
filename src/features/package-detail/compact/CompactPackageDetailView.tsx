@@ -24,6 +24,8 @@ export type CompactPackageDetailViewProps = {
   media?: CompactMediaOverrides;
   /** Only for three existing pilot packages, if intentionally retaining current demo banner. */
   isDemoBanner?: boolean;
+  /** CRM-published packages use their saved Overview instead of imported source metadata. */
+  crmPublished?: boolean;
   /** Existing agent-login action; no UI-only fake authentication. */
   onAgentLogin?: () => void;
   /** Server-authorized pricing UI supplied by the separate future pricing integration. */
@@ -243,6 +245,7 @@ export function CompactPackageDetailView({
   packageData,
   media,
   isDemoBanner = false,
+  crmPublished = false,
   onAgentLogin,
   agentAuthorized = false,
   previewMode = false,
@@ -253,6 +256,17 @@ export function CompactPackageDetailView({
   onSubmitExactQuote,
 }: CompactPackageDetailViewProps) {
   const pkg = adaptCompactPackage(packageData, media);
+  const [heroImageLoaded, setHeroImageLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setHeroImageLoaded(false);
+    if (!pkg.hero?.src) return;
+    const image = new Image();
+    image.onload = () => { if (active) setHeroImageLoaded(true); };
+    image.onerror = () => { if (active) setHeroImageLoaded(false); };
+    image.src = pkg.hero.src;
+    return () => { active = false; image.onload = null; image.onerror = null; };
+  }, [pkg.hero?.src]);
   const [activeSection, setActiveSection] = useState<NavSectionId>('highlights');
 
   // Accordion open states
@@ -394,9 +408,9 @@ export function CompactPackageDetailView({
   return (
     <main className="cpd" aria-label="Package details">
       <section
-        className={`cpd-hero ${pkg.hero ? 'has-image' : 'no-image'}`}
+        className={`cpd-hero ${pkg.hero && heroImageLoaded ? 'has-image' : 'no-image'}`}
         style={
-          pkg.hero
+          pkg.hero && heroImageLoaded
             ? {
                 backgroundImage: `linear-gradient(90deg,rgba(2,31,22,.92),rgba(3,28,22,.18)),linear-gradient(0deg,rgba(2,25,19,.82),transparent 40%),url(${JSON.stringify(pkg.hero.src)})`,
               }
@@ -412,16 +426,28 @@ export function CompactPackageDetailView({
           <div className="cpd-hero-copy">
             <span className="cpd-eyebrow">Package Detail</span>
             <h1>{pkg.title}</h1>
-            {pkg.overview && <p>{pkg.overview}</p>}
+            {!crmPublished && pkg.overview && <p>{pkg.overview}</p>}
             {isDemoBanner && <span className="cpd-demo-label">Demo banner · awaiting backend image</span>}
           </div>
-          <FactCards facts={pkg.facts} />
+          {crmPublished ? (
+            <div className="cpd-facts cpd-overview-facts" aria-label="Package overview">
+              <div className="cpd-fact">
+                <span className="cpd-fact-ornament" aria-hidden="true">✧</span>
+                <div>
+                  <strong>Overview</strong>
+                  <span className="cpd-multiline">{pkg.overview || "Overview has not been added to the published package yet."}</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <FactCards facts={pkg.facts} />
+          )}
         </div>
       </section>
 
       <div className="cpd-container cpd-main">
         <section className="cpd-intro" aria-label="Package introduction">
-          {pkg.overview && <p className="cpd-overview">{pkg.overview}</p>}
+          {!crmPublished && pkg.overview && <p className="cpd-overview">{pkg.overview}</p>}
           <dl className="cpd-metadata">
             {pkg.code && (
               <div>
