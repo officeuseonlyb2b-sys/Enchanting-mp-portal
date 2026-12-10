@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from 'react';
 import { offeringsVisualConfig } from '../../config/offeringsVisualConfig';
 import type { PublicPackage } from '../../features/package-detail/types';
 import { PACKAGE_BANNER_PLACEHOLDER, resolvePackageBanner } from '../../features/package-detail/mediaResolver';
+import { usePublishedCrmBanner } from '../../features/package-detail/usePublishedCrmBanner';
 import './premiumOfferings.css';
 
 /** A presentation model; the integration adapter maps the site's real TravelPackage here. */
@@ -85,6 +86,9 @@ function PackageCard({ pkg, onNavigate }: { pkg: OfferingCardData; onNavigate?: 
 function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: PublicPackage; onNavigate?: (href: string) => void; crmPublished?: boolean }) {
   // Live CRM content must never fall back to demo photography, even in dev mode.
   const banner = resolvePackageBanner(pkg, crmPublished || import.meta.env.PROD);
+  const isCrmBanner = crmPublished || Boolean(pkg.media.banner?.bucket);
+  const authenticatedBannerSrc = usePublishedCrmBanner(pkg, isCrmBanner);
+  const displayBannerSrc = isCrmBanner ? (authenticatedBannerSrc || PACKAGE_BANNER_PLACEHOLDER) : banner.src;
   const routeStops = pkg.routeRaw.split(/\s*→\s*|\s+-\s+/).map((s) => s.trim()).filter(Boolean);
   const destinationsLabel = routeStops.slice(0, 4).join(" · ");
   const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : crmPublished ? 'inbound' : 'heritage';
@@ -94,7 +98,7 @@ function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: Publ
       <div className="op-package-image-wrap">
         <img
           className="op-package-image"
-          src={banner.src}
+          src={displayBannerSrc}
           alt={banner.alt}
           loading="lazy"
           onError={(event) => {
