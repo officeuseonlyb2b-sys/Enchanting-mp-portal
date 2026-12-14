@@ -6,6 +6,7 @@ import {
 } from './packageService';
 import { isCrmIntegrationEnabled } from '../../lib/supabaseClient';
 import { resolvePackageBanner } from './mediaResolver';
+import { useCrmPublishedBanner } from './useCrmPublishedBanner';
 import type { PublicPackage } from './types';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { CompactPackageDetailView } from './compact/CompactPackageDetailView';
@@ -84,23 +85,24 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
   }, [pkg, slug]);
 
   const currentPackage = pkg?.slug.toLowerCase() === slug;
+  const storageBanner = useCrmPublishedBanner(pkg);
 
   const media = useMemo<CompactMediaOverrides>(() => {
     if (!pkg) return {};
     const bannerResolved = resolvePackageBanner(pkg, import.meta.env.PROD);
     return {
       banner: {
-        src: bannerResolved.src,
+        src: storageBanner || bannerResolved.src,
         alt: bannerResolved.alt,
       },
     };
-  }, [pkg]);
+  }, [pkg, storageBanner]);
 
   const isDemoBanner = useMemo(() => {
     if (!pkg) return false;
     const bannerResolved = resolvePackageBanner(pkg, import.meta.env.PROD);
-    return bannerResolved.source === 'local-demo';
-  }, [pkg]);
+    return bannerResolved.source === 'local-demo' && !storageBanner;
+  }, [pkg, storageBanner]);
 
   if (isLoading && (!pkg || !currentPackage)) {
     return <main aria-busy="true" className="package-detail-root">Loading journey...</main>;
