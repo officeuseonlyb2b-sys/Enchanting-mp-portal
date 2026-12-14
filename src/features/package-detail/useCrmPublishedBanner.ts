@@ -14,8 +14,23 @@ import { getSupabaseClient, isCrmIntegrationEnabled } from '../../lib/supabaseCl
 export function useCrmPublishedBanner(pkg: PublicPackage | undefined): string | undefined {
   const [objectUrl, setObjectUrl] = useState<string>();
   const slug = pkg?.slug;
-  const bucket = pkg?.media.banner?.bucket?.trim();
-  const path = pkg?.media.banner?.path?.trim();
+  const banner = pkg?.media.banner;
+  // Older published payloads may have only a Storage URL. This recovers its
+  // explicit public bucket/path, never guesses another image or remote host.
+  let bucket = banner?.bucket?.trim();
+  let path = banner?.path?.trim();
+  if ((!bucket || !path) && banner?.url) {
+    try {
+      const parsed = new URL(banner.url);
+      const match = parsed.pathname.match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+      if (match) {
+        bucket ||= decodeURIComponent(match[1]);
+        path ||= match[2].split('/').map(decodeURIComponent).join('/');
+      }
+    } catch {
+      // Keep the original published image URL as the regular first attempt.
+    }
+  }
 
   useEffect(() => {
     let active = true;
