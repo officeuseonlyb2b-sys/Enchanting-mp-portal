@@ -54,10 +54,21 @@ let _client: SupabaseClient | undefined;
 export function getSupabaseClient(): SupabaseClient | undefined {
   if (_client) return _client;
 
-  const url = import.meta.env.VITE_SUPABASE_URL;
+  const publicCrmUrl = import.meta.env.VITE_SUPABASE_URL;
   const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !publishableKey) return undefined;
+  if (!publicCrmUrl || !publishableKey) return undefined;
+
+  // Only local staging preview uses Vite's same-origin proxy. This avoids
+  // depending on Traefik CORS rules for each changing localhost dev port.
+  // Built production/staging assets still contact the configured CRM API.
+  const localStagingProxy =
+    import.meta.env.DEV &&
+    import.meta.env.MODE === 'staging' &&
+    import.meta.env.VITE_USE_CRM_PACKAGES === 'true' &&
+    typeof window !== 'undefined' &&
+    /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+  const url = localStagingProxy ? `${window.location.origin}/__crm_proxy` : publicCrmUrl;
 
   _client = createClient(url, publishableKey, {
     auth: {
