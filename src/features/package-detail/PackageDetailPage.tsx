@@ -101,8 +101,8 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
   const isDemoBanner = useMemo(() => {
     if (!pkg) return false;
     const bannerResolved = resolvePackageBanner(pkg, import.meta.env.PROD);
-    return bannerResolved.source === 'local-demo';
-  }, [pkg]);
+    return bannerResolved.source === 'local-demo' && !storageBanner;
+  }, [pkg, storageBanner]);
 
   if (isLoading && (!pkg || !currentPackage)) {
     return <main aria-busy="true" className="package-detail-root">Loading journey...</main>;
