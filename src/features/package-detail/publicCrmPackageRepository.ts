@@ -8,7 +8,7 @@ import type { PackageRepository, PackageQuery } from "./packageRepository";
 import type { PublicPackage } from "./types";
 import type { CrmPortalPackageRow, CrmPublicPayload } from "./crmTypes";
 import { mapCrmRowToPublicPackage } from "./crmMapper";
-import { getSupabaseClientBoundary } from "../../lib/supabaseClient";
+import { getSupabaseBrowserUrl, getSupabaseClientBoundary } from "../../lib/supabaseClient";
 
 type PublicCatalogResponse = { packages?: unknown; package?: unknown; error?: unknown };
 
@@ -101,8 +101,9 @@ export class PublicCrmPackageRepository implements PackageRepository {
 
 export function createPublicCrmPackageRepository(): PackageRepository {
   const boundary = getSupabaseClientBoundary();
-  if (!boundary) {
+  const url = getSupabaseBrowserUrl();
+  if (!boundary || !url) {
     throw new Error("CRM public catalog is enabled without VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.");
   }
-  return new PublicCrmPackageRepository(boundary.url, boundary.publishableKey);
+  return new PublicCrmPackageRepository(url, boundary.publishableKey);
 }

@@ -17,8 +17,6 @@
  *   - Safe project references (e.g. 'nxmfzwxzspjpguvpxnfb') are reported without
  *     exposing keys or secrets.
  */
-import { getSupabaseClient as getCrmDirectClientV5, isCrmIntegrationEnabled as crmFlagV5 } from '../../lib/supabaseClient';
-import { SupabaseCrmPackageRepository as DirectPublishedRepositoryV5 } from './supabaseCrmRepository';
 import type { PublicPackage } from './types';
 import rawPackages from './data/public-packages.json';
 import {
@@ -135,28 +133,13 @@ function getActiveRepository(): PackageRepository {
 // ─── Async public API (routed through the active repository) ───────────────
 
 export async function listPublishedPackages(query?: PackageQuery): Promise<PublicPackage[]> {
-  const crmDirectReadV5 = getVerifiedDirectCrmRepositoryV5();
-  if (crmDirectReadV5) return crmDirectReadV5.listPublishedPackages(query);
   return getActiveRepository().listPublishedPackages(query);
 }
 
 export async function getPublishedPackageBySlug(slug: string): Promise<PublicPackage | undefined> {
-  const crmDirectReadV5 = getVerifiedDirectCrmRepositoryV5();
-  if (crmDirectReadV5) return crmDirectReadV5.getPublishedPackageBySlug(slug);
   return getActiveRepository().getPublishedPackageBySlug(slug);
 }
 
 export async function getRelatedPublishedPackages(packageId: string): Promise<PublicPackage[]> {
-  const crmDirectReadV5 = getVerifiedDirectCrmRepositoryV5();
-  if (crmDirectReadV5) return crmDirectReadV5.getRelatedPublishedPackages(packageId);
   return getActiveRepository().getRelatedPublishedPackages(packageId);
-}
-
-
-/* VERIFIED_CRM_DIRECT_READ_CORS_RECOVERY_V5 */
-function getVerifiedDirectCrmRepositoryV5(): DirectPublishedRepositoryV5 | undefined {
-  if (!crmFlagV5()) return undefined;
-  const client = getCrmDirectClientV5();
-  if (!client) throw new Error("Portal CRM public client configuration is missing; no mock data fallback.");
-  return new DirectPublishedRepositoryV5(client);
 }

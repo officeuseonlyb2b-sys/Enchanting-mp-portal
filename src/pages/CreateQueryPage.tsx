@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useSearchParams } from '../router/Router';
-import { getSupabaseClient, getSupabaseClientBoundary } from '../lib/supabaseClient';
+import { getSupabaseBrowserUrl, getSupabaseClient, getSupabaseClientBoundary } from '../lib/supabaseClient';
 import { destinations } from '../data/destinations';
+import { listPublishedPackages } from '../features/package-detail/packageService';
 
 type QueryForm = {
   marketRegion: string; queryType: string; queryFor: string; queryBaseCity: string;
@@ -80,8 +81,9 @@ async function agentSession() {
   const current = await publicClient.auth.getSession();
   if (current.data.session?.access_token) return { client: publicClient, session: current.data.session };
   const boundary = getSupabaseClientBoundary();
-  if (!boundary) throw new Error('CRM Portal login connection is not configured.');
-  if (!persistentAuthClient) persistentAuthClient = createClient(boundary.url, boundary.publishableKey, {
+  const authUrl = getSupabaseBrowserUrl();
+  if (!boundary || !authUrl) throw new Error('CRM Portal login connection is not configured.');
+  if (!persistentAuthClient) persistentAuthClient = createClient(authUrl, boundary.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   });
   const existing = await persistentAuthClient.auth.getSession();
@@ -175,14 +177,14 @@ export function CreateQueryPage() {
         setForm(current=>({...current,contactPerson:current.contactPerson||p.name,
           contactNumber:current.contactNumber||p.phone,emailId:current.emailId||p.email,
           queryBaseCity:current.queryBaseCity||p.city}));
-        const client=getSupabaseClient();
-        if(!client) return;
-        const response=await client.from('portal_packages').select('slug,public_payload')
-          .eq('publication_state','published').limit(100);
-        if(active && !response.error) setPackages((response.data||[]).map(row=>{
-          const body=(row.public_payload||{}) as {title?:string;code?:string};
-          return {slug:row.slug,title:body.title||row.slug,code:body.code||''};
-        }));
+        try {
+          const published = await listPublishedPackages({limit:100});
+          if(active) setPackages(published.map(pkg=>({slug:pkg.slug,title:pkg.title,code:pkg.code})));
+        } catch (packageError) {
+          // Query submission remains available even if an optional programme list
+          // cannot be refreshed; the protected server validates the submission.
+          console.warn('[CreateQueryPage] published programme list unavailable', packageError);
+        }
       } catch(e) {if(active){setProfile(undefined);setError(asMessage(e));}}
       finally {if(active)setChecking(false);}
     })();
