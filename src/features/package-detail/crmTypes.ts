@@ -47,7 +47,6 @@ export interface CrmPublicPayload {
   code: string;
   slug: string;
   title: string;
-  overview?: string;
   durationDays: number;
   durationNights: number;
   nightsDerived: boolean;
@@ -67,6 +66,7 @@ export interface CrmPublicPayload {
     importMode: string;
   };
   reviewFlags: string[];
+  pricingAvailability?: { status: string; hotelCategories: { category: string; available: boolean; label: string }[] };
 }
 
 /**

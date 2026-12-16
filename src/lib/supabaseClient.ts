@@ -54,10 +54,20 @@ let _client: SupabaseClient | undefined;
 export function getSupabaseClient(): SupabaseClient | undefined {
   if (_client) return _client;
 
-  const url = import.meta.env.VITE_SUPABASE_URL;
+  const publicCrmUrl = import.meta.env.VITE_SUPABASE_URL;
   const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !publishableKey) return undefined;
+  if (!publicCrmUrl || !publishableKey) return undefined;
+
+  // Local staging browser reads go through Vite rather than a port-sensitive CORS allowlist.
+  // Built/deployed portal assets always continue using the external CRM API URL.
+  const localStagingProxy =
+    import.meta.env.DEV &&
+    import.meta.env.MODE === 'staging' &&
+    import.meta.env.VITE_USE_CRM_PACKAGES === 'true' &&
+    typeof window !== 'undefined' &&
+    /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+  const url = localStagingProxy ? window.location.origin + '/__crm_proxy' : publicCrmUrl;
 
   _client = createClient(url, publishableKey, {
     auth: {

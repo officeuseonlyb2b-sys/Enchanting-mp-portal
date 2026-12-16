@@ -1,7 +1,9 @@
+import { useCrmPublishedFieldsV272 } from '../../features/package-detail/useCrmPublishedFieldsV272';
 import { type CSSProperties, type ReactNode } from 'react';
 import { offeringsVisualConfig } from '../../config/offeringsVisualConfig';
 import type { PublicPackage } from '../../features/package-detail/types';
-import { resolvePackageBanner } from '../../features/package-detail/mediaResolver';
+import { PACKAGE_BANNER_PLACEHOLDER, resolvePackageBanner } from '../../features/package-detail/mediaResolver';
+import { usePublishedCrmBanner } from '../../features/package-detail/usePublishedCrmBanner';
 import './premiumOfferings.css';
 
 /** A presentation model; the integration adapter maps the site's real TravelPackage here. */
@@ -29,8 +31,8 @@ export type OfferingsPremiumViewProps = {
   categories: OfferingCategoryLink[];
   activeCategory: string;
   pilotPackages?: PublicPackage[];
-  /** When true, the primary listing is the live, published CRM catalogue. */
-  crmMode?: boolean;
+  pilotIsCrmLive?: boolean;
+  crmOnly?: boolean;
   pilotLoading?: boolean;
   pilotError?: string | null;
   onRetryPilotPackages?: () => void;
@@ -83,16 +85,35 @@ function PackageCard({ pkg, onNavigate }: { pkg: OfferingCardData; onNavigate?: 
 }
 
 function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: PublicPackage; onNavigate?: (href: string) => void; crmPublished?: boolean }) {
-  // Live CRM content must never fall back to demo photography, even in dev mode.
-  const banner = resolvePackageBanner(pkg, crmPublished || import.meta.env.PROD);
-  const routeStops = pkg.routeRaw.split(/\s*→\s*|\s+-\s+/).map((s) => s.trim()).filter(Boolean);
+  const { image: verifiedImage, overview: verifiedOverview } = useCrmPublishedFieldsV272(pkg);
+  // Published CRM cards use their actual public Storage banner, never demo photos.
+  const banner = resolvePackageBanner(pkg, crmPublished || Boolean(pkg.media.banner?.bucket) || import.meta.env.PROD);
+  const isCrmBanner = crmPublished || Boolean(pkg.media.banner?.bucket);
+  const authenticatedBannerSrc = usePublishedCrmBanner(pkg, isCrmBanner);
+  const displayBannerSrc = isCrmBanner ? (authenticatedBannerSrc || PACKAGE_BANNER_PLACEHOLDER) : banner.src;
+  const routeStops = pkg.routeRaw.split(/\s+-\s+/).map((s) => s.trim()).filter(Boolean);
   const destinationsLabel = routeStops.slice(0, 4).join(" · ");
-  const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : crmPublished ? 'inbound' : 'heritage';
+  const tone = pkg.slug === 'exbhp03' ? 'wildlife' : pkg.slug === 'exbhp02' ? 'nature' : 'heritage';
 
   return (
     <article className="op-package-card">
       <div className="op-package-image-wrap">
-        <img className="op-package-image" src={banner.src} alt={banner.alt} loading="lazy" />
+        <img
+          className="op-package-image"
+          src={verifiedImage || (displayBannerSrc)}
+          alt={banner.alt}
+          loading="lazy"
+          onError={(event) => {
+            // Never silently substitute a different destination or a demo image.
+            // Show a neutral branded placeholder if the published Storage object
+            // cannot be loaded, so a broken-image icon is not shown to agents.
+            const img = event.currentTarget;
+            if (!img.dataset.crmBannerFallback) {
+              img.dataset.crmBannerFallback = '1';
+              img.src = PACKAGE_BANNER_PLACEHOLDER;
+            }
+          }}
+         onLoad={(event) => { event.currentTarget.style.visibility = 'visible'; }} />
         <span className={`op-package-badge op-package-badge--${tone}`}>{pkg.code} · Detailed Itinerary</span>
       </div>
       <div className="op-package-body">
@@ -105,8 +126,13 @@ function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: Publ
           <UiLink onNavigate={onNavigate} to={`/packages/${pkg.slug}`}>{pkg.title}</UiLink>
         </h3>
         <p className="op-package-summary">
-          {pkg.highlights[0] ?? `A comprehensive ${pkg.durationDays}-day trade-ready journey with complete day-by-day programme.`}
+          {(verifiedOverview || pkg.overview || pkg.highlights[0]) ?? `A comprehensive ${pkg.durationDays}-day trade-ready journey with complete day-by-day programme.`}
         </p>
+        {pkg.pricingAvailability?.hotelCategories.some((item) => !item.available) && (
+          <p className="op-package-summary" aria-label="Hotel categories with unavailable prices">
+            Price Not Available: {pkg.pricingAvailability.hotelCategories.filter((item) => !item.available).map((item) => item.category).join(", ")}
+          </p>
+        )}
         <div className="op-package-bottom" style={{ alignItems: 'center' }}>
           <UiLink onNavigate={onNavigate} to={`/packages/${pkg.slug}`} style={{ fontWeight: 700, fontSize: '12px', color: 'var(--op-forest, #285C41)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             View Programme Itinerary <Icon name="arrow" size={13}/>
@@ -125,7 +151,8 @@ export function OfferingsPremiumView({
   categories,
   activeCategory,
   pilotPackages,
-  crmMode = false,
+  pilotIsCrmLive = false,
+  crmOnly = false,
   pilotLoading = false,
   pilotError,
   onRetryPilotPackages,
@@ -159,7 +186,7 @@ export function OfferingsPremiumView({
   const showMore = (config.features as { showMoreJourneysCollection?: boolean }).showMoreJourneysCollection ?? true;
   const firstCollection = showMore ? items.slice(0, primaryCount) : items;
   const remainingCollection = showMore ? items.slice(primaryCount) : [];
-  const isAll = activeCategory === 'all';
+  const isAll = crmOnly || activeCategory === 'all';
   return (
     <div className="op-page" style={visualStyles}>
       <header className="op-hero">
@@ -182,24 +209,24 @@ export function OfferingsPremiumView({
             <p>Find the perfect journey for your clients. Explore the collection today; advanced search and filters will be added after requirements are finalized.</p>
             <button className="op-filter-future" type="button" disabled title="Advanced filters will be added in the next project phase"><Icon name="sliders"/> Filter Journeys <span>· Soon</span></button>
           </div>
-          <div className="op-search-row">
+          {!crmOnly && <div className="op-search-row">
             <div className="op-search-placeholder"><Icon name="search" size={18}/><span>Search packages, destinations or experiences…</span><small>Coming soon</small></div>
             <div className="op-sort-placeholder">Sort by <strong>Meeting pending</strong><span>⌄</span></div>
-          </div>
-          <nav className="op-category-chips" aria-label="Existing package category links">
+          </div>}
+          {!crmOnly && <nav className="op-category-chips" aria-label="Existing package category links">
             {categories.map((cat) => <UiLink onNavigate={onNavigate} key={cat.id} to={cat.id === 'all' ? '/packages' : `/packages?category=${encodeURIComponent(cat.id)}`} className={`op-chip ${activeCategory === cat.id ? 'op-chip--active' : ''}`}>{cat.label}</UiLink>)}
-          </nav>
+          </nav>}
           <div className="op-discovery-corner" aria-hidden="true">❀</div>
         </section>
 
-        {!crmMode && isAll && (pilotLoading || pilotError || pilotPackages) && (
+        {isAll && (pilotLoading || pilotError || pilotPackages) && (
           <section className="op-pilot-collection" aria-labelledby="op-pilot-heading" style={{ marginBottom: '56px' }}>
             <div className="op-section-heading">
               <div>
-                <p className="op-eyebrow">Verified Programme Itineraries</p>
-                <h2 id="op-pilot-heading">Featured <em>Immersive Journeys</em></h2>
+                <p className="op-eyebrow">{pilotIsCrmLive ? "Approved CRM Publications" : "Sample Programme Itineraries"}</p>
+                <h2 id="op-pilot-heading">{pilotIsCrmLive ? "Published" : "Featured"} <em>Immersive Journeys</em></h2>
               </div>
-              <span className="op-section-heading-aside">Full Excel-derived day-by-day programme pages</span>
+              <span className="op-section-heading-aside">{pilotIsCrmLive ? "Published packages from Enchanting CRM" : "Illustrative day-by-day programme pages"}</span>
             </div>
             {pilotLoading && <p role="status">Loading published journeys...</p>}
             {pilotError && (
@@ -214,34 +241,24 @@ export function OfferingsPremiumView({
             {!pilotLoading && !pilotError && pilotPackages && pilotPackages.length > 0 && (
               <div className="op-package-grid">
                 {pilotPackages.map((p) => (
-                  <PilotPackageCard key={p.code} pkg={p} onNavigate={onNavigate} />
+                  <PilotPackageCard key={p.code} pkg={p} onNavigate={onNavigate} crmPublished={crmOnly || pilotIsCrmLive} />
                 ))}
               </div>
             )}
           </section>
         )}
 
-        <section className="op-main-collection" aria-labelledby="op-results-heading">
-          <div className="op-results-bar"><div><span className="op-results-number">{crmMode ? (pilotPackages?.length ?? 0) : items.length}</span> {(crmMode ? (pilotPackages?.length ?? 0) : items.length) === 1 ? 'programme' : 'programmes'} found <span className="op-results-sub">· {crmMode ? 'published from CRM' : 'curated collection'}</span></div><div className="op-results-right">{!isAll && <span className="op-current-filter">Selected: {categories.find(c=>c.id === activeCategory)?.label ?? activeCategory}</span>}<span className="op-results-sorting">Advanced sorting arrives with filters</span></div></div>
+        {!crmOnly && <section className="op-main-collection" aria-labelledby="op-results-heading">
+          <div className="op-results-bar"><div><span className="op-results-number">{items.length}</span> {items.length === 1 ? 'programme' : 'programmes'} found <span className="op-results-sub">· real existing collection</span></div><div className="op-results-right">{!isAll && <span className="op-current-filter">Selected: {categories.find(c=>c.id === activeCategory)?.label ?? activeCategory}</span>}<span className="op-results-sorting">Advanced sorting arrives with filters</span></div></div>
           {config.features.showOptionalCollectionHeading && (
-            <div className="op-section-heading"><div><p className="op-eyebrow">Curated for the travel trade</p><h2 id="op-results-heading">{crmMode ? "Published" : "Explore Our"} <em>Journeys</em></h2></div><span className="op-section-heading-aside">Handpicked routes across the heart of India</span></div>
+            <div className="op-section-heading"><div><p className="op-eyebrow">Curated for the travel trade</p><h2 id="op-results-heading">Explore Our <em>Journeys</em></h2></div><span className="op-section-heading-aside">Handpicked routes across the heart of India</span></div>
           )}
-          {crmMode ? (
-            <>
-              {pilotLoading && <p role="status">Loading CRM published packages...</p>}
-              {pilotError && <div role="alert"><p>{pilotError}</p>{onRetryPilotPackages && <button type="button" onClick={onRetryPilotPackages}>Retry</button>}</div>}
-              {!pilotLoading && !pilotError && (pilotPackages?.length
-                ? <div className="op-package-grid">{pilotPackages.map(p=><PilotPackageCard key={p.slug} pkg={p} onNavigate={onNavigate} crmPublished/>)}</div>
-                : <div className="op-empty">No published packages are available yet.</div>)}
-            </>
-          ) : (items.length
-            ? <div className="op-package-grid">{firstCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div>
-            : <div className="op-empty">No programmes in this category yet. <UiLink to="/packages" onNavigate={onNavigate}>View all journeys</UiLink></div>)}
-        </section>
+          {items.length ? <div className="op-package-grid">{firstCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div> : <div className="op-empty">No programmes in this category yet. <UiLink to="/packages" onNavigate={onNavigate}>View all journeys</UiLink></div>}
+        </section>}
 
         {config.features.showCustomJourneyBand && isAll && <section className="op-custom-band" aria-label="Custom itineraries"><div className="op-custom-art" aria-hidden="true"><svg viewBox="0 0 290 170" fill="none"><g stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"><path d="M14 143H272M35 138V67l21-31 20 31v71M41 67h30M51 138V85h10v53M34 89h44M99 138V49l33-34 35 34v89M106 50h54M115 138V74h37v64M117 69h37M128 34h10M179 138V74l26-29 26 29v64M185 75h40M197 138V94h14v44M241 138V99l14-20 14 20v39M7 151h278M69 141q25-20 36 4M168 149q25-29 50 0"/></g></svg></div><div className="op-custom-copy"><p className="op-eyebrow">For Our Trade Partners</p><h2>Custom Itineraries for<br/><em>Unique Traveller Needs</em></h2></div><div className="op-custom-action"><p>Looking for a customised itinerary, group departure or a special interest programme? Our team can craft the perfect Madhya Pradesh experience for your clients.</p><UiLink to="/create-query" onNavigate={onNavigate} className="op-custom-link">Discuss a Custom Journey <Icon name="arrow" size={16}/></UiLink></div></section>}
 
-        {!crmMode && remainingCollection.length > 0 && <section className="op-more-collection" aria-labelledby="op-more-heading"><div className="op-section-heading op-more-head"><div><p className="op-eyebrow">Featured Collections</p><h2 id="op-more-heading">More Journeys <em>to Explore</em></h2></div><p>From wildlife and living heritage to spiritual trails and special-interest programmes — explore more of our trade-ready collection.</p></div><div className="op-package-grid">{remainingCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div></section>}
+        {!crmOnly && remainingCollection.length > 0 && <section className="op-more-collection" aria-labelledby="op-more-heading"><div className="op-section-heading op-more-head"><div><p className="op-eyebrow">Featured Collections</p><h2 id="op-more-heading">More Journeys <em>to Explore</em></h2></div><p>From wildlife and living heritage to spiritual trails and special-interest programmes — explore more of our trade-ready collection.</p></div><div className="op-package-grid">{remainingCollection.map(p=><PackageCard key={p.id} pkg={p} onNavigate={onNavigate}/>)}</div></section>}
       </div>
     </div>
   );
