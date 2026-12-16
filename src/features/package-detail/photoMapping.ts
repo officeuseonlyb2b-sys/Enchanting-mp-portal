@@ -203,6 +203,28 @@ const DEMO_FALLBACK: PackagePhotoConfig = {
 };
 
 export function getPackagePhotos(pkg: PublicPackage): PackagePhotoConfig {
+  // Approved CRM publications supply banner media (hero is often null).
+  // Always prefer the exact published banner over demo imagery, including
+  // when an existing pilot slug is republished with a new approved banner.
+  const publishedBannerUrl = pkg.media?.banner?.url;
+  if (publishedBannerUrl &&
+      (/^https:\/\//i.test(publishedBannerUrl) || /^\/(?!\/)/.test(publishedBannerUrl))) {
+    const banner = {
+      src: publishedBannerUrl,
+      alt: pkg.media.banner?.alt?.trim() || pkg.title,
+      isDemo: false,
+      source: 'backend' as const,
+      version: pkg.media.banner?.version,
+      focalPosition: pkg.media.banner?.focalPosition,
+    };
+    return {
+      hero: banner,
+      heroPosition: pkg.media.banner?.focalPosition || 'center 50%',
+      highlights: [banner],
+      itinerary: [banner],
+    };
+  }
+
   const custom = VERIFIED_PHOTO_MAP[pkg.slug.toLowerCase()];
   if (custom) return custom;
 

@@ -1,11 +1,10 @@
+import { isCrmIntegrationEnabled } from '../../lib/supabaseClient';
+import { getPortalAgentAuthClient, verifyAgentApproval } from '../../lib/portalAgentAuth';
 import { useEffect, useState, useMemo } from 'react';
 import { useParams } from '../../router/Router';
-import {
-  getPublicPackageBySlug,
-  getPublishedPackageBySlug,
-} from './packageService';
-import { isCrmIntegrationEnabled } from '../../lib/supabaseClient';
-import { resolvePackageBanner } from './mediaResolver';
+import { getPublishedPackageBySlug } from './packageService';
+import { PACKAGE_BANNER_PLACEHOLDER, resolvePackageBanner } from './mediaResolver';
+import { usePublishedCrmBanner } from './usePublishedCrmBanner';
 import type { PublicPackage } from './types';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { CompactPackageDetailView } from './compact/CompactPackageDetailView';
@@ -36,10 +35,26 @@ const pricingPreviewOptions: PricingOptions = {
 export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
   const params = useParams<{ slug?: string }>();
   const slug = (slugOverride ?? params.slug)?.toLowerCase();
-  const pricingPreview = true;
-  const [pkg, setPackage] = useState<PublicPackage | undefined>(() =>
-    isCrmIntegrationEnabled() ? undefined : getPublicPackageBySlug(slug)
-  );
+  // Secure CRM pricing is available only to actively approved B2B agents.
+  // Local demo-only packages may still display their NON-COMMERCIAL preview options.
+  const pricingPreview = !isCrmIntegrationEnabled();
+  const [agentApproved, setAgentApproved] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const client = getPortalAgentAuthClient();
+    if (!client || pricingPreview) return;
+    const refresh = async () => {
+      const approved = await verifyAgentApproval(client);
+      if (active) setAgentApproved(approved);
+    };
+    void refresh().catch(() => { if (active) setAgentApproved(false); });
+    const { data: { subscription } } = client.auth.onAuthStateChange(() => {
+      window.setTimeout(() => { if (active) void refresh().catch(() => setAgentApproved(false)); }, 0);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [pricingPreview]);
+
+  const [pkg, setPackage] = useState<PublicPackage | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(Boolean(slug));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [request, setRequest] = useState(0);
@@ -85,16 +100,19 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
 
   const currentPackage = pkg?.slug.toLowerCase() === slug;
 
+  const authenticatedBannerSrc = usePublishedCrmBanner(pkg, isCrmIntegrationEnabled());
+
   const media = useMemo<CompactMediaOverrides>(() => {
     if (!pkg) return {};
     const bannerResolved = resolvePackageBanner(pkg, import.meta.env.PROD);
+    const crmStorageBanner = isCrmIntegrationEnabled() && Boolean(pkg.media.banner?.bucket);
     return {
       banner: {
-        src: bannerResolved.src,
+        src: crmStorageBanner ? (authenticatedBannerSrc || PACKAGE_BANNER_PLACEHOLDER) : bannerResolved.src,
         alt: bannerResolved.alt,
       },
     };
-  }, [pkg]);
+  }, [pkg, authenticatedBannerSrc]);
 
   const isDemoBanner = useMemo(() => {
     if (!pkg) return false;
@@ -124,7 +142,9 @@ export function PackageDetailPage({ slugOverride }: { slugOverride?: string }) {
       packageData={pkg}
       media={media}
       isDemoBanner={isDemoBanner}
-      agentAuthorized={pricingPreview}
+      crmPublished={isCrmIntegrationEnabled()}
+      agentAuthorized={pricingPreview || agentApproved}
+      onAgentLogin={() => { window.location.assign('/#agent-access'); }}
       previewMode={pricingPreview}
       pricingOptions={pricingPreview ? pricingPreviewOptions : undefined}
     />

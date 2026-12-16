@@ -33,6 +33,10 @@
 .cpd .cpd-hero-copy p{max-width:580px;color:#f2f1e8;font-size:clamp(14px,1.4vw,17px);line-height:1.6;margin:0}
 .cpd .cpd-demo-label{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:99px;background:#08251dbb;border:1px solid #ffffff58;color:#f6e2b2;font-size:11px;font-weight:800}
 .cpd .cpd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:30px}
+.cpd .cpd-overview-facts{grid-template-columns:minmax(0,1fr);max-width:840px}
+.cpd .cpd-overview-facts .cpd-fact{min-height:unset;padding:17px 20px}
+.cpd .cpd-overview-facts .cpd-fact strong{font-size:13px}
+.cpd .cpd-overview-facts .cpd-fact .cpd-multiline{display:block;font-size:13px;line-height:1.6;white-space:pre-wrap}
 .cpd .cpd-fact{min-width:0;display:flex;gap:10px;align-items:flex-start;padding:14px 12px;min-height:79px;border:1px solid #ffffff4c;border-radius:10px;background:#08291eb3;backdrop-filter:blur(6px)}
 .cpd .cpd-fact-ornament{font-size:27px;color:#ddae67;line-height:1.05;flex:none}
 .cpd .cpd-fact strong{display:block;color:#e5c997;font-size:11px;line-height:1.35;margin-bottom:5px}

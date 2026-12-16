@@ -1,5 +1,6 @@
 import { Link } from "../router/Router";
 import { LimitedOfferHero } from "../components/home/LimitedOfferHero";
+import { HomeAgentAccess } from "../components/home/HomeAgentAccess";
 import { KnowMadhyaPradeshSection } from "../components/home/KnowMadhyaPradeshSection";
 import MadhyaPradeshHighlightsCarousel from "../components/home/MadhyaPradeshHighlightsCarousel";
 import { MapSection } from "../components/home/MapSection";
@@ -20,7 +21,10 @@ export function HomePage() {
   return (
     <div className="home-page">
       <LivingMapDrawer />
-      <LimitedOfferHero />
+      <div className="emp-home-hero-with-auth">
+        <LimitedOfferHero />
+        <HomeAgentAccess />
+      </div>
 
       <KnowMadhyaPradeshSection />
 

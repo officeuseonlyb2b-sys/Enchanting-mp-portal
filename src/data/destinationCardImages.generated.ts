@@ -3,22 +3,8 @@ export type DestinationCardImageEntry = { path: string; version: string };
 export type DestinationCardImageManifest = Record<string, Record<string, DestinationCardImageEntry>>;
 
 export const destinationCardImageManifest: DestinationCardImageManifest = {
-  "nature": {
-    "alirajpur": {
-      "path": "/destination-card-images/nature/Alirajpur.webp",
-      "version": "560a10348c73"
-    },
-    "gulawat": {
-      "path": "/destination-card-images/nature/Gulawat.webp",
-      "version": "a6061a922bd6"
-    }
-  },
-  "heritage": {
-    "khajuraho": {
-      "path": "/destination-card-images/heritage/khajuraho.webp",
-      "version": "42c3cc2867a7"
-    }
-  },
+  "nature": {},
+  "heritage": {},
   "wildlife": {},
   "spiritual": {}
 } as const;

@@ -8,7 +8,7 @@ import { ArrowRightIcon, ChevronDownIcon, CloseIcon, marketingIcons } from "../i
 import { CreateQueryButton } from "./CreateQueryButton";
 import { OffersButton } from "./OffersButton";
 import { Logo } from "../logo/Logo";
-import { currentAgent } from "./AccountMenu";
+import { AgentAccessMenu } from "./AgentAccessMenu";
 
 type MobileNavigationProps = {
   open: boolean;
@@ -162,15 +162,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
         <div className="space-y-2 border-t border-line p-4">
           <CreateQueryButton variant="mobile" onClick={onClose} />
           <OffersButton className="h-11 w-full justify-center" onClick={onClose} />
-          <div className="flex items-center gap-2 pt-1 text-[12px] text-ink-muted">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-ivory">
-              {currentAgent.initials}
-            </span>
-            <span>
-              <span className="block font-medium text-ink">{currentAgent.name}</span>
-              {currentAgent.agency}
-            </span>
-          </div>
+          <div className="flex items-center gap-2 pt-1"><AgentAccessMenu /></div>
         </div>
       </aside>
     </div>

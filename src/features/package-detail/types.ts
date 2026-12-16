@@ -31,12 +31,13 @@ export interface PackageSourceInfo {
   importMode: string;
 }
 
+export type PublicPricingAvailability = { status: string; hotelCategories: { category: string; available: boolean; label: string }[] };
+
 export interface PublicPackage {
   schemaVersion: number;
   code: string;
   slug: string;
   title: string;
-  overview?: string;
   durationDays: number;
   durationNights: number;
   nightsDerived: boolean;
@@ -51,6 +52,7 @@ export interface PublicPackage {
   status: string;
   source: PackageSourceInfo;
   reviewFlags: string[];
+  pricingAvailability?: PublicPricingAvailability;
 }
 
 export interface ResolvedPhoto {

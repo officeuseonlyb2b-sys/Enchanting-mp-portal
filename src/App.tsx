@@ -12,6 +12,7 @@ import { MarketingGalleryPage } from "./pages/MarketingGalleryPage";
 import { OffersPage } from "./pages/OffersPage";
 import { CreateQueryPage } from "./pages/CreateQueryPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { AgentAuthPage } from "./pages/AgentAuthPage";
 import { getTheme } from "./data/themes";
 import { getDestination } from "./data/destinations";
 
@@ -51,7 +52,8 @@ function DocumentTitle() {
       return () => {
         active = false;
       };
-    } else if (pathname.startsWith("/packages")) title = "Our Offerings | Enchanting Madhya Pradesh";
+    } else if (pathname.startsWith("/agent/")) title = "Agent Login & Registration | Enchanting Madhya Pradesh";
+    else if (pathname.startsWith("/packages")) title = "Our Offerings | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/about")) title = "About Us | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/marketing-support")) title = "Marketing Support | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/offers")) title = "Limited Time Offers | Enchanting Madhya Pradesh";
@@ -80,6 +82,9 @@ export default function App() {
           fallback={<NotFoundPage />}
           routes={[
             { path: "/", element: <HomePage /> },
+            { path: "/agent/login", element: <RedirectRoute to="/#agent-access" /> },
+            { path: "/agent/register", element: <RedirectRoute to="/#agent-register" /> },
+            { path: "/agent/reset-password", element: <AgentAuthPage mode="reset-password" /> },
             { path: "/discover", element: <DiscoverIndexPage /> },
             { path: "/discover/:slug", element: <DiscoverThemePage /> },
             { path: "/destinations/jabalpur", element: <RedirectRoute to="/destinations/bhedaghat" /> },

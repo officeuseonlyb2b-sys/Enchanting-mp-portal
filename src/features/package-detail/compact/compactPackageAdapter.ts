@@ -51,18 +51,18 @@ const integer = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) && Number.isInteger(v) && v >= 0 ? v : null;
 const strList = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(str).filter(Boolean) : [];
-const readPhoto = (v: unknown): CompactPhoto | null => {
+const readPhoto = (v: unknown, allowVerifiedBannerBlob = false): CompactPhoto | null => {
   if (typeof v === 'string') {
     const value = str(v);
     return value ? { src: value, alt: '' } : null;
   }
   const data = obj(v);
   const src = str(data.src) || str(data.url);
-  if (!src || !/^(https?:\/\/|\/)/i.test(src)) return null;
+  if (!src || !(/^(https?:\/\/|\/)/i.test(src) || (allowVerifiedBannerBlob && /^blob:https?:\/\//i.test(src)))) return null;
   return { src, alt: str(data.alt), id: str(data.id) || undefined, caption: str(data.caption) || undefined };
 };
 const readPhotos = (v: unknown): CompactPhoto[] =>
-  Array.isArray(v) ? v.map(readPhoto).filter((p): p is CompactPhoto => p !== null) : [];
+  Array.isArray(v) ? v.map((photo) => readPhoto(photo)).filter((p): p is CompactPhoto => p !== null) : [];
 
 /**
  * Converts the project's public package content into a stable view-only contract.
@@ -73,7 +73,7 @@ export function adaptCompactPackage(input: unknown, media: CompactMediaOverrides
   // A package's public legacy media.hero might still point to a local photo fallback.
   // Require a deliberately resolved backend banner (or explicitly approved pilot demo)
   // from the wrapper, so production never silently reuses a destination image.
-  const hero = media.banner ? readPhoto(media.banner) : null;
+  const hero = media.banner ? readPhoto(media.banner, true) : null;
   const rawDays = Array.isArray(data.itineraries) ? data.itineraries : [];
   const days: CompactDay[] = rawDays.map((entry, index) => {
     const day = obj(entry);

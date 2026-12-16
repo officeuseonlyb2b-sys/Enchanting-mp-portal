@@ -1,5 +1,5 @@
 import { CreateQueryButton } from "../navigation/CreateQueryButton";
-import { AccountMenu } from "../navigation/AccountMenu";
+import { AgentAccessMenu } from "../navigation/AgentAccessMenu";
 
 export function UtilityBar() {
   return (
@@ -10,7 +10,7 @@ export function UtilityBar() {
         </p>
         <div className="flex items-center gap-3">
           <CreateQueryButton variant="utility" className="hidden sm:inline-flex" />
-          <AccountMenu inverted />
+          <AgentAccessMenu />
         </div>
       </div>
     </div>

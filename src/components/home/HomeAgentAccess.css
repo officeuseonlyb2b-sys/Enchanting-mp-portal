@@ -1,0 +1,65 @@
+/* Home-page banner overlay only. No global styles or hero overrides. */
+.emp-home-hero-with-auth { position:relative; }
+.emp-home-auth-card {
+  --emp-home-green:#5d9f40;
+  position:absolute; top:clamp(26px,5vh,66px); right:max(24px,calc((100vw - 1440px)/2 + 24px));
+  z-index:15; width:min(410px,39vw); max-height:calc(100% - 38px); overflow:auto;
+  padding:27px 28px 21px; border:1px solid rgba(255,255,255,.75); border-radius:16px;
+  background:#fff; color:#202e24; box-shadow:0 24px 72px rgba(0,0,0,.23);
+  font-family:var(--font-sans,system-ui,sans-serif);
+}
+.emp-home-auth-kicker { display:block; text-align:center; font-size:10px; font-weight:750; letter-spacing:.16em; color:#67934f; }
+.emp-home-auth-card h2 { margin:8px 0 4px; font-size:26px; line-height:1.2; font-weight:750; text-align:center; letter-spacing:-.02em; }
+.emp-home-auth-subtitle { margin:0 0 21px; font-size:13px; text-align:center; color:#677169; }
+.emp-home-auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:4px; background:#f0f1f0; border-radius:9px; margin:0 0 20px; }
+.emp-home-auth-tab { padding:10px; font-size:14px; border:0; border-radius:7px; color:#737973; cursor:pointer; }
+.emp-home-auth-tab.is-active { background:#dfe3df; color:#1e2c20; font-weight:700; box-shadow:0 2px 4px rgba(0,0,0,.07); }
+.emp-home-auth-login { display:flex; flex-direction:column; gap:16px; }
+.emp-home-auth-login label { display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:650; }
+.emp-home-auth-login label > span:first-child:not(.emp-home-auth-password) { color:#a93d38; }
+.emp-home-auth-login input, .emp-home-auth-reg-field input { width:100%; min-width:0; height:44px; border:1px solid #e6e9e5; border-radius:8px; padding:0 12px; background:#f5f6f5; color:#1c3022; font-size:13px; outline:none; }
+.emp-home-auth-login input:focus, .emp-home-auth-reg-field input:focus { border-color:#66a44e; box-shadow:0 0 0 3px rgba(94,160,71,.16); }
+.emp-home-auth-password { display:block; position:relative; }
+.emp-home-auth-password input { padding-right:62px; }
+.emp-home-auth-password button { position:absolute; right:7px; top:50%; transform:translateY(-50%); padding:7px; border:0; background:transparent; color:#548d42; font-size:12px; font-weight:750; cursor:pointer; }
+.emp-home-auth-primary { display:flex; align-items:center; justify-content:center; width:100%; min-height:45px; border:0; border-radius:24px; background:#62a245; color:white; font-weight:750; font-size:14px; cursor:pointer; }
+.emp-home-auth-primary:hover { background:#4e8a35; }
+.emp-home-auth-primary:disabled { opacity:.65; cursor:wait; }
+.emp-home-auth-secondary { width:100%; margin-top:10px; padding:10px; border:1px solid #dce7db; border-radius:8px; color:#517e40; }
+.emp-home-auth-forgot { width:100%; margin-top:17px; padding:12px; border:0; border-top:1px solid #edf0eb; border-radius:0 0 8px 8px; background:#f5f7f4; color:#578d48; font-size:13px; font-weight:700; cursor:pointer; }
+.emp-home-auth-footer { margin-top:14px; color:#788478; font-size:12px; text-align:center; }
+.emp-home-auth-footer button { color:#4c8d34; font-weight:750; text-decoration:underline; cursor:pointer; }
+.emp-home-auth-message { padding:10px 11px; border-radius:7px; margin:11px 0; font-size:12px; line-height:1.5; }
+.emp-home-auth-message--error { background:#fff1f0; border:1px solid #e9b7b5; color:#a22923; }
+.emp-home-auth-message--success { background:#edf9e8; border:1px solid #c8e5b9; color:#25632a; }
+.emp-home-auth-message--info { background:#fff8e9; border:1px solid #e6d5a7; color:#79571c; }
+.emp-home-auth-session { text-align:center; font-size:13px; }
+.emp-home-auth-session p { font-weight:750; margin:3px 0 7px; }
+.emp-home-auth-session span { display:block; margin-bottom:17px; color:#657568; }
+.emp-home-auth-dialog-backdrop { position:fixed; inset:0; z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:clamp(12px,3vh,30px) 14px; background:rgba(12,29,21,.78); backdrop-filter:blur(5px); overflow:auto; }
+.emp-home-auth-register { width:min(1070px,100%); max-height:calc(100dvh - 30px); overflow:auto; border-radius:15px; background:#fffefa; box-shadow:0 30px 90px rgba(0,0,0,.32); color:#233528; }
+.emp-home-auth-register-header { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:22px clamp(20px,4vw,38px); background:linear-gradient(120deg,#f0f5eb,#fff7e9); border-bottom:1px solid #e3e9d9; }
+.emp-home-auth-register-header .emp-home-auth-kicker { text-align:left; }
+.emp-home-auth-register-header h2 { margin:6px 0 3px; font-size:clamp(26px,3vw,35px); font-weight:750; }
+.emp-home-auth-register-header p { color:#69746a; font-size:13px; }
+.emp-home-auth-close { width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:1px solid #dbe3d8; border-radius:50%; background:#fff; font-size:26px; color:#37513d; cursor:pointer; }
+.emp-home-auth-register-form { padding:clamp(19px,3vw,38px); }
+.emp-home-auth-form-columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,4vw,60px); }
+.emp-home-auth-form-columns fieldset { display:flex; flex-direction:column; gap:16px; margin:0; padding:0; border:0; min-width:0; }
+.emp-home-auth-form-columns legend { margin-bottom:16px; font-size:16px; font-weight:750; color:#23432d; }
+.emp-home-auth-field-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.emp-home-auth-reg-field { display:flex; flex-direction:column; gap:6px; font-size:12px; font-weight:650; }
+.emp-home-auth-reg-field em { font-style:normal; color:#c03938; }
+.emp-home-auth-reg-field input { background:white; }
+.emp-home-auth-gst { display:flex; flex-wrap:wrap; gap:13px; margin-top:7px; font-size:12px; font-weight:500; }
+.emp-home-auth-gst label { display:flex; align-items:center; gap:5px; }
+.emp-home-auth-gst input { accent-color:#5d9f40; }
+.emp-home-auth-terms { display:flex; align-items:flex-start; gap:9px; font-size:12px; line-height:1.4; }
+.emp-home-auth-terms input { margin-top:3px; accent-color:#5d9f40; }
+.emp-home-auth-approval { margin:22px 0 12px; font-size:12px; text-align:center; color:#647260; }
+.emp-home-auth-submit { max-width:530px; margin:auto; border-radius:8px; }
+.emp-home-auth-register-back { display:block; margin:14px auto 0; text-decoration:underline; color:#4e893c; font-size:12px; font-weight:700; cursor:pointer; }
+@media(max-width:1050px) { .emp-home-auth-card { width:min(390px,43vw); right:18px; padding:22px; } }
+@media(max-width:760px) { .emp-home-hero-with-auth { padding-bottom:0; } .emp-home-auth-card { width:min(420px,calc(100% - 28px)); top:22px; left:50%; right:auto; transform:translateX(-50%); max-height:calc(100% - 28px); } .emp-home-auth-form-columns { grid-template-columns:1fr; } }
+@media(max-width:470px) { .emp-home-auth-card { top:12px; padding:18px; width:calc(100% - 24px); } .emp-home-auth-card h2 { font-size:23px; } .emp-home-auth-subtitle { margin-bottom:12px; } .emp-home-auth-tabs { margin-bottom:12px; } .emp-home-auth-login { gap:10px; } .emp-home-auth-login input { height:41px; } .emp-home-auth-register-header { padding:17px; } .emp-home-auth-register-form { padding:17px; } .emp-home-auth-field-pair { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .emp-home-auth-card *, .emp-home-auth-dialog-backdrop * { transition:none !important; } }
