@@ -65,7 +65,22 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
       <EmeraldWildlifeBackground />
       {/* Keep the real site navbar and global footer supplied by Layout.tsx. */}
       <section className="wildlife-hero" data-emerald-section="hero" aria-labelledby="wildlife-hero-title">
-        <img className="wildlife-hero__image" src={cfg.hero.image || theme.heroImage} alt={cfg.hero.imageAlt} loading="eager" fetchPriority="high" />
+        <img
+          className="wildlife-hero__image"
+          src={cfg.hero.image || theme.heroImage}
+          alt={cfg.hero.imageAlt}
+          loading="eager"
+          fetchPriority="high"
+          onError={(event) => {
+            const img = event.currentTarget;
+            if (!img.dataset.fallbackApplied && theme.heroImage && img.src !== theme.heroImage) {
+              img.dataset.fallbackApplied = "1";
+              img.src = theme.heroImage;
+              return;
+            }
+            img.style.opacity = "0";
+          }}
+        />
         <div className="wildlife-hero__shade" aria-hidden="true" />
         <div className="wildlife-shell wildlife-hero__inner">
           <div className="wildlife-hero__copy">
@@ -115,7 +130,16 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
           </header>
           <div className="wildlife-expressions__layout">
             <div className="wildlife-expressions__showcase" id="wildlife-chapter-panel" role="tabpanel" aria-labelledby={`wildlife-tab-${chapter.id}`}>
-              <img key={chapter.id} src={chapter.image} alt={chapter.imageAlt} loading="lazy" />
+              <img
+                key={chapter.id}
+                src={chapter.image}
+                alt={chapter.imageAlt}
+                loading="lazy"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.style.opacity = "0";
+                }}
+              />
               <div className="wildlife-expressions__showcase-shade"/>
               <div className="wildlife-expressions__showcase-copy">
                 <span className="wildlife-label">{chapter.number} — {chapter.tag}</span>
@@ -143,7 +167,16 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
                   <span className="wildlife-label">Chapter {item.number} · {item.tag}</span>
                   <strong>{item.title}</strong>
                   <small>{item.blurb}</small>
-                  <img src={item.image} alt="" loading="lazy" aria-hidden="true" />
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    aria-hidden="true"
+                    onError={(event) => {
+                      event.currentTarget.style.opacity = "0";
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -192,7 +225,15 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
               {packages.map((pkg) => (
                 <article key={pkg.id} className="wildlife-programme-card">
                   <div className="wildlife-programme-card__photo">
-                    <img src={pkg.image} alt={pkg.imageAlt} loading="lazy" />
+                    <img
+                      src={pkg.image}
+                      alt={pkg.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.opacity = "0";
+                      }}
+                    />
                     {(pkg.limitedOffer || pkg.highlight) && <span className="wildlife-programme-card__tag">{pkg.limitedOffer ? (pkg.offerLabel || "Trade exclusive") : pkg.highlight}</span>}
                   </div>
                   <div className="wildlife-programme-card__body">
@@ -212,7 +253,15 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
       </section>
 
       <section className="wildlife-cta" data-emerald-section="cta" aria-labelledby="wildlife-cta-title">
-        <img src={cfg.closingCTA.image} alt="Tiger in a Madhya Pradesh wilderness setting" loading="lazy"/>
+        <img
+          src={cfg.closingCTA.image}
+          alt="Tiger in a Madhya Pradesh wilderness setting"
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.opacity = "0";
+          }}
+        />
         <div className="wildlife-cta__shade" aria-hidden="true" />
         <div className="wildlife-shell wildlife-cta__inner">
           <div className="wildlife-cta__copy">

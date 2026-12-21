@@ -106,30 +106,31 @@ function FernFrond({
   opacity = 1,
 }: LeafProps & { length?: number }) {
   const pairs = 15;
-  const leaflets = Array.from({ length: pairs }, (_, i) => {
+  const leafletsD = Array.from({ length: pairs }, (_, i) => {
     const t = (i + 0.4) / pairs;
     const py = t * length;
     const w = Math.sin(t * Math.PI) * 26 * (1 - t * 0.22);
+    const ry = Math.max(2.2, w * 0.28);
     const ang = 58 - t * 16;
+    const rad = (ang * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const f = (v: number) => v.toFixed(2);
+    const rCx = w * 0.42;
+    const rX1 = (rCx - w) * cos;
+    const rY1 = py + (rCx - w) * sin;
+    const rX2 = (rCx + w) * cos;
+    const rY2 = py + (rCx + w) * sin;
+    const lCx = -w * 0.42;
+    const lX1 = (lCx - w) * cos;
+    const lY1 = py - (lCx - w) * sin;
+    const lX2 = (lCx + w) * cos;
+    const lY2 = py - (lCx + w) * sin;
     return (
-      <g key={i}>
-        <ellipse
-          cx={w * 0.42}
-          cy={py}
-          rx={w}
-          ry={Math.max(2.2, w * 0.28)}
-          transform={`rotate(${ang} 0 ${py})`}
-        />
-        <ellipse
-          cx={-w * 0.42}
-          cy={py}
-          rx={w}
-          ry={Math.max(2.2, w * 0.28)}
-          transform={`rotate(${-ang} 0 ${py})`}
-        />
-      </g>
+      `M${f(rX1)},${f(rY1)} A${f(w)},${f(ry)} ${f(ang)} 1 0 ${f(rX2)},${f(rY2)} A${f(w)},${f(ry)} ${f(ang)} 1 0 ${f(rX1)},${f(rY1)} ` +
+      `M${f(lX1)},${f(lY1)} A${f(w)},${f(ry)} ${f(-ang)} 1 0 ${f(lX2)},${f(lY2)} A${f(w)},${f(ry)} ${f(-ang)} 1 0 ${f(lX1)},${f(lY1)}`
     );
-  });
+  }).join(" ");
 
   return (
     <g
@@ -144,7 +145,7 @@ function FernFrond({
         strokeWidth="1.05"
         d={`M0,0 C 3,${length * 0.28} 1.5,${length * 0.62} 0,${length}`}
       />
-      <g strokeWidth="0.7">{leaflets}</g>
+      <path strokeWidth="0.7" d={leafletsD} />
     </g>
   );
 }
@@ -158,23 +159,16 @@ function PalmFrond({
   opacity = 1,
 }: LeafProps & { length?: number }) {
   const pairs = 18;
-  const leaflets = Array.from({ length: pairs }, (_, i) => {
+  const leafletsD = Array.from({ length: pairs }, (_, i) => {
     const t = (i + 0.15) / pairs;
     const py = 8 + t * length;
     const w = 38 * (1 - t * 0.55) + 10;
+    const f = (v: number) => v.toFixed(2);
     return (
-      <g key={i}>
-        <path
-          d={`M0,${py} Q${w * 0.55},${py - 6} ${w},${py + 4}`}
-          strokeWidth="0.7"
-        />
-        <path
-          d={`M0,${py} Q${-w * 0.55},${py - 6} ${-w},${py + 4}`}
-          strokeWidth="0.7"
-        />
-      </g>
+      `M0,${f(py)} Q${f(w * 0.55)},${f(py - 6)} ${f(w)},${f(py + 4)} ` +
+      `M0,${f(py)} Q${f(-w * 0.55)},${f(py - 6)} ${f(-w)},${f(py + 4)}`
     );
-  });
+  }).join(" ");
 
   return (
     <g
@@ -188,7 +182,7 @@ function PalmFrond({
         strokeWidth="1.05"
         d={`M0,0 C 6,${length * 0.3} -2,${length * 0.65} 0,${length + 8}`}
       />
-      {leaflets}
+      <path strokeWidth="0.7" d={leafletsD} />
     </g>
   );
 }

@@ -779,12 +779,13 @@
   min-height: var(--heritage-card-height, min(380px, 35vw));
   background: var(--heritage-burgundy);
   text-decoration: none;
-  transition: transform 250ms ease, box-shadow 250ms ease;
+  transition: transform 250ms ease, border-color 250ms ease;
 }
 
 .heritage-dest-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 24px 48px -12px rgba(97, 37, 46, 0.45), 0 0 0 1px rgba(181, 149, 93, 0.25);
+  box-shadow: none;
+  outline: 1px solid rgba(181, 149, 93, 0.25);
 }
 
 .heritage-dest-card__media {
@@ -938,13 +939,13 @@
   border: 1px solid var(--heritage-programme-card-border);
   border-radius: var(--heritage-programme-card-radius);
   background: var(--heritage-programme-card-bg);
-  box-shadow: var(--heritage-programme-card-shadow);
-  transition: transform 220ms ease, box-shadow 220ms ease;
+  box-shadow: none;
+  transition: transform 220ms ease;
 }
 
 .heritage-package-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 24px 48px -12px rgba(97, 37, 46, 0.3);
+  box-shadow: none;
 }
 
 .heritage-package-card__media-wrap {

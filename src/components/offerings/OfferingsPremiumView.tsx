@@ -126,7 +126,7 @@ function PilotPackageCard({ pkg, onNavigate, crmPublished = false }: { pkg: Publ
           <UiLink onNavigate={onNavigate} to={`/packages/${pkg.slug}`}>{pkg.title}</UiLink>
         </h3>
         <p className="op-package-summary">
-          {(verifiedOverview || pkg.overview || pkg.highlights[0]) ?? `A comprehensive ${pkg.durationDays}-day trade-ready journey with complete day-by-day programme.`}
+          {(verifiedOverview || ("overview" in pkg && typeof pkg.overview === "string" ? pkg.overview : "") || pkg.highlights[0]) ?? `A comprehensive ${pkg.durationDays}-day trade-ready journey with complete day-by-day programme.`}
         </p>
         {pkg.pricingAvailability?.hotelCategories.some((item) => !item.available) && (
           <p className="op-package-summary" aria-label="Hotel categories with unavailable prices">

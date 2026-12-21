@@ -50,7 +50,7 @@
   --wo-glass-blur: 0.8px;
   --wo-glass-saturation: 125%;
   --wo-glass-border-color: rgba(255, 255, 255, 0.24);
-  --wo-glass-shadow: 0 18px 42px -18px rgba(8, 22, 17, 0.55);
+  --wo-glass-shadow: none;
 
   /* Glass text */
   --wo-glass-eyebrow-color: #e79848;
@@ -235,8 +235,7 @@
     background 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1)),
     border-color 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1)),
     color 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1)),
-    transform 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1)),
-    box-shadow 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1));
+    transform 0.28s var(--ease-nav, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 
@@ -261,7 +260,7 @@
   background: var(--wo-selector-active-bg);
   border-color: var(--wo-selector-active-border);
   font-weight: 600;
-  box-shadow: 0 6px 18px -14px rgba(28, 50, 40, 0.24);
+  box-shadow: none;
 }
 
 
@@ -317,7 +316,7 @@
   border-radius: var(--wo-card-radius);
   border: 1px solid rgb(28 50 40 / 0.08);
   background: var(--color-sand, #e9e1d4);
-  box-shadow: var(--shadow-soft, 0 10px 28px -14px rgb(23 20 17 / 0.14));
+  box-shadow: none;
 }
 
 
@@ -445,7 +444,7 @@
       var(--wo-glass-color) calc(var(--wo-glass-opacity) * 100%),
       transparent
     );
-  box-shadow: var(--wo-glass-shadow);
+  box-shadow: none;
   backdrop-filter:
     blur(var(--wo-glass-blur))
     saturate(var(--wo-glass-saturation));
@@ -910,71 +909,22 @@
 
 
 .wo-cta {
-
-  appearance:
-
-    none;
-
-
-
-  border:
-
-    0;
-
-
-
-  background:
-
-    none;
-
-
-
-  padding:
-
-    0;
-
-
-
-  font-family:
-
-    var(--font-sans, "Outfit", sans-serif);
-
-
-
-  font-size:
-
-    0.9rem;
-
-
-
-  font-weight:
-
-    600;
-
-
-
-  letter-spacing:
-
-    0.03em;
-
-
-
-  color:
-
-    var(--color-ink, #171411);
-
-
-
-  cursor:
-
-    pointer;
-
-
-
-  position:
-
-    relative;
-
+  appearance: none;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.6875rem;
+  padding-block: 0.6875rem;
+  padding-inline: 0;
+  font-family: var(--font-sans, "Outfit", sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-ink, #171411);
+  cursor: pointer;
+  position: relative;
 }
 
 
@@ -1009,7 +959,7 @@
 
   bottom:
 
-    -0.2rem;
+    0.48rem;
 
 
 

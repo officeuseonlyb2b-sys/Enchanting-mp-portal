@@ -15,7 +15,7 @@ export const offeringsVisualConfig = {
     antiqueGold: '#B9884B',
     border: '#E3D8C8',
     accentTerracotta: '#AA683C',
-    shadow: 'rgba(64, 44, 25, 0.10)',
+    shadow: 'none',
   },
   hero: {
     height: 'clamp(330px, 31vw, 460px)',

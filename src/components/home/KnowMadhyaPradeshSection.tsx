@@ -14,7 +14,7 @@ export function KnowMadhyaPradeshSection() {
       <div className="know-mp-inner">
         <div className="know-heading-wrap">
           <img src={mpMap} alt="" aria-hidden="true" className="know-map" />
-          <h2 id="know-mp-title" className="know-heading">
+          <h1 id="know-mp-title" className="know-heading">
             <span className="know-script">
               <span className="know-script-text">Know</span>
               <svg className="know-underline" viewBox="0 0 180 16" aria-hidden="true" focusable="false">
@@ -25,7 +25,7 @@ export function KnowMadhyaPradeshSection() {
               </svg>
             </span>
             <span className="know-title">Madhya Pradesh</span>
-          </h2>
+          </h1>
           <p className="know-subtitle">From the Wild to the Divine — Explore the Heartland of India</p>
           <span className="know-rule" aria-hidden="true" />
         </div>

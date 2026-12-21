@@ -322,7 +322,7 @@ export default function MadhyaPradeshHighlightsCarousel() {
                 resetInterval();
               }}
               className={cn(
-                "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-all duration-300",
+                "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
                 "hover:border-ink/20 hover:bg-white hover:shadow-[0_8px_22px_rgba(23,20,17,0.1)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
                 !canPrev && "cursor-not-allowed opacity-35 shadow-none hover:bg-cream",
@@ -339,7 +339,7 @@ export default function MadhyaPradeshHighlightsCarousel() {
                 resetInterval();
               }}
               className={cn(
-                "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-all duration-300",
+                "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
                 "hover:border-ink/20 hover:bg-white hover:shadow-[0_8px_22px_rgba(23,20,17,0.1)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
                 !canNext && "cursor-not-allowed opacity-35 shadow-none hover:bg-cream",

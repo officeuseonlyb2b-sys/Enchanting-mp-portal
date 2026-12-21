@@ -1,7 +1,9 @@
 import type { DestinationDetailContent, DestinationPackage } from './destinationDetailTypes';
+import { destinationMediaCatalogue } from '../data/destinationMediaCatalogue';
 export type { DestinationDetailContent, DestinationPackage } from './destinationDetailTypes';
 
 const a = (name: string) => `/destination-assets/pachmarhi/${name}.webp`;
+const pachmarhiMedia = destinationMediaCatalogue.pachmarhi.roles;
 
 export const pachmarhiContent: DestinationDetailContent = {
   id: 'pachmarhi',
@@ -9,7 +11,7 @@ export const pachmarhiContent: DestinationDetailContent = {
   heroEyebrow: 'Nature Destination · Madhya Pradesh',
   title: 'Pachmarhi',
   subtitle: "The Queen of Satpura — Madhya Pradesh’s timeless hill retreat of waterfalls, forests, caves and colonial charm.",
-  heroImage: a('pachmarhi-hero'),
+  heroImage: pachmarhiMedia.hero.url,
   tags: ['Hill Station', 'Waterfalls', 'Caves', 'Forest Escape', 'Colonial Charm'],
   overview: {
     heading: 'Madhya Pradesh’s Only Hill Station',
@@ -83,18 +85,18 @@ export const pachmarhiContent: DestinationDetailContent = {
     { label: 'Best For', value: 'Nature · Leisure · Family', icon: 'leaf' },
   ],
   highlights: [
-    { id: 'priyadarshini', name: 'Priyadarshini Point', category: 'Viewpoint', description: 'Expansive valley views from a celebrated hilltop lookout.', image: a('pachmarhi-sunset') },
-    { id: 'dhoopgarh', name: 'Dhoopgarh', category: 'Viewpoint', description: 'A striking Satpura summit known for its sunset panoramas.', image: a('pachmarhi-dhoopgarh') },
-    { id: 'bee-fall', name: 'Bee Fall', category: 'Waterfall', description: 'A refreshing cascading waterfall framed by lush forest.', image: a('pachmarhi-beefalls') },
-    { id: 'duchess-fall', name: 'Duchess Fall', category: 'Waterfall', description: 'A picturesque cascade reached through rugged green terrain.', image: a('pachmarhi-duchess') },
-    { id: 'pandav-caves', name: 'Pandav Caves', category: 'Caves', description: 'Rock-cut caves associated with the region’s local traditions.', image: a('pachmarhi-pandav') },
-    { id: 'jata-shankar', name: 'Jata Shankar', category: 'Spiritual', description: 'A sacred natural cave dedicated to Lord Shiva.', image: a('pachmarhi-jatashankar') },
+    { id: 'priyadarshini', name: 'Priyadarshini Point', category: 'Viewpoint', description: 'Expansive valley views from a celebrated hilltop lookout.', image: pachmarhiMedia.highlights.priyadarshini.url },
+    { id: 'dhoopgarh', name: 'Dhoopgarh', category: 'Viewpoint', description: 'A striking Satpura summit known for its sunset panoramas.', image: pachmarhiMedia.highlights.dhoopgarh.url },
+    { id: 'bee-fall', name: 'Bee Fall', category: 'Waterfall', description: 'A refreshing cascading waterfall framed by lush forest.', image: pachmarhiMedia.highlights.beeFall.url },
+    { id: 'duchess-fall', name: 'Duchess Fall', category: 'Waterfall', description: 'A picturesque cascade reached through rugged green terrain.', image: pachmarhiMedia.highlights.duchessFall.url },
+    { id: 'pandav-caves', name: 'Pandav Caves', category: 'Caves', description: 'Rock-cut caves associated with the region’s local traditions.', image: pachmarhiMedia.highlights.pandavCaves.url },
+    { id: 'jata-shankar', name: 'Jata Shankar', category: 'Spiritual', description: 'A sacred natural cave dedicated to Lord Shiva.', image: pachmarhiMedia.highlights.jataShankar.url },
   ],
   themes: [
-    { id: 'nature', title: 'Nature & Viewpoints', icon: 'mountain', image: a('theme-nature'), sights: ['Priyadarshini Point', 'Dhoopgarh', 'Handi Khoh', 'Bee Fall', 'Duchess Fall'], note: 'Valleys, forests, viewpoints and waterfalls make Pachmarhi a favourite for gentle nature-led journeys.' },
-    { id: 'caves', title: 'Caves & Sacred Sites', icon: 'temple', image: a('theme-caves'), sights: ['Pandav Caves', 'Jata Shankar', 'Mahadev Caves', 'Gupt Mahadev'], note: 'Explore rocky sanctuaries and sites steeped in local mythology and spiritual tradition.' },
-    { id: 'colonial', title: 'Colonial Charm', icon: 'landmark', image: a('theme-colonial'), sights: ['Old cantonment', 'Colonial bungalows', 'Historic churches', 'Gardens & heritage'], note: 'The hill town retains echoes of its 19th-century cantonment story and laid-back heritage.' },
-    { id: 'adventure', title: 'Soft Adventure', icon: 'footprints', image: a('theme-adventure'), sights: ['Forest trails', 'Jeep sightseeing', 'Photography', 'Sunrise & sunset', 'Moderate walks'], note: 'Flexible outdoor experiences, subject to local access, weather and permit conditions.' },
+    { id: 'nature', title: 'Nature & Viewpoints', icon: 'mountain', image: pachmarhiMedia.themes.nature.url, sights: ['Priyadarshini Point', 'Dhoopgarh', 'Handi Khoh', 'Bee Fall', 'Duchess Fall'], note: 'Valleys, forests, viewpoints and waterfalls make Pachmarhi a favourite for gentle nature-led journeys.' },
+    { id: 'caves', title: 'Caves & Sacred Sites', icon: 'temple', image: pachmarhiMedia.themes.caves.url, sights: ['Pandav Caves', 'Jata Shankar', 'Mahadev Caves', 'Gupt Mahadev'], note: 'Explore rocky sanctuaries and sites steeped in local mythology and spiritual tradition.' },
+    { id: 'colonial', title: 'Colonial Charm', icon: 'landmark', image: pachmarhiMedia.themes.colonial.url, sights: ['Old cantonment', 'Colonial bungalows', 'Historic churches', 'Gardens & heritage'], note: 'The hill town retains echoes of its 19th-century cantonment story and laid-back heritage.' },
+    { id: 'adventure', title: 'Soft Adventure', icon: 'footprints', image: pachmarhiMedia.themes.adventure.url, sights: ['Forest trails', 'Jeep sightseeing', 'Photography', 'Sunrise & sunset', 'Moderate walks'], note: 'Flexible outdoor experiences, subject to local access, weather and permit conditions.' },
   ],
   seasons: [
     { name: 'Winter', months: 'Oct – Feb', icon: 'snowflake', description: 'Cool weather, ideal for sightseeing and outdoor activities.', tag: 'Best Season', theme: 'blue' },

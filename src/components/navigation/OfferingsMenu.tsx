@@ -42,7 +42,7 @@ export function OfferingsMenu({ id, onNavigate }: OfferingsMenuProps) {
                     </span>
                     <ChevronRightIcon
                       size={14}
-                      className="mt-1 shrink-0 text-ink-soft opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
+                      className="mt-1 shrink-0 text-ink-soft opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
                     />
                   </Link>
                 </li>

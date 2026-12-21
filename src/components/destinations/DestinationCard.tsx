@@ -9,7 +9,7 @@ export function DestinationCard({ destination }: { destination: Destination }) {
     <PremiumTilt strength="normal" className="h-full">
       <Link
         to={`/destinations/${destination.slug}`}
-        className="group block h-full overflow-hidden rounded-2xl bg-paper shadow-[var(--shadow-soft)] ring-1 ring-line transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-menu)] motion-reduce:transform-none"
+        className="group block h-full overflow-hidden rounded-2xl border border-line bg-paper transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none"
       >
         <div className="relative aspect-[4/3] overflow-hidden">
           <img

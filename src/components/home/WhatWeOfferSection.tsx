@@ -9,7 +9,6 @@ import {
 import {
   clientNeeds,
   getOfferingsForNeed,
-  offerings,
   offeringsById,
   type ClientNeedId,
   type Offering,
@@ -83,8 +82,13 @@ export function WhatWeOfferSection() {
 
   const [displayed, setDisplayed] = useState<Offering>(offering);
   const [outgoing, setOutgoing] = useState<Offering | null>(null);
+  const [sectionNearViewport, setSectionNearViewport] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+  const sectionRef = useRef<HTMLElement | null>(null);
   const displayedRef = useRef(displayed);
   const fadeTimer = useRef<number | null>(null);
+  const loadedImagesRef = useRef<Set<string>>(new Set());
 
   const needTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const relatedTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -92,32 +96,69 @@ export function WhatWeOfferSection() {
   displayedRef.current = displayed;
 
   useEffect(() => {
-    offerings.forEach((item) => {
-      const img = new Image();
-      img.src = item.image;
-    });
-  }, []);
+    const section = sectionRef.current;
+    if (!section || sectionNearViewport || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSectionNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px", threshold: 0.01 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [sectionNearViewport]);
 
   useEffect(() => {
     const current = displayedRef.current;
     if (current.id === offering.id) return;
 
-    if (reducedMotion) {
+    let cancelled = false;
+
+    const applyTransition = () => {
+      if (cancelled) return;
+      loadedImagesRef.current.add(offering.image);
+      if (reducedMotion || current.image === offering.image) {
+        setDisplayed(offering);
+        setOutgoing(null);
+        return;
+      }
+
+      setOutgoing(current);
       setDisplayed(offering);
-      setOutgoing(null);
-      return;
+
+      if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
+      fadeTimer.current = window.setTimeout(() => setOutgoing(null), 560);
+    };
+
+    if (!sectionNearViewport || loadedImagesRef.current.has(offering.image) || current.image === offering.image) {
+      applyTransition();
+      return () => {
+        cancelled = true;
+        if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
+      };
     }
 
-    setOutgoing(current);
-    setDisplayed(offering);
-
-    if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
-    fadeTimer.current = window.setTimeout(() => setOutgoing(null), 560);
+    const loader = new Image();
+    loader.decoding = "async";
+    loader.onload = applyTransition;
+    loader.onerror = applyTransition;
+    loader.src = offering.image;
+    if (loader.complete && loader.naturalWidth > 0) {
+      applyTransition();
+    }
 
     return () => {
+      cancelled = true;
+      loader.onload = null;
+      loader.onerror = null;
       if (fadeTimer.current) window.clearTimeout(fadeTimer.current);
     };
-  }, [offering, reducedMotion]);
+  }, [offering, reducedMotion, sectionNearViewport]);
 
   const selectNeed = (nextNeedId: ClientNeedId, focusIndex?: number) => {
     const nextNeed = clientNeeds.find((item) => item.id === nextNeedId);
@@ -157,7 +198,7 @@ export function WhatWeOfferSection() {
   const notesId = `${baseId}-notes`;
 
   return (
-    <section id="what-we-offer" className="wo-section" aria-labelledby={`${baseId}-heading`}>
+    <section ref={sectionRef} id="what-we-offer" className="wo-section" aria-labelledby={`${baseId}-heading`}>
       <div className="wo-shell">
         <EditorialSectionHeading
           eyebrow="B2B TRAVEL SOLUTIONS"
@@ -210,24 +251,34 @@ export function WhatWeOfferSection() {
               aria-labelledby={`${baseId}-tab-${needId}`}
             >
             <div className="wo-image-stage">
-              {outgoing ? (
+              {sectionNearViewport && outgoing && outgoing.image !== displayed.image ? (
                 <img
                   className="wo-img is-visible"
                   src={outgoing.image}
                   alt=""
                   aria-hidden="true"
-                  width={1600}
-                  height={900}
+                  width={1920}
+                  height={1051}
+                  decoding="async"
+                  style={outgoing.imagePosition ? { objectPosition: outgoing.imagePosition } : undefined}
                 />
               ) : null}
-              <img
-                key={displayed.id}
-                className={`wo-img is-visible wo-img-front${reducedMotion ? "" : " wo-img-enter"}`}
-                src={displayed.image}
-                alt={displayed.imageAlt}
-                width={1600}
-                height={900}
-              />
+              {sectionNearViewport ? (
+                <img
+                  key={displayed.image}
+                  className={`wo-img is-visible wo-img-front${reducedMotion ? "" : " wo-img-enter"}`}
+                  src={displayed.image}
+                  alt={displayed.imageAlt}
+                  width={1920}
+                  height={1051}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={() => {
+                    loadedImagesRef.current.add(displayed.image);
+                  }}
+                  style={displayed.imagePosition ? { objectPosition: displayed.imagePosition } : undefined}
+                />
+              ) : null}
               <div className="wo-image-veil" aria-hidden="true" />
             </div>
 

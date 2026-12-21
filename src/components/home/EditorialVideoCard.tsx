@@ -5,6 +5,8 @@ import { cn } from "../../utils/cn";
 import { PremiumTilt } from "../ui/PremiumTilt";
 import "./EditorialVideoCard.css";
 
+const FAILED_VIDEO_URLS = new Set<string>();
+
 export interface EditorialVideoCardData {
   id: string;
   title: string;
@@ -40,9 +42,11 @@ export function EditorialVideoCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [mobileActive, setMobileActive] = useState(false);
   const videoSrc = item.video ?? getDestinationVideo(item.id);
+  const [failed, setFailed] = useState(() =>
+    videoSrc ? FAILED_VIDEO_URLS.has(videoSrc) : false,
+  );
+  const [mobileActive, setMobileActive] = useState(false);
   const active = isHovered || isMobileActive || mobileActive;
 
   useEffect(() => {
@@ -115,6 +119,7 @@ export function EditorialVideoCard({
               tabIndex={-1}
               onCanPlay={() => setReady(true)}
               onError={() => {
+                if (videoSrc) FAILED_VIDEO_URLS.add(videoSrc);
                 setFailed(true);
                 setReady(false);
               }}
@@ -125,7 +130,6 @@ export function EditorialVideoCard({
             />
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
           <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-4">
             <span className="inline-flex rounded-full border border-ivory/30 bg-forest-deep/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory/90 backdrop-blur-md">
               {item.category}
@@ -139,13 +143,13 @@ export function EditorialVideoCard({
             <h3 className="mt-1 font-display text-2xl font-semibold leading-[1.05] tracking-tight text-ivory sm:text-[1.85rem]">
               {item.title}
             </h3>
-            <div className={cn("overflow-hidden transition-all duration-500", active ? "mt-3 max-h-12 opacity-100" : "max-h-0 opacity-0")}>
+            <div className={cn("overflow-hidden transition-[max-height,opacity,margin] duration-500", active ? "mt-3 max-h-12 opacity-100" : "max-h-0 opacity-0")}>
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-saffron">
                 {item.ctaLabel} {item.title} <span aria-hidden="true">→</span>
               </span>
             </div>
           </div>
-          <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-ivory/15" />
+          <div className="pointer-events-none absolute inset-0 rounded-[22px] border border-ivory/15" />
         </Link>
       </PremiumTilt>
     </div>

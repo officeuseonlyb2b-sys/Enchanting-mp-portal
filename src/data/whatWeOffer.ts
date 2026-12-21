@@ -1,13 +1,10 @@
-const imgCustomFit = new URL("../../public/images/offer-custom-fit.jpg", import.meta.url).href;
-const imgFamily = new URL("../../public/images/offer-family.jpg", import.meta.url).href;
-const imgSeniorWomen = new URL("../../public/images/offer-senior-women.jpg", import.meta.url).href;
-const imgFixedGroup = new URL("../../public/images/offer-fixed-group.jpg", import.meta.url).href;
-const imgSic = new URL("../../public/images/offer-sic.jpg", import.meta.url).href;
-const imgSpecialInterest = new URL("../../public/images/offer-special-interest.jpg", import.meta.url).href;
-const imgSeasonal = new URL("../../public/images/offer-seasonal.jpg", import.meta.url).href;
-const imgSchool = new URL("../../public/images/offer-school.jpg", import.meta.url).href;
-const imgVip = new URL("../../public/images/offer-vip.jpg", import.meta.url).href;
-const imgInbound = new URL("../../public/images/offer-inbound.jpg", import.meta.url).href;
+const imgCustomFit = "/images/homepage/what-we-offer/custom-fit.webp";
+const imgGroupDeparture = "/images/homepage/what-we-offer/group-departure.webp";
+const imgFamily = "/images/homepage/what-we-offer/family.webp";
+const imgSeniorWomen = "/images/homepage/what-we-offer/senior-women.webp";
+const imgEducation = "/images/homepage/what-we-offer/education.webp";
+const imgSpecialInterest = "/images/homepage/what-we-offer/special-interest.webp";
+const imgVipInbound = "/images/homepage/what-we-offer/vip-inbound.webp";
 
 export type OfferingId =
   | "customized-fit"
@@ -38,6 +35,7 @@ export interface Offering {
   description: string;
   image: string;
   imageAlt: string;
+  imagePosition?: string;
   suitableFor: string;
   notes: string[];
 }
@@ -58,7 +56,8 @@ export const offerings: Offering[] = [
       "Bespoke private itineraries for independent travellers and closed groups. Hotels, routing, and daily pacing are drawn from the client’s brief — heritage, wildlife, spiritual, or mixed circuits across Madhya Pradesh.",
     image: imgCustomFit,
     imageAlt:
-      "Private travellers at the historic Narmada ghats in Maheshwar, Madhya Pradesh, at sunrise",
+      "Private travellers smiling together along a sunlit hillside approach road toward a heritage monument in Madhya Pradesh",
+    imagePosition: "center 18%",
     suitableFor:
       "FIT clients, honeymooners, and private groups who need a closed, tailor-made programme.",
     notes: [
@@ -75,7 +74,8 @@ export const offerings: Offering[] = [
       "Family programmes paced for mixed ages: connecting or family stays, a balance of wildlife and heritage, and ground logistics that keep children and elders equally considered.",
     image: imgFamily,
     imageAlt:
-      "A multi-generational family walking through a sunlit palace courtyard in Orchha, Madhya Pradesh",
+      "Multi-generational Indian family posing together inside a warmly lit heritage corridor in Madhya Pradesh",
+    imagePosition: "center 42%",
     suitableFor:
       "Multi-generational families and agents building shared-interest family holidays.",
     notes: [
@@ -92,7 +92,8 @@ export const offerings: Offering[] = [
       "Comfort-first fixed groups for senior travellers and women-only departures. Slower pacing, accessible stays, medical-aware planning, and trusted senior- and women-sensitive ground support.",
     image: imgSeniorWomen,
     imageAlt:
-      "An exclusive group of women travellers walking through a peaceful temple courtyard in Ujjain",
+      "Senior citizen group travellers standing together in front of the Indore welcome landmark in Madhya Pradesh",
+    imagePosition: "center 28%",
     suitableFor:
       "Senior citizen groups and women-exclusive fixed departures requiring extra care on the ground.",
     notes: [
@@ -107,9 +108,10 @@ export const offerings: Offering[] = [
     category: "Group Travel",
     description:
       "Scheduled group departures with confirmed dates, set itineraries, and shared costing — built for agents who need sellable, departure-ready Madhya Pradesh programmes.",
-    image: imgFixedGroup,
+    image: imgGroupDeparture,
     imageAlt:
-      "A guided group of travellers in the courtyard of Raja Mahal, Orchha, Madhya Pradesh",
+      "Travellers on a fixed group departure gathered with luggage beneath an airport arrival canopy",
+    imagePosition: "center 34%",
     suitableFor:
       "Agents selling confirmed-date group programmes with shared costing.",
     notes: [
@@ -124,9 +126,10 @@ export const offerings: Offering[] = [
     category: "Group Travel",
     description:
       "Seat-in-coach departures on popular Madhya Pradesh circuits. Shared vehicle, guide, and standardised inclusions for cost-efficient movement without a private charter.",
-    image: imgSic,
+    image: imgGroupDeparture,
     imageAlt:
-      "Travellers boarding a shared tempo traveller beside a historic fort gateway in Madhya Pradesh",
+      "Group travellers arriving with luggage beneath the covered airport pick-up pavilion for scheduled coach departure",
+    imagePosition: "center 34%",
     suitableFor:
       "Cost-sensitive FIT joiners and small parties who can travel on a shared vehicle.",
     notes: [
@@ -143,7 +146,8 @@ export const offerings: Offering[] = [
       "Theme-led programmes shaped around a defined interest — wildlife photography, architecture, tribal culture, textiles, cuisine, yoga, or pilgrimage — with specialist guiding where required.",
     image: imgSpecialInterest,
     imageAlt:
-      "A Bengal tiger moving through sal forest at dawn in Kanha National Park, Madhya Pradesh",
+      "Travellers wearing sun hats and life jackets enjoying a guided motorboat excursion on calm waters in Madhya Pradesh",
+    imagePosition: "center 22%",
     suitableFor:
       "Clients travelling for a single theme rather than a general sightseeing circuit.",
     notes: [
@@ -158,9 +162,10 @@ export const offerings: Offering[] = [
     category: "Thematic Travel",
     description:
       "Time-bound programmes aligned to the Madhya Pradesh calendar: winter wildlife, monsoon hill retreats, festival circuits, and season-specific stay inventory.",
-    image: imgSeasonal,
+    image: imgSpecialInterest,
     imageAlt:
-      "A monsoon waterfall in the misty green hills of Pachmarhi, Madhya Pradesh",
+      "Travellers enjoying a sunny seasonal boat excursion on tranquil water in Madhya Pradesh",
+    imagePosition: "center 22%",
     suitableFor:
       "Clients whose travel window is driven by season, wildlife, or a festival date.",
     notes: [
@@ -175,9 +180,10 @@ export const offerings: Offering[] = [
     category: "Education Travel",
     description:
       "Educational group movements with curriculum-linked sightseeing, supervised transport, institutional billing, and campus-ready itineraries across heritage and wildlife sites.",
-    image: imgSchool,
+    image: imgEducation,
     imageAlt:
-      "School and college students on an educational visit to the Great Stupa at Sanchi, Madhya Pradesh",
+      "Students and teachers from a school tour group posing together beneath a green tree along a heritage stone wall",
+    imagePosition: "center 36%",
     suitableFor:
       "Schools, colleges, and institutions moving students as a supervised group.",
     notes: [
@@ -192,9 +198,10 @@ export const offerings: Offering[] = [
     category: "Premium Handling",
     description:
       "Discreet arrival-to-departure management for high-profile guests: private transfers, premium stay selection, and coordinated, low-visibility ground support.",
-    image: imgVip,
+    image: imgVipInbound,
     imageAlt:
-      "A lantern-lit heritage palace courtyard prepared for a private guest arrival in Madhya Pradesh",
+      "VIP delegation with escorted security and guides standing in front of Gwalior Fort Palace in Madhya Pradesh",
+    imagePosition: "center 52%",
     suitableFor:
       "High-profile corporate and personal guests needing discreet, premium handling.",
     notes: [
@@ -209,9 +216,10 @@ export const offerings: Offering[] = [
     category: "Inbound Operations",
     description:
       "Complete inbound handling for overseas FIT and GIT series — meet-and-greet, multilingual guiding, hotel contracting, and end-to-end ground operations in Madhya Pradesh.",
-    image: imgInbound,
+    image: imgVipInbound,
     imageAlt:
-      "International travellers with a local guide at the temples of Khajuraho, Madhya Pradesh",
+      "International inbound delegation accompanied by escorts at Gwalior Fort Palace in Madhya Pradesh",
+    imagePosition: "center 52%",
     suitableFor:
       "Overseas agents and operators sending FIT or GIT series into Madhya Pradesh.",
     notes: [
@@ -228,7 +236,8 @@ export const offerings: Offering[] = [
       "Immersive, slower-paced encounters beyond standard sightseeing: village visits, craft workshops, cooking, wildlife walks, and living-heritage time on the ground.",
     image: imgSpecialInterest,
     imageAlt:
-      "Chital deer on a sunlit forest path in Kanha National Park, suggesting a slower wildlife walk",
+      "Travellers immersed in an experiential motorboat excursion across calm waters in Madhya Pradesh",
+    imagePosition: "center 22%",
     suitableFor:
       "Clients who want immersion and making, not a packed sightseeing circuit.",
     notes: [

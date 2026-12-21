@@ -106,7 +106,7 @@
 .wildlife-text-link {font-size:12px;color:var(--wildlife-gold)!important;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--wildlife-border);padding:10px 15px;border-radius:4px;white-space:nowrap;}
 .wildlife-text-link:hover {background:rgba(204,167,92,.12);}
 .wildlife-programmes__grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;}
-.wildlife-programme-card {min-width:0;border-radius:7px;overflow:hidden;background:#f4eddd;color:#1a281d;border:1px solid #c6b99b;box-shadow:0 14px 35px rgba(0,0,0,.15);display:flex;flex-direction:column;}
+.wildlife-programme-card {min-width:0;border-radius:7px;overflow:hidden;background:#f4eddd;color:#1a281d;border:1px solid #c6b99b;box-shadow:none;display:flex;flex-direction:column;}
 .wildlife-programme-card__photo {height:195px;position:relative;background:#2d4431;overflow:hidden;}
 .wildlife-programme-card__photo img {width:100%;height:100%;object-fit:cover;transition:transform .5s;}
 .wildlife-programme-card:hover .wildlife-programme-card__photo img {transform:scale(1.06);}

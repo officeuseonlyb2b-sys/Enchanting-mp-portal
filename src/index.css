@@ -742,6 +742,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .mp-map-stage,
   .mp-paper-wrap {
     opacity: 1;
@@ -773,15 +774,18 @@
     radial-gradient(ellipse 20% 16% at 36% 78%, rgba(150, 95, 40, 0.12), transparent 70%),
     /* crease (silwat) lines */
     linear-gradient(112deg, transparent 46.6%, rgba(120, 75, 30, 0.13) 46.8%, rgba(255, 245, 220, 0.25) 47.1%, transparent 47.4%),
-    linear-gradient(64deg,  transparent 61.6%, rgba(120, 75, 30, 0.10) 61.8%, rgba(255, 245, 220, 0.22) 62.1%, transparent 62.4%),
+    linear-gradient(64deg, transparent 61.6%, rgba(120, 75, 30, 0.10) 61.8%, rgba(255, 245, 220, 0.22) 62.1%, transparent 62.4%),
     linear-gradient(158deg, transparent 33.6%, rgba(120, 75, 30, 0.10) 33.8%, rgba(255, 245, 220, 0.20) 34.1%, transparent 34.4%),
-    linear-gradient(8deg,   transparent 71.6%, rgba(120, 75, 30, 0.09) 71.8%, rgba(255, 245, 220, 0.20) 72.1%, transparent 72.4%),
+    linear-gradient(8deg, transparent 71.6%, rgba(120, 75, 30, 0.09) 71.8%, rgba(255, 245, 220, 0.20) 72.1%, transparent 72.4%),
     /* light center -> medium aged -> darker edges */
     radial-gradient(ellipse at 50% 48%, #f3dfb9 0%, #f3dfb9 38%, #e6c48f 72%, #c78f4c 100%);
   box-shadow:
-    inset 0 0 28px 6px rgba(138, 84, 32, 0.55),   /* burnt edge */
-    inset 0 0 90px 10px rgba(160, 100, 40, 0.35); /* deep ageing */
-  filter: url(#parchment-torn-edge);              /* SVG displaced torn edge */
+    inset 0 0 28px 6px rgba(138, 84, 32, 0.55),
+    /* burnt edge */
+    inset 0 0 90px 10px rgba(160, 100, 40, 0.35);
+  /* deep ageing */
+  filter: url(#parchment-torn-edge);
+  /* SVG displaced torn edge */
 }
 
 /* Paper fibre/noise texture */
@@ -853,7 +857,8 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  height: clamp(840px, calc(100svh - 6rem), 1200px);  padding: clamp(38px, 4vw, 54px) clamp(16px, 2.5vw, 40px);
+  height: clamp(840px, calc(100svh - 6rem), 1200px);
+  padding: clamp(38px, 4vw, 54px) clamp(16px, 2.5vw, 40px);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -986,21 +991,39 @@
 /* Maharashtra */
 .neighbor-state--maharashtra {
   transform: translate(0px, 0px) scale(0);
-} 
+}
 
 /* Independent outline controls — these affect only the border path group. */
-.neighbor-label--rajasthan { }
-.neighbor-outline--gujarat       { }
-.neighbor-outline--uttar-pradesh { }
-.neighbor-outline--chhattisgarh  { }
-.neighbor-outline--maharashtra   { }
+.neighbor-label--rajasthan {}
+
+.neighbor-outline--gujarat {}
+
+.neighbor-outline--uttar-pradesh {}
+
+.neighbor-outline--chhattisgarh {}
+
+.neighbor-outline--maharashtra {}
 
 /* Independent label controls — these affect only the state name text. */
-.neighbor-label--rajasthan       { transform: translate(-20px, -10px); }
-.neighbor-label--gujarat         { transform: translate(-35px, -20px); }
-.neighbor-label--uttar-pradesh   { transform: translate(0px, 55px); }
-.neighbor-label--chhattisgarh    { transform: translate(0px, 0px); }
-.neighbor-label--maharashtra     { transform: translate(0px, -10px); }
+.neighbor-label--rajasthan {
+  transform: translate(-20px, -10px);
+}
+
+.neighbor-label--gujarat {
+  transform: translate(-35px, -20px);
+}
+
+.neighbor-label--uttar-pradesh {
+  transform: translate(0px, 55px);
+}
+
+.neighbor-label--chhattisgarh {
+  transform: translate(10px, 15px);
+}
+
+.neighbor-label--maharashtra {
+  transform: translate(0px, 1px);
+}
 
 
 /* ── Markers ─────────────────────────────────────────────────────────────────── */

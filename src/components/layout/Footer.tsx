@@ -101,8 +101,28 @@ export function Footer() {
   const [formStatus, setFormStatus] = useState("");
   const [email, setEmail] = useState("");
   const theme = useFooterTheme();
+  const [isNearViewport, setIsNearViewport] = useState(false);
 
-  /* Pause/resume the SVG river animation when tab is hidden */
+  /* Pause/resume the SVG river animation when offscreen, tab is hidden, or reduced-motion is set */
+  useEffect(() => {
+    const footerEl = footerRef.current;
+    if (!footerEl) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setIsNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsNearViewport(entry.isIntersecting);
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(footerEl);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const landscape = footerRef.current?.querySelector<SVGSVGElement>(".mp-landscape");
     if (!landscape) return;
@@ -111,7 +131,7 @@ export function Footer() {
 
     function updateMotion() {
       if (!landscape) return;
-      if (reducedMotion.matches || document.hidden) {
+      if (reducedMotion.matches || document.hidden || !isNearViewport) {
         landscape.pauseAnimations?.();
       } else {
         landscape.unpauseAnimations?.();
@@ -126,7 +146,7 @@ export function Footer() {
       reducedMotion.removeEventListener("change", updateMotion);
       document.removeEventListener("visibilitychange", updateMotion);
     };
-  }, []);
+  }, [isNearViewport]);
 
   function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -173,6 +193,7 @@ export function Footer() {
       data-footer-theme={theme.id}
       data-is-light={theme.isLight ? "true" : "false"}
       data-river-disabled={!theme.riverAnimationEnabled}
+      data-river-offscreen={!isNearViewport ? "true" : "false"}
     >
 
       {/* ── Illustrated landscape panorama ── */}

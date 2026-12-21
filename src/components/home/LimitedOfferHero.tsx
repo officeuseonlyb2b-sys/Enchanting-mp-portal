@@ -79,6 +79,27 @@ export function LimitedOfferHero() {
    OFFER DECK
    ========================================================= */
 
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  return reduced;
+}
+
 function OfferDeckHero({
   offers,
 }: {
@@ -90,8 +111,8 @@ function OfferDeckHero({
   ] = useState(0);
 
   const [
-    progress,
-    setProgress,
+    cycleKey,
+    setCycleKey,
   ] = useState(0);
 
   const [
@@ -104,12 +125,47 @@ function OfferDeckHero({
     setIsInteracting,
   ] = useState(false);
 
-  const progressRef =
+  const [
+    isInViewport,
+    setIsInViewport,
+  ] = useState(true);
+
+  const [
+    isDocHidden,
+    setIsDocHidden,
+  ] = useState(() =>
+    typeof document !== "undefined" ? document.hidden : false,
+  );
+
+  const reducedMotion =
+    usePrefersReducedMotion();
+
+  const sectionRef =
+    useRef<HTMLElement | null>(null);
+
+  const elapsedMsRef =
     useRef(0);
+
+  const timerStartRef =
+    useRef<number | null>(null);
+
+  const timerIdRef =
+    useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const offer =
     offers[activeIndex] ??
     offers[0];
+
+  const isVisualMotionActive =
+    isInViewport &&
+    !isDocHidden &&
+    !reducedMotion;
+
+  const isAutoplayRunning =
+    offers.length > 1 &&
+    !isPaused &&
+    !isInteracting &&
+    isVisualMotionActive;
 
 
   /* =====================================================
@@ -119,22 +175,78 @@ function OfferDeckHero({
   const selectOffer =
     useCallback(
       (index: number) => {
-        progressRef.current = 0;
+        elapsedMsRef.current = 0;
 
-        setProgress(0);
+        timerStartRef.current = null;
 
         setActiveIndex(index);
+
+        setCycleKey((k) => k + 1);
       },
       [],
     );
 
 
   /* =====================================================
-     PRELOAD CURRENT + NEXT POSTER
+     VIEWPORT VISIBILITY (IntersectionObserver)
      ===================================================== */
 
   useEffect(() => {
-    if (!offer) {
+    const el = sectionRef.current;
+    if (
+      !el ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInViewport(entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
+
+  /* =====================================================
+     TAB VISIBILITY (Page Visibility API)
+     ===================================================== */
+
+  useEffect(() => {
+    if (typeof document === "undefined") {
+      return;
+    }
+
+    const onVisibilityChange = () => {
+      setIsDocHidden(document.hidden);
+    };
+
+    onVisibilityChange();
+    document.addEventListener(
+      "visibilitychange",
+      onVisibilityChange,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibilityChange,
+      );
+    };
+  }, []);
+
+
+  /* =====================================================
+     PRELOAD CURRENT + NEXT POSTER (ONLY WHEN VISIBLE)
+     ===================================================== */
+
+  useEffect(() => {
+    if (!offer || !isInViewport || isDocHidden) {
       return;
     }
 
@@ -156,86 +268,72 @@ function OfferDeckHero({
     }
   }, [
     activeIndex,
-    offer.poster,
+    isDocHidden,
+    isInViewport,
+    offer,
     offers,
   ]);
 
 
   /* =====================================================
-     AUTOPLAY
+     AUTOPLAY (COMPOSITOR PROGRESS + SINGLE TRANSITION TIMER)
      ===================================================== */
 
   useEffect(() => {
-    if (
-      isPaused ||
-      isInteracting ||
-      offers.length <= 1
-    ) {
+    if (!isAutoplayRunning) {
+      if (timerIdRef.current !== null) {
+        clearTimeout(timerIdRef.current);
+        timerIdRef.current = null;
+      }
+      if (timerStartRef.current !== null) {
+        elapsedMsRef.current = Math.min(
+          AUTOPLAY_MS,
+          elapsedMsRef.current +
+            Math.max(0, performance.now() - timerStartRef.current),
+        );
+        timerStartRef.current = null;
+      }
       return;
     }
 
-    let last =
+    const remainingMs = Math.max(
+      16,
+      AUTOPLAY_MS - elapsedMsRef.current,
+    );
+
+    timerStartRef.current =
       performance.now();
 
-    let rafId = 0;
+    timerIdRef.current = setTimeout(() => {
+      elapsedMsRef.current = 0;
+      timerStartRef.current = null;
+      timerIdRef.current = null;
 
-    const loop = (
-      now: number,
-    ) => {
-      const dt =
-        now - last;
-
-      last = now;
-
-      progressRef.current =
-        Math.min(
-          100,
-
-          progressRef.current +
-            (dt / AUTOPLAY_MS) *
-              100,
-        );
-
-      setProgress(
-        progressRef.current,
+      setActiveIndex(
+        (index) =>
+          (index + 1) %
+          offers.length,
       );
+      setCycleKey((k) => k + 1);
+    }, remainingMs);
 
-      if (
-        progressRef.current >=
-        100
-      ) {
-        progressRef.current = 0;
-
-        setProgress(0);
-
-        setActiveIndex(
-          (index) =>
-            (index + 1) %
-            offers.length,
-        );
-
-        return;
+    return () => {
+      if (timerIdRef.current !== null) {
+        clearTimeout(timerIdRef.current);
+        timerIdRef.current = null;
       }
-
-      rafId =
-        requestAnimationFrame(
-          loop,
+      if (timerStartRef.current !== null) {
+        elapsedMsRef.current = Math.min(
+          AUTOPLAY_MS,
+          elapsedMsRef.current +
+            Math.max(0, performance.now() - timerStartRef.current),
         );
+        timerStartRef.current = null;
+      }
     };
-
-    rafId =
-      requestAnimationFrame(
-        loop,
-      );
-
-    return () =>
-      cancelAnimationFrame(
-        rafId,
-      );
   }, [
-    activeIndex,
-    isPaused,
-    isInteracting,
+    cycleKey,
+    isAutoplayRunning,
     offers.length,
   ]);
 
@@ -307,11 +405,21 @@ function OfferDeckHero({
               min-height: ${HERO_LAYOUT.mobileMinHeight}px;
             }
           }
+
+          @keyframes emp-hero-progress {
+            from {
+              transform: scaleX(0);
+            }
+            to {
+              transform: scaleX(1);
+            }
+          }
         `}
       </style>
 
 
       <section
+        ref={sectionRef}
         id="hero-offers"
         tabIndex={0}
         onKeyDown={
@@ -388,6 +496,10 @@ function OfferDeckHero({
                     objectPosition:
                       item.objectPosition ??
                       "center",
+                    animationPlayState:
+                      isActive && !isVisualMotionActive
+                        ? "paused"
+                        : "running",
                   }}
                 />
               </div>
@@ -638,8 +750,16 @@ function OfferDeckHero({
                         activeIndex
                       }
 
-                      progress={
-                        progress
+                      cycleKey={
+                        cycleKey
+                      }
+
+                      autoplayRunning={
+                        isAutoplayRunning
+                      }
+
+                      reducedMotion={
+                        reducedMotion
                       }
 
                       onSelect={() =>
@@ -705,8 +825,16 @@ function OfferDeckHero({
                         activeIndex
                       }
 
-                      progress={
-                        progress
+                      cycleKey={
+                        cycleKey
+                      }
+
+                      autoplayRunning={
+                        isAutoplayRunning
+                      }
+
+                      reducedMotion={
+                        reducedMotion
                       }
 
                       onSelect={() =>
@@ -732,12 +860,16 @@ function OfferDeckHero({
         {offers.length >
           1 && (
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-0.5 bg-saffron transition-[width] duration-100"
-
-            style={{
-              width:
-                `${progress}%`,
-            }}
+            key={`global-bar-${cycleKey}`}
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-0.5 origin-left bg-saffron"
+            style={
+              reducedMotion
+                ? { transform: "scaleX(0)" }
+                : {
+                    animation: `emp-hero-progress ${AUTOPLAY_MS}ms linear forwards`,
+                    animationPlayState: isAutoplayRunning ? "running" : "paused",
+                  }
+            }
           />
         )}
 
@@ -755,7 +887,9 @@ function DeskItem({
   offer,
   index,
   active,
-  progress,
+  cycleKey,
+  autoplayRunning,
+  reducedMotion,
   onSelect,
   compact = false,
 }: {
@@ -765,7 +899,11 @@ function DeskItem({
 
   active: boolean;
 
-  progress: number;
+  cycleKey: number;
+
+  autoplayRunning: boolean;
+
+  reducedMotion: boolean;
 
   onSelect: () => void;
 
@@ -820,19 +958,21 @@ function DeskItem({
 
 
       <span
-        className="absolute bottom-0 left-0 h-[2.5px] rounded-b bg-saffron"
-
-        style={{
-          width:
-            active
-              ? `${progress}%`
-              : "0%",
-
-          transition:
-            active
-              ? "none"
-              : "width 0.3s ease",
-        }}
+        key={active ? `active-bar-${cycleKey}` : "idle-bar"}
+        className="absolute inset-x-0 bottom-0 h-[2.5px] origin-left rounded-b bg-saffron"
+        style={
+          active
+            ? reducedMotion
+              ? { transform: "scaleX(0)" }
+              : {
+                  animation: `emp-hero-progress ${AUTOPLAY_MS}ms linear forwards`,
+                  animationPlayState: autoplayRunning ? "running" : "paused",
+                }
+            : {
+                transform: "scaleX(0)",
+                transition: "transform 0.3s ease",
+              }
+        }
       />
 
     </button>

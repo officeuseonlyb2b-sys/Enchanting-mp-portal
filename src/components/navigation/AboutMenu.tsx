@@ -31,7 +31,7 @@ export function AboutMenu({ id, onNavigate }: AboutMenuProps) {
               </span>
               <ChevronRightIcon
                 size={14}
-                className="text-ink-soft opacity-0 transition-all duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
+                className="text-ink-soft opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
               />
             </Link>
           </li>

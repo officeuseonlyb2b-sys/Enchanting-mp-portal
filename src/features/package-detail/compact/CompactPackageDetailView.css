@@ -43,7 +43,7 @@
 .cpd .cpd-fact span:not(.cpd-fact-ornament){font-size:11px;line-height:1.45;color:#f1f5ed}
 .cpd .cpd-intro{padding:20px 0 16px}
 .cpd .cpd-overview{margin:0 0 14px;white-space:pre-wrap;color:#4c5f53;line-height:1.7}
-.cpd .cpd-metadata{min-width:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 28px;align-items:center;padding:14px 20px;margin:0;background:#fff;border:1px solid var(--cpd-line);border-radius:12px;box-shadow:0 3px 12px #172d1f08}
+.cpd .cpd-metadata{min-width:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 28px;align-items:center;padding:14px 20px;margin:0;background:#fff;border:1px solid var(--cpd-line);border-radius:12px;box-shadow:none}
 .cpd .cpd-metadata div{min-width:0}
 .cpd .cpd-metadata dt{font-size:10.5px;color:#607469;font-weight:750;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px}
 .cpd .cpd-metadata dd{font-size:13px;font-weight:750;margin:0;overflow-wrap:anywhere}
@@ -57,7 +57,7 @@
 .cpd .cpd-nav .cpd-nav-trade[aria-current=true]{background:#bb873d;color:#fff;box-shadow:none}
 .cpd .cpd-nav-trade-icon{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border:1px solid currentColor;border-radius:50%;font:700 11px/1 Georgia,serif;vertical-align:-4px}
 .cpd .cpd-section{scroll-margin-top:calc(var(--cpd-sticky-top) + 86px);margin-top:22px}
-.cpd .cpd-card{background:#fff;border:1px solid var(--cpd-line);border-radius:14px;box-shadow:0 6px 24px #23362b09;overflow:hidden}
+.cpd .cpd-card{background:#fff;border:1px solid var(--cpd-line);border-radius:14px;box-shadow:none;overflow:hidden}
 .cpd .cpd-accordion-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 22px;border:0;background:#fff;color:#1e3328;text-align:left;width:100%}
 .cpd .cpd-accordion-head:hover{background:#fbfdf9}
 .cpd .cpd-head-title{display:flex;align-items:center;gap:13px;font:700 clamp(23px,2.4vw,31px)/1.22 Georgia,"Times New Roman",serif}

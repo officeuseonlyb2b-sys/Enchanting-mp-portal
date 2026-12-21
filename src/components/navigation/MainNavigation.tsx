@@ -11,7 +11,6 @@ import { MENU_CLOSE_DELAY_MS } from "../../data/navigation";
 export type MenuKey = "discover" | "offerings" | "about" | "marketing";
 
 type MainNavigationProps = {
-  compact: boolean;
   openMenu: MenuKey | null;
   setOpenMenu: (menu: MenuKey | null) => void;
 };
@@ -23,7 +22,7 @@ const items: { key: MenuKey; label: string; match: (path: string) => boolean }[]
   { key: "marketing", label: "Marketing Support", match: (p) => p.startsWith("/marketing-support") },
 ];
 
-export function MainNavigation({ compact, openMenu, setOpenMenu }: MainNavigationProps) {
+export function MainNavigation({ openMenu, setOpenMenu }: MainNavigationProps) {
   const pathname = usePathname();
   const closeTimer = useRef<number | null>(null);
 
@@ -47,14 +46,14 @@ export function MainNavigation({ compact, openMenu, setOpenMenu }: MainNavigatio
 
   return (
     <nav aria-label="Primary" className="hidden lg:flex lg:items-center">
-      <ul className={cn("flex items-center", compact ? "gap-0.5" : "gap-1")}>
+      <ul className="flex items-center lg:gap-0.5 xl:gap-1">
         <li>
           <NavLink
             to="/"
             exact
             className={(active) =>
               cn(
-                "nav-underline inline-flex h-10 items-center px-2.5 text-[14px] font-medium tracking-[0.01em] nav-text-muted transition-colors duration-150 nav-text-hover xl:px-3 xl:text-[14.5px]",
+                "nav-underline inline-flex h-10 items-center whitespace-nowrap px-2 text-[13.5px] font-medium tracking-[0.01em] nav-text-muted transition-colors duration-150 nav-text-hover xl:px-3 xl:text-[14.5px]",
                 active && "nav-text-active",
               )
             }
@@ -70,7 +69,6 @@ export function MainNavigation({ compact, openMenu, setOpenMenu }: MainNavigatio
             label={item.label}
             active={item.match(pathname)}
             open={openMenu === item.key}
-            compact={compact}
             onOpen={() => {
               cancelClose();
               setOpenMenu(item.key);
@@ -100,7 +98,6 @@ function DropdownItem({
   label,
   active,
   open,
-  compact,
   onOpen,
   onScheduleClose,
   onClose,
@@ -110,7 +107,6 @@ function DropdownItem({
   label: string;
   active: boolean;
   open: boolean;
-  compact: boolean;
   onOpen: () => void;
   onScheduleClose: () => void;
   onClose: () => void;
@@ -149,7 +145,7 @@ function DropdownItem({
         onFocus={onOpen}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          "nav-underline inline-flex h-10 items-center gap-1 px-2.5 text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 xl:px-3 xl:text-[14.5px]",
+          "nav-underline inline-flex h-10 items-center gap-1 whitespace-nowrap px-2 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-150 xl:px-3 xl:text-[14.5px]",
           open || active ? "nav-text-active" : "nav-text-muted nav-text-hover",
         )}
         data-active={open || active ? "true" : "false"}
@@ -167,11 +163,10 @@ function DropdownItem({
         className={cn(
           "z-50 pt-3 transition-opacity duration-200 motion-reduce:transition-none",
           isDiscover
-            ? "fixed left-1/2 w-[min(1100px,calc(100vw-2rem))] -translate-x-1/2"
+            ? "fixed left-1/2 top-full -mt-1.5 w-[min(1100px,calc(100vw-2rem))] -translate-x-1/2"
             : "absolute left-0 top-11",
           open ? "visible opacity-100" : "invisible pointer-events-none opacity-0",
         )}
-        style={isDiscover ? { top: compact ? 52 : 100 } : undefined}
         aria-hidden={!open}
       >
         {children}

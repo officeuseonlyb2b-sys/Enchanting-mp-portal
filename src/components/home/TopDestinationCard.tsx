@@ -6,6 +6,8 @@ import { MapPinIcon } from "../icons/Icons";
 import { cn } from "../../utils/cn";
 import { getDestinationCardImage, handleDestinationCardImageError } from "../../lib/destinationCardImages";
 
+const FAILED_VIDEO_URLS = new Set<string>();
+
 const THEME_LABELS: Record<string, string> = {
   heritage: "Heritage",
   wildlife: "Wildlife",
@@ -41,11 +43,13 @@ export function TopDestinationCard({
 }: TopDestinationCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasLoadedVideo, setHasLoadedVideo] = useState(false);
-  const [videoError, setVideoError] = useState(false);
+  const videoSrc = getDestinationVideo(destination.slug);
+  const [videoError, setVideoError] = useState(() =>
+    videoSrc ? FAILED_VIDEO_URLS.has(videoSrc) : false,
+  );
   const [isVideoReady, setIsVideoReady] = useState(false);
 
   const active = variant === "desktop" ? isHovered : isMobileActive;
-  const videoSrc = getDestinationVideo(destination.slug);
   const positionLabel = String(position).padStart(2, "0");
   const categoryLabel = getCategoryLabel(destination);
 
@@ -85,7 +89,7 @@ export function TopDestinationCard({
       aria-label={`Explore ${destination.name}, ${destination.region}`}
       className={cn(
         "td-card group relative block h-full min-w-0 shrink-0 cursor-pointer overflow-hidden rounded-[22px] bg-forest-deep text-ivory no-underline select-none",
-        "shadow-[0_18px_45px_-18px_rgba(20,15,10,0.5)] ring-1 ring-ivory/15",
+        "border border-ivory/15",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-forest-deep",
         variant === "mobile" && "w-[76vw] max-w-[320px] min-w-[270px] snap-center sm:w-[38vw] sm:max-w-[340px] sm:min-w-[280px]",
         variant === "desktop" && "w-full"
@@ -126,6 +130,7 @@ export function TopDestinationCard({
           tabIndex={-1}
           onCanPlay={() => setIsVideoReady(true)}
           onError={() => {
+            if (videoSrc) FAILED_VIDEO_URLS.add(videoSrc);
             setVideoError(true);
             setIsVideoReady(false);
           }}
@@ -139,10 +144,6 @@ export function TopDestinationCard({
       {/* Top subtle vignette for chip & index readability */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
 
-      
-
-      {/* Deepened gradient layer that intensifies on active state for CTA legibility */}
-      
       {/* Topline: Category chip (left) + Index numeral (right) */}
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-4 sm:p-5">
         <span className="inline-flex items-center rounded-full border border-ivory/30 bg-forest-deep/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-ivory/90 backdrop-blur-md">
@@ -167,7 +168,7 @@ export function TopDestinationCard({
         {/* Hover / Active action reveal */}
         <div
           className={cn(
-            "overflow-hidden transition-all duration-500 ease-out",
+            "overflow-hidden transition-[max-height,opacity,transform,margin] duration-500 ease-out",
             active ? "mt-3 max-h-12 opacity-100 translate-y-0" : "max-h-0 opacity-0 translate-y-2 pointer-events-none"
           )}
         >
@@ -178,8 +179,8 @@ export function TopDestinationCard({
         </div>
       </div>
 
-      {/* Subtle hairline depth ring */}
-      <div className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-ivory/15 transition-all duration-500 group-hover:ring-ivory/30" />
+      {/* Subtle hairline border */}
+      <div className="pointer-events-none absolute inset-0 rounded-[22px] border border-ivory/15 transition-colors duration-500 group-hover:border-ivory/30" />
     </Link>
   );
 }

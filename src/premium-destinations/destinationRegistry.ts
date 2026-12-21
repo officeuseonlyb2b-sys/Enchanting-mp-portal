@@ -4,6 +4,10 @@
  * Production routing opts into this registry only for slugs listed here.
  */
 import type { DestinationDetailContent } from './destinationDetailTypes';
+import {
+  destinationMediaCatalogue,
+  resolveDestinationMedia,
+} from '../data/destinationMediaCatalogue';
 import { pachmarhiContent } from './pachmarhiContent';
 import { bhedaghatContent } from './bhedaghatContent';
 import { tawaContent } from './tawaContent';
@@ -96,7 +100,15 @@ export const destinationRegistry: Record<string, DestinationDetailContent> = {
   mandsaur: mandsaurContent,
 };
 
+const resolvedDestinationRegistry: Record<string, DestinationDetailContent> = {};
+for (const [slug, content] of Object.entries(destinationRegistry)) {
+  if (!destinationMediaCatalogue[slug]) {
+    throw new Error(`Missing approved media catalogue entry for ${slug}`);
+  }
+  resolvedDestinationRegistry[slug] = resolveDestinationMedia(content);
+}
+
 export function getPremiumDestination(slug: string | undefined): DestinationDetailContent | undefined {
   if (!slug) return undefined;
-  return destinationRegistry[slug.toLowerCase()];
+  return resolvedDestinationRegistry[slug.toLowerCase()];
 }

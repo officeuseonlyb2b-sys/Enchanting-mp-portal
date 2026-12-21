@@ -81,8 +81,8 @@ export function MarketingGalleryPage() {
             <li key={asset.id}>
               <label
                 className={cn(
-                  "block cursor-pointer overflow-hidden rounded-2xl bg-paper ring-1 transition-shadow",
-                  checked ? "ring-forest shadow-[var(--shadow-soft)]" : "ring-line",
+                  "block cursor-pointer overflow-hidden rounded-2xl border bg-paper transition-colors",
+                  checked ? "border-forest" : "border-line",
                 )}
               >
                 <span className="relative block aspect-[16/10]">

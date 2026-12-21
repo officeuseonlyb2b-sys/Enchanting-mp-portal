@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Madhya Pradesh Highlights - centralized data for the silhouette carousel.
  * Images live in public/images/highlights/ and are referenced as root-relative
  * URLs so Vite serves them as static assets without hashing.
@@ -18,13 +18,13 @@ export interface MadhyaPradeshHighlight {
 }
 
 export const HIGHLIGHT_ASSETS = {
-  cheetah: "/images/highlights/01-cheetah.png",
-  adventure: "/images/highlights/02-adventure.png",
-  heritage: "/images/highlights/03-heritage.png",
-  tiger: "/images/highlights/04-tiger.png",
-  jyotirlingas: "/images/highlights/05-jyotirlingas.png",
-  art: "/images/highlights/06-art.png",
-  food: "/images/highlights/07-food.png",
+  cheetah: "/images/highlights/01-cheetah.webp",
+  adventure: "/images/highlights/02-adventure.webp",
+  heritage: "/images/highlights/03-heritage.webp",
+  tiger: "/images/highlights/04-tiger.webp",
+  jyotirlingas: "/images/highlights/05-jyotirlingas.webp",
+  art: "/images/highlights/06-art.webp",
+  food: "/images/highlights/07-food.webp",
 } as const;
 
 export const madhyaPradeshHighlights: MadhyaPradeshHighlight[] = [

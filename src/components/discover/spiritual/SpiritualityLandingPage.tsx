@@ -117,6 +117,15 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
           alt={cfg.hero.imageAlt}
           loading="eager"
           fetchPriority="high"
+          onError={(event) => {
+            const img = event.currentTarget;
+            if (!img.dataset.fallbackApplied && theme.heroImage && img.src !== theme.heroImage) {
+              img.dataset.fallbackApplied = "1";
+              img.src = theme.heroImage;
+              return;
+            }
+            img.style.opacity = "0";
+          }}
         />
         <div className="spirituality-hero__shade" aria-hidden="true" />
         <div className="spirituality-shell spirituality-hero__inner">
@@ -239,7 +248,16 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
               role="tabpanel"
               aria-labelledby={`spirituality-tab-${chapter.id}`}
             >
-              <img key={chapter.id} src={chapter.image} alt={chapter.imageAlt} loading="lazy" />
+              <img
+                key={chapter.id}
+                src={chapter.image}
+                alt={chapter.imageAlt}
+                loading="lazy"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.style.opacity = "0";
+                }}
+              />
               <div className="spirituality-expressions__showcase-shade" />
               <div className="spirituality-expressions__showcase-copy">
                 <span className="spirituality-label">
@@ -277,7 +295,16 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
                   </span>
                   <strong>{item.title}</strong>
                   <small>{item.blurb}</small>
-                  <img src={item.image} alt="" loading="lazy" aria-hidden="true" />
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    aria-hidden="true"
+                    onError={(event) => {
+                      event.currentTarget.style.opacity = "0";
+                    }}
+                  />
                 </button>
               ))}
             </div>
@@ -366,7 +393,15 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
               {packages.map((pkg) => (
                 <article key={pkg.id} className="spirituality-programme-card">
                   <div className="spirituality-programme-card__photo">
-                    <img src={pkg.image} alt={pkg.imageAlt} loading="lazy" />
+                    <img
+                      src={pkg.image}
+                      alt={pkg.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.opacity = "0";
+                      }}
+                    />
                     {(pkg.limitedOffer || pkg.highlight) && (
                       <span className="spirituality-programme-card__tag">
                         {pkg.limitedOffer ? pkg.offerLabel || "Trade exclusive" : pkg.highlight}
@@ -412,7 +447,15 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
       {/* SECTION 7: FINAL CINEMATIC CTA */}
       <section className="spirituality-cta" aria-labelledby="spirituality-cta-title">
         <SpiritualityOmOrnament section="cta" />
-        <img src={cfg.closingCTA.image} alt={cfg.closingCTA.imageAlt} loading="lazy" />
+        <img
+          src={cfg.closingCTA.image}
+          alt={cfg.closingCTA.imageAlt}
+          loading="lazy"
+          decoding="async"
+          onError={(event) => {
+            event.currentTarget.style.opacity = "0";
+          }}
+        />
         <div className="spirituality-cta__shade" aria-hidden="true" />
         <div className="spirituality-shell spirituality-cta__inner">
           <div className="spirituality-cta__copy">

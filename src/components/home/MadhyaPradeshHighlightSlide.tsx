@@ -1,4 +1,4 @@
-﻿import type { MadhyaPradeshHighlight } from "../../data/highlights";
+import type { MadhyaPradeshHighlight } from "../../data/highlights";
 import { cn } from "../../utils/cn";
 
 /**
@@ -53,7 +53,11 @@ export default function MadhyaPradeshHighlightSlide({
         <img
           src={item.image}
           alt={item.alt}
-          className="relative z-[1] h-full w-full object-contain object-center transition-transform duration-500 ease-out will-change-transform group-hover:-translate-y-[5px] motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          width={768}
+          height={960}
+          loading="lazy"
+          decoding="async"
+          className="relative z-[1] h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:will-change-transform group-hover:-translate-y-[5px] motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
           draggable={false}
         />
       </div>

@@ -143,7 +143,7 @@ export const topJourneysConfig: TopJourneysDesignConfig = {
   backdropBlur: "0px",
 
   // Featured card shadow: 0 = none, 1 = normal, 1.3 = stronger.
-  shadowIntensity: 0.85,
+  shadowIntensity: 0,
 
   // ================= C. FEATURED IMAGE GRADIENT =================
 
@@ -261,10 +261,13 @@ export function buildTJCSSVars(
 ): Record<string, string> {
   // Shadow strength ko CSS box-shadow values mein convert karta hai.
   const si = cfg.shadowIntensity;
-  const spotlightShadow = [
-    `0 ${Math.round(24 * si)}px ${Math.round(50 * si)}px -22px rgba(28,50,40,${+(0.4 * si).toFixed(2)})`,
-    `0 ${Math.round(10 * si)}px ${Math.round(24 * si)}px -14px rgba(23,20,17,${+(0.25 * si).toFixed(2)})`,
-  ].join(", ");
+  const spotlightShadow =
+    si <= 0
+      ? "none"
+      : [
+          `0 ${Math.round(24 * si)}px ${Math.round(50 * si)}px -22px rgba(28,50,40,${+(0.4 * si).toFixed(2)})`,
+          `0 ${Math.round(10 * si)}px ${Math.round(24 * si)}px -14px rgba(23,20,17,${+(0.25 * si).toFixed(2)})`,
+        ].join(", ");
 
   return {
     // A. Section layout

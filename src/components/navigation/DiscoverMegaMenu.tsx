@@ -166,7 +166,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
                     <ChevronRightIcon
                       size={13}
                       className={cn(
-                        "transition-all duration-150",
+                        "transition-[color,opacity,transform] duration-150",
                         isActive
                           ? "translate-x-0 text-forest opacity-100"
                           : "text-ink-soft opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100",
@@ -340,7 +340,7 @@ function PlacePreviewCarousel({
               alt={isActive ? `${activePlace.name} preview ${idx + 1}` : ""}
               aria-hidden={!isActive}
               className={cn(
-                "absolute inset-0 h-full w-full object-cover transition-all ease-out",
+                "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ease-out",
                 isActive
                   ? "opacity-100 scale-100"
                   : "opacity-0 scale-[1.02] pointer-events-none",
@@ -401,7 +401,7 @@ function PlacePreviewCarousel({
                 aria-pressed={isActive}
                 onClick={() => handleThumbnailClick(idx)}
                 className={cn(
-                  "group relative h-[56px] w-full overflow-hidden rounded-[8px] border transition-all duration-200",
+                  "group relative h-[56px] w-full overflow-hidden rounded-[8px] border transition-[border-color,opacity,box-shadow] duration-200",
                   "focus-visible:outline-2 focus-visible:outline-forest focus-visible:outline-offset-2",
                   isActive
                     ? "border-saffron opacity-100 shadow-xs"

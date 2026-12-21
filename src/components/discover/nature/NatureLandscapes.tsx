@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { media } from "../../../data/media";
 import { naturePageConfig } from "../../../config/naturePageConfig";
 
@@ -72,20 +72,56 @@ const chapters: LandscapeChapter[] = [
 
 export function NatureLandscapes() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const activeChapter = chapters[activeIndex];
 
   useEffect(() => {
     if (!naturePageConfig.expressions.autoRotate) return;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % chapters.length);
-    }, naturePageConfig.expressions.autoRotateMs);
+    const el = sectionRef.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let isVisible = typeof IntersectionObserver === "undefined";
+    let timer: number | null = null;
 
-    return () => window.clearInterval(timer);
+    const syncTimer = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (isVisible && !document.hidden && !reducedMotion.matches) {
+        timer = window.setInterval(() => {
+          setActiveIndex((index) => (index + 1) % chapters.length);
+        }, naturePageConfig.expressions.autoRotateMs);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          syncTimer();
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(el);
+    } else {
+      syncTimer();
+    }
+
+    document.addEventListener("visibilitychange", syncTimer);
+    reducedMotion.addEventListener("change", syncTimer);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+      reducedMotion.removeEventListener("change", syncTimer);
+      if (timer !== null) window.clearInterval(timer);
+    };
   }, []);
 
   return (
-    <section className="nature-landscapes-section" aria-label="Nature Landscape Chapters">
+    <section ref={sectionRef} className="nature-landscapes-section" aria-label="Nature Landscape Chapters">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
         <div>
           <p className="nature-hero__eyebrow">

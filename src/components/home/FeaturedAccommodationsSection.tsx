@@ -152,6 +152,8 @@ export function FeaturedAccommodationsSection() {
   const [propertyIndex, setPropertyIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const properties = useMemo(
     () =>
@@ -176,12 +178,26 @@ export function FeaturedAccommodationsSection() {
   }, [selectedDestination]);
 
   useEffect(() => {
-    if (!canBrowse || paused || reducedMotion) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!canBrowse || paused || reducedMotion || !inView) return;
     const timer = window.setTimeout(() => {
       setPropertyIndex((current) => (current + 1) % properties.length);
     }, AUTO_PLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [canBrowse, paused, properties.length, propertyIndex, reducedMotion]);
+  }, [canBrowse, paused, properties.length, propertyIndex, reducedMotion, inView]);
 
   const go = useCallback(
     (direction: -1 | 1) => {
@@ -203,6 +219,7 @@ export function FeaturedAccommodationsSection() {
 
   return (
     <section
+      ref={sectionRef}
       className="fa-section"
       id="featured-accommodations"
       aria-label="Featured Accommodations"
@@ -245,6 +262,11 @@ export function FeaturedAccommodationsSection() {
                 className="fa-slide is-active"
                 src={activeProperty.image}
                 alt={`${activeProperty.name} in ${activeProperty.destination}`}
+                loading="lazy"
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.style.opacity = "0";
+                }}
               />
               <div className="fa-visual-shade" aria-hidden="true" />
             </div>

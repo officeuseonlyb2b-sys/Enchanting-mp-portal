@@ -276,7 +276,7 @@ export const destinationDetailConfig: DestinationDetailDesign = {
 
   // Controls: Cards ke peeche ka drop shadow.
   // Elevation depth aur softness ko control karta hai.
-  cardShadow: '0 12px 28px rgba(7, 34, 23, .09)',
+  cardShadow: 'none',
 
   // Controls: Buttons ke corners ki roundness.
   // Value badhane se buttons rounded/pill-like hote hain.
@@ -332,7 +332,7 @@ export const destinationDetailConfig: DestinationDetailDesign = {
   // Controls: Hero photo ki visual brightness level.
   // 1 = normal brightness, 0.85 = darker image (text visibility badhane ke liye).
   // Range: 0.7 - 1.0.
-  heroImageBrightness: '0.92',
+  heroImageBrightness: '1',
 
   // Controls: Hero photo ka blur softness.
   // 0px = sharp and crisp, 2px = soft focus.
@@ -340,10 +340,10 @@ export const destinationDetailConfig: DestinationDetailDesign = {
   heroImageBlur: '0px',
 
   // Controls: Hero dark overlay gradient ka starting dark shade (left / bottom).
-  heroOverlayStart: 'rgba(2, 32, 22, .92)',
+  heroOverlayStart: 'rgba(2, 32, 22, .45)',
 
   // Controls: Hero overlay gradient ka right side ending transparency.
-  heroOverlayEnd: 'rgba(2, 32, 22, .12)',
+  heroOverlayEnd: 'rgba(2, 32, 22, 0)',
 
   // Controls: Hero main destination name ("Pachmarhi") ka desktop font size.
   // Value badhane se heading text bada hota hai.

@@ -29,23 +29,6 @@
   box-sizing: border-box;
 }
 
-/* Subtle decorative ring — same treatment as TopDestinationsSection */
-.ta-section::before {
-  position: absolute;
-  top: clamp(1rem, 4vw, 4rem);
-  right: min(-24rem, -28vw);
-  width: min(48rem, 65vw);
-  aspect-ratio: 1;
-  border: 1px solid rgb(193 122 56 / 0.07);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2.5rem rgb(193 122 56 / 0.035),
-    0 0 0 5rem rgb(42 69 54 / 0.025),
-    0 0 0 7.5rem rgb(193 122 56 / 0.018);
-  content: "";
-  pointer-events: none;
-}
-
 .ta-shell {
   position: relative;
   z-index: 1;

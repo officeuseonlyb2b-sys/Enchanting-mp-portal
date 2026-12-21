@@ -6,10 +6,12 @@ import {
   LocalManifestGalleryRepository,
   type GalleryRepository,
 } from "../../../features/destination-gallery/galleryRepository";
+import { StaticCatalogGalleryRepository } from "../../../features/destination-gallery/staticCatalogGalleryRepository";
+import { destinationMediaCatalogue } from "../../../data/destinationMediaCatalogue";
 
 /**
  * useGalleryContent
- * Automatically fetches manifest.json, watches Vite HMR events for zero-command photo discovery,
+ * Loads registered gallery content from its selected repository, watches Vite HMR events,
  * and handles dynamic image counts.
  */
 export function useGalleryContent(
@@ -23,12 +25,13 @@ export function useGalleryContent(
   const manifestPath = registration?.manifestPath ?? null;
   const slug = registration?.slug ?? null;
   const repository = useMemo(
-    () => registration
-      ? createGalleryRepository(
-          new LocalManifestGalleryRepository("/destination-gallery", registration.photoMetadata),
-          backendRepository
-        )
-      : null,
+    () => {
+      if (!registration) return null;
+      const localRepository = destinationMediaCatalogue[registration.slug.toLowerCase()]
+        ? new StaticCatalogGalleryRepository()
+        : new LocalManifestGalleryRepository("/destination-gallery", registration.photoMetadata);
+      return createGalleryRepository(localRepository, backendRepository);
+    },
     [backendRepository, registration]
   );
 
@@ -48,7 +51,7 @@ export function useGalleryContent(
     };
   }, [slug]);
 
-  // 2. Window focus check — re-verifies manifest when user switches back from file explorer
+  // 2. Window focus check — revalidates the selected gallery source
   useEffect(() => {
     if (!manifestPath) return;
 
@@ -60,7 +63,7 @@ export function useGalleryContent(
     return () => window.removeEventListener("focus", handleFocus);
   }, [manifestPath]);
 
-  // 3. Manifest fetch with cache-busting
+  // 3. Repository load with retry-triggered refresh
   useEffect(() => {
     if (!manifestPath) return;
 

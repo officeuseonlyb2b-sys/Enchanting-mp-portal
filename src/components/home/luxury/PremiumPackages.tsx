@@ -56,6 +56,10 @@ export default function PremiumPackages() {
                   alt={pkg.imageAlt}
                   className={`lp-img${index === activeIndex ? " is-active" : ""}`}
                   loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  onError={(event) => {
+                    event.currentTarget.style.opacity = "0";
+                  }}
                 />
               ))}
               <div className="lp-featured-scrim" />
@@ -112,7 +116,15 @@ export default function PremiumPackages() {
                   aria-label={`Switch featured journey to ${pkg.title}`}
                 >
                   <span className="lp-support-media">
-                    <img src={pkg.image} alt={pkg.imageAlt} loading="lazy" />
+                    <img
+                      src={pkg.image}
+                      alt={pkg.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.opacity = "0";
+                      }}
+                    />
                   </span>
                   <span className="lp-support-body">
                     <span className="lp-support-category">{pkg.category}</span>

@@ -573,7 +573,7 @@ export const heritageLandingConfig: HeritageLandingConfig = {
     // Package card corners radius (px number).
     cardRadius: 16,
     // Card ke shadow ki CSS string.
-    cardShadow: "0 1rem 2rem #61252e1c",
+    cardShadow: "none",
     // Package ID -> card cover photograph. {} means canonical image.
     imageOverrides: {},
     // IDs ki list. [] = default/all, implementation par depend.

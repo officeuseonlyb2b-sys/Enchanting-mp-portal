@@ -115,6 +115,11 @@
   opacity: 0;
 }
 
+.mp-footer[data-river-offscreen="true"] .mp-water-current,
+.mp-footer[data-river-offscreen="true"] .mp-water-current--second {
+  animation-play-state: paused;
+}
+
 @keyframes mp-river-flow {
   0%   { transform: translateX(-24px); opacity: 0; }
   18%  { opacity: var(--mp-river-peak-opacity, .45); }

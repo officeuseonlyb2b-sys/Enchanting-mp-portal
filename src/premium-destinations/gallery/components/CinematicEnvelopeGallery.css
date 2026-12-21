@@ -364,7 +364,7 @@
   overflow: hidden;
   background: #000000;
   border: 3px solid var(--gallery-print-border, #f4ede1);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
   opacity: 0;
   transform: translateY(22px) scale(0.9);
   transition: transform var(--hover-ms) var(--easing), opacity 500ms ease;
@@ -672,23 +672,20 @@
   overflow: hidden;
   border-radius: var(--image-radius);
   background: #0c1c16;
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.38),
-    0 0 0 1px var(--gallery-frame-border, rgba(196, 165, 116, 0.18));
-  transition: box-shadow 500ms ease;
+  border: 1px solid var(--gallery-frame-border, rgba(196, 165, 116, 0.18));
+  box-shadow: none;
+  transition: border-color 500ms ease;
 }
 
 .satpura[data-state="closed"] .photo-frame, .satpura[data-state="hoverOpen"] .photo-frame, .satpura[data-state="opening"] .photo-frame {
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.45),
-    0 0 0 3px var(--gallery-print-border, #f4ede1),
-    0 0 0 4px var(--gallery-frame-border, rgba(196, 165, 116, 0.35));
+  border: 3px solid var(--gallery-print-border, #f4ede1);
+  outline: 1px solid var(--gallery-frame-border, rgba(196, 165, 116, 0.35));
+  box-shadow: none;
 }
 
 .satpura .photo-print.is-interactive:hover .photo-frame {
-  box-shadow:
-    0 16px 36px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(224, 196, 154, 0.55);
+  border-color: rgba(224, 196, 154, 0.55);
+  box-shadow: none;
 }
 
 .satpura .photo-frame img, .satpura .photo-fallback {

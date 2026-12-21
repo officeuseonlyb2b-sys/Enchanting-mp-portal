@@ -12,13 +12,17 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
 
   return (
     <PremiumTilt strength="normal" className="h-full">
-      <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-paper shadow-[var(--shadow-soft)] ring-1 ring-line transition-shadow duration-300 hover:shadow-[var(--shadow-card)]">
+      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper">
         <div className="relative aspect-[16/10] overflow-hidden">
           <img
             src={pkg.image}
             alt={pkg.imageAlt}
             className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
             loading="lazy"
+            decoding="async"
+            onError={(event) => {
+              event.currentTarget.style.opacity = "0";
+            }}
           />
           {pkg.limitedOffer && (
             <span className="absolute top-3 left-3 rounded-md bg-[#c17a38] px-2 py-1 text-[10px] font-semibold tracking-[0.08em] text-white uppercase">

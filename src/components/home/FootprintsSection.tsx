@@ -63,13 +63,6 @@ export function FootprintsSection() {
       : (Math.max(yearIndex, 0) / (footprintYears.length - 1)) * 100;
 
   useEffect(() => {
-    footprintEvents.forEach((event) => {
-      const image = new Image();
-      image.src = event.image;
-    });
-  }, []);
-
-  useEffect(() => {
     if (displayed.id === selectedEvent.id) return;
 
     if (prefersReducedMotion()) {
@@ -274,6 +267,14 @@ export function FootprintsSection() {
                   alt={displayed.imageAlt}
                   width={1600}
                   height={1200}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(event) => {
+                    event.currentTarget.style.opacity = "1";
+                  }}
+                  onError={(event) => {
+                    event.currentTarget.style.opacity = "0";
+                  }}
                 />
                 <p className="fp-image-caption">{placeLabel}</p>
               </div>

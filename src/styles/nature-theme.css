@@ -992,7 +992,7 @@
 
 
 
-  --nature-shadow-soft: 0 10px 28px -14px rgba(7, 21, 16, 0.3);
+  --nature-shadow-soft: none;
 
 
 
@@ -1028,11 +1028,11 @@
 
 
 
-  --nature-shadow-card: 0 16px 36px -12px rgba(7, 21, 16, 0.55), 0 0 0 1px rgba(220, 225, 216, 0.08);
+  --nature-shadow-card: none;
 
 
 
-  --nature-shadow-hover: 0 24px 48px -12px rgba(7, 21, 16, 0.75), 0 0 0 1px rgba(182, 117, 62, 0.35);
+  --nature-shadow-hover: none;
 
 
 
@@ -3012,7 +3012,7 @@
 
 
 
-  box-shadow: var(--nature-shadow-card);
+  box-shadow: none;
 
 
 
@@ -3560,7 +3560,7 @@
 
 
 
-  box-shadow: 0 10px 24px -8px rgba(7, 21, 16, 0.6);
+  box-shadow: none;
 
 
 
@@ -3950,7 +3950,7 @@
 
 
 
-  box-shadow: var(--nature-destination-card-shadow);
+  box-shadow: none;
 
 
 
@@ -3982,7 +3982,7 @@
 
 
 
-  box-shadow: var(--nature-shadow-hover);
+  box-shadow: none;
 
 
 
@@ -4466,7 +4466,7 @@
 
 
 
-  box-shadow: var(--nature-package-card-shadow);
+  box-shadow: none;
 
 
 
@@ -4494,7 +4494,11 @@
 
 
 
-  box-shadow: 0 24px 48px -12px rgba(7, 21, 16, 0.8), 0 0 0 1px var(--nature-copper);
+  border-color: var(--nature-copper);
+
+
+
+  box-shadow: none;
 
 
 
@@ -5648,7 +5652,7 @@
 
 
 
-  box-shadow: var(--nature-destination-card-shadow);
+  box-shadow: none;
 
 
 
@@ -5876,7 +5880,7 @@
 
 
 
-  box-shadow: var(--nature-package-card-shadow);
+  box-shadow: none;
 
 
 

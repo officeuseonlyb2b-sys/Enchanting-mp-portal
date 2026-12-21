@@ -335,9 +335,7 @@
   background: var(--fp-parchment);
   transform-origin: center center;
   transition: opacity 0.38s var(--fp-ease);
-  box-shadow:
-    0 1px 0 rgba(23, 20, 17, 0.04),
-    0 20px 52px -28px rgba(23, 20, 17, 0.32);
+  box-shadow: none;
 }
 
 .fp-visual-frame::after {
@@ -346,7 +344,7 @@
   inset: 0;
   pointer-events: none;
   border-radius: 20px;
-  box-shadow: inset 0 0 0 1px rgba(23, 20, 17, 0.1);
+  border: 1px solid rgba(23, 20, 17, 0.1);
   mix-blend-mode: multiply;
 }
 

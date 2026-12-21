@@ -43,8 +43,10 @@ export function TopJourneysSection({
 }: TopJourneysSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const total = journeys.length;
+  const sectionRef = useRef<HTMLElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isPausedRef = useRef(false);
+  const isVisibleRef = useRef(false);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const clearTimer = useCallback(() => {
@@ -56,16 +58,58 @@ export function TopJourneysSection({
 
   const startTimer = useCallback(() => {
     clearTimer();
+    if (
+      total <= 1 ||
+      !isVisibleRef.current ||
+      isPausedRef.current ||
+      document.hidden ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     timerRef.current = setInterval(() => {
-      if (!isPausedRef.current) {
+      if (!isPausedRef.current && isVisibleRef.current && !document.hidden) {
         setActiveIndex((prev) => (prev + 1) % total);
       }
     }, AUTOPLAY_DELAY);
   }, [clearTimer, total]);
 
   useEffect(() => {
-    startTimer();
-    return () => clearTimer();
+    const el = sectionRef.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncTimer = () => {
+      if (isVisibleRef.current && !isPausedRef.current && !document.hidden && !reducedMotion.matches) {
+        startTimer();
+      } else {
+        clearTimer();
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisibleRef.current = entry.isIntersecting;
+          syncTimer();
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(el);
+    } else {
+      isVisibleRef.current = true;
+      syncTimer();
+    }
+
+    document.addEventListener("visibilitychange", syncTimer);
+    reducedMotion.addEventListener("change", syncTimer);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+      reducedMotion.removeEventListener("change", syncTimer);
+      clearTimer();
+    };
   }, [startTimer, clearTimer]);
 
   const handleSelect = (index: number) => {
@@ -122,6 +166,7 @@ export function TopJourneysSection({
 
   return (
     <section
+      ref={sectionRef}
       id="top-journeys"
       className="tj-section"
       aria-label="Top Journeys Across Madhya Pradesh"
@@ -166,6 +211,10 @@ export function TopJourneysSection({
                       aria-hidden={index !== activeIndex}
                       className={`tj-image ${index === activeIndex ? "is-active" : ""}`}
                       loading={index === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.opacity = "0";
+                      }}
                     />
                   ))}
                   <div className="tj-image-overlay" />
@@ -235,6 +284,10 @@ export function TopJourneysSection({
                       src={journey.image}
                       alt=""
                       loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.opacity = "0";
+                      }}
                     />
                   </div>
                   <div className="tj-list-text">

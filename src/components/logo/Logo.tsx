@@ -1,6 +1,8 @@
 import { cn } from "../../utils/cn";
 import { Link } from "../../router/Router";
-import logoImage from "../../assets/enchanting-mp-logo.png";
+
+const logoImage = "/images/branding/emp-logo.webp";
+
 type LogoProps = {
   compact?: boolean;
   inverted?: boolean;
@@ -11,23 +13,27 @@ export function Logo({ compact = false, inverted = false, className }: LogoProps
   return (
     <Link
       to="/"
-      className={cn("group flex items-center gap-2.5 no-underline", className)}
+      className={cn("group flex items-center gap-2 no-underline xl:gap-2.5", className)}
       aria-label="Enchanting Madhya Pradesh home"
     >
-      <img
-        src={logoImage}
-        alt="logo text"
-        aria-hidden="true"
-        className={cn(
-          "shrink-0 object-contain transition-[width,height,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          compact ? "h-12 w-12" : "h-16 w-16",
-        )}
-      />
+      <span className="flex h-12 w-14 shrink-0 items-center justify-center xl:w-16">
+        <img
+          src={logoImage}
+          alt="logo text"
+          width={256}
+          height={279}
+          loading="eager"
+          aria-hidden="true"
+          className={cn(
+            "h-14 w-14 shrink-0 origin-center object-contain transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none xl:h-16 xl:w-16",
+            compact ? "scale-75" : "scale-100",
+          )}
+        />
+      </span>
       <span className="flex min-w-0 flex-col justify-center leading-none">
         <span
           className={cn(
-            "font-display font-semibold tracking-[0.01em] transition-[font-size,color] duration-200 motion-reduce:transition-none",
-            compact ? "text-[25px]" : "text-[25px]",
+            "font-display text-[22px] font-semibold tracking-[0.01em] transition-[font-size,color] duration-200 motion-reduce:transition-none xl:text-[25px]",
             inverted ? "text-ivory" : "nav-brand-primary",
           )}
         >
@@ -35,8 +41,7 @@ export function Logo({ compact = false, inverted = false, className }: LogoProps
         </span>
         <span
           className={cn(
-            "mt-1 font-sans font-medium uppercase transition-[font-size,letter-spacing,color] duration-200 motion-reduce:transition-none",
-            compact ? "text-[11px] tracking-[0.16em]" : "text-[11px] tracking-[0.2em]",
+            "mt-1 font-sans text-[10px] font-medium uppercase tracking-[0.15em] transition-[font-size,letter-spacing,color] duration-200 motion-reduce:transition-none xl:text-[11px] xl:tracking-[0.2em]",
             inverted ? "text-ivory/70" : "nav-brand-secondary",
           )}
         >

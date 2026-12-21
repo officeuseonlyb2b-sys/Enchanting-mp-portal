@@ -126,11 +126,7 @@
   /* Fixed height from config — prevents unbounded vertical stretch */
   height: var(--tj-spotlight-height, 510px);
   min-height: var(--tj-spotlight-min-height, 460px);
-  box-shadow: var(
-    --tj-spotlight-shadow,
-    0 24px 50px -22px rgba(28, 50, 40, 0.4),
-    0 10px 24px -14px rgba(23, 20, 17, 0.25)
-  );
+  box-shadow: none;
   background: var(--color-forest-deep, #1c3228);
   display: flex;
   flex-direction: column;
@@ -394,8 +390,7 @@
   transition:
     background var(--tj-hover-dur, 0.25s) ease,
     border-color var(--tj-hover-dur, 0.25s) ease,
-    transform var(--tj-hover-dur, 0.25s) ease,
-    box-shadow var(--tj-hover-dur, 0.25s) ease;
+    transform var(--tj-hover-dur, 0.25s) ease;
   width: 100%;
   flex-shrink: 0;
 }
@@ -407,7 +402,7 @@
 .tj-list-item.is-active {
   background: var(--color-paper, #fffcf7);
   border-color: rgba(193, 122, 56, 0.45);
-  box-shadow: 0 8px 20px -12px rgba(28, 50, 40, 0.35);
+  box-shadow: none;
   transform: translateX(2px);
 }
 
@@ -436,7 +431,7 @@
   overflow: hidden;
   flex-shrink: 0;
   background: var(--color-sand, #e9e1d4);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
 }
 
 .tj-list-thumb img {

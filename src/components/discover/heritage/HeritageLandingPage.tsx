@@ -146,13 +146,50 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
     return () => observer.disconnect();
   }, [cfg.animations.revealEnabled, cfg.animations.respectReducedMotion]);
 
-  // Auto-rotate expressions
+  // Auto-rotate expressions only while visible, tab is active, and reduced motion is off
   useEffect(() => {
-    if (!cfg.expressions.autoRotate) return;
-    const timer = window.setInterval(() => {
-      setActiveExpression((i) => (i + 1) % cfg.expressions.chapters.length);
-    }, cfg.expressions.autoRotateMs);
-    return () => window.clearInterval(timer);
+    if (!cfg.expressions.autoRotate || cfg.expressions.chapters.length <= 1) return;
+
+    const target = rootRef.current?.querySelector("#heritage-expressions");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let isVisible = typeof IntersectionObserver === "undefined" || !target;
+    let timer: number | null = null;
+
+    const syncTimer = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      if (isVisible && !document.hidden && !reducedMotion.matches) {
+        timer = window.setInterval(() => {
+          setActiveExpression((i) => (i + 1) % cfg.expressions.chapters.length);
+        }, cfg.expressions.autoRotateMs);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (target && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          syncTimer();
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(target);
+    } else {
+      syncTimer();
+    }
+
+    document.addEventListener("visibilitychange", syncTimer);
+    reducedMotion.addEventListener("change", syncTimer);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncTimer);
+      reducedMotion.removeEventListener("change", syncTimer);
+      if (timer !== null) window.clearInterval(timer);
+    };
   }, [cfg.expressions.autoRotate, cfg.expressions.autoRotateMs, cfg.expressions.chapters.length]);
 
   const scrollTo = (id: string, event: MouseEvent<HTMLAnchorElement>) => {

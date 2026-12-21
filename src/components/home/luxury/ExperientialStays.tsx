@@ -74,6 +74,10 @@ export default function ExperientialStays() {
                     alt={stay.imageAlt}
                     className={`es-img${index === activeIndex ? " is-active" : ""}`}
                     loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    onError={(event) => {
+                      event.currentTarget.style.opacity = "0";
+                    }}
                   />
                 ))}
               </div>
