@@ -38,7 +38,7 @@ export function publishedCrmBannerUrl(banner: PublicPackage['media']['banner']):
 export function resolvePackageBanner(pkg: PublicPackage, production = false): ResolvedPhoto {
   const banner = pkg.media.banner;
   const browserUrl = publishedCrmBannerUrl(banner);
-  if (browserUrl) {
+  if (browserUrl && banner) {
     return {
       src: browserUrl,
       alt: banner.alt || `${pkg.title} package banner`,
