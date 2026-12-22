@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "../router/Router";
 import { offeringsNavigation } from "../data/navigation";
 import { discoverThemes } from "../data/themes";
-import { listPublishedPackages } from "../features/package-detail/packageService";
+import { listAllPublishedPackages } from "../features/package-detail/packageService";
 import { isCrmIntegrationEnabled } from "../lib/supabaseClient";
 import type { PublicPackage } from "../features/package-detail/types";
 import { OfferingsPremiumView, type OfferingCategoryLink } from "../components/offerings/OfferingsPremiumView";
@@ -36,7 +36,7 @@ export function PackagesPage() {
       return () => { active = false; };
     }
 
-    void listPublishedPackages({ offset: 0, limit: 100 })
+    void listAllPublishedPackages()
       .then((result) => {
         if (active) setPilotPackages(result);
       })

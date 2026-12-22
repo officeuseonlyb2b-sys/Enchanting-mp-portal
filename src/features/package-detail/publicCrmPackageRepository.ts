@@ -8,7 +8,7 @@ import type { PackageRepository, PackageQuery } from "./packageRepository";
 import type { PublicPackage } from "./types";
 import type { CrmPortalPackageRow, CrmPublicPayload } from "./crmTypes";
 import { mapCrmRowToPublicPackage } from "./crmMapper";
-import { getSupabaseClientBoundary } from "../../lib/supabaseClient";
+import { getSupabaseBrowserUrl, getSupabaseClientBoundary } from "../../lib/supabaseClient";
 
 type PublicCatalogResponse = { packages?: unknown; package?: unknown; error?: unknown };
 
@@ -17,7 +17,10 @@ export class PublicCrmPackageRepository implements PackageRepository {
   private readonly publishableKey: string;
 
   constructor(url: string, publishableKey: string) {
-    if (!/^https:\/\//i.test(url) || !publishableKey.trim()) {
+    const local = import.meta.env.DEV && typeof window !== "undefined" &&
+      ["localhost","127.0.0.1","[::1]"].includes(window.location.hostname) &&
+      url === window.location.origin + "/__crm_proxy";
+    if (!local && (!/^https:\/\//i.test(url) || !publishableKey.trim())) {
       throw new Error("CRM public package catalog requires a secure Supabase project URL and publishable key.");
     }
     this.endpoint = url.replace(/\/+$/, "") + "/functions/v1/portal-public-packages";
@@ -30,7 +33,7 @@ export class PublicCrmPackageRepository implements PackageRepository {
     // receives the public apikey in both cases. Never send a made-up Bearer
     // token or a privileged service-role key from the browser.
     const headers: Record<string,string> = {
-      apikey: this.publishableKey,
+      ...(this.publishableKey ? {apikey: this.publishableKey} : {}),
       Accept: "application/json",
     };
     if (this.publishableKey.split(".").length === 3)
@@ -101,8 +104,9 @@ export class PublicCrmPackageRepository implements PackageRepository {
 
 export function createPublicCrmPackageRepository(): PackageRepository {
   const boundary = getSupabaseClientBoundary();
-  if (!boundary) {
+  const url = getSupabaseBrowserUrl();
+  if (!boundary || !url) {
     throw new Error("CRM public catalog is enabled without VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.");
   }
-  return new PublicCrmPackageRepository(boundary.url, boundary.publishableKey);
+  return new PublicCrmPackageRepository(url, boundary.publishableKey);
 }

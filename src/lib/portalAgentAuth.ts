@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseClientBoundary } from './supabaseClient';
+import { getSupabaseBrowserUrl, getSupabaseClientBoundary } from './supabaseClient';
 
 /** Separate, browser-safe auth client. Never uses a service-role key. */
 let agentClient: SupabaseClient | undefined;
@@ -7,8 +7,9 @@ let agentClient: SupabaseClient | undefined;
 export function getPortalAgentAuthClient(): SupabaseClient | undefined {
   if (agentClient) return agentClient;
   const boundary = getSupabaseClientBoundary();
-  if (!boundary) return undefined;
-  agentClient = createClient(boundary.url, boundary.publishableKey, {
+  const url = getSupabaseBrowserUrl();
+  if (!boundary || !url) return undefined;
+  agentClient = createClient(url, boundary.publishableKey, {
     auth: {
       storageKey: 'enchanting-mp-portal-agent-auth-v1',
       persistSession: true,

@@ -349,7 +349,7 @@ export function LuxuryTradeDeskPricing({
             <div><dt>Occupancy</dt><dd>{activeEstimate?.occupancyLabel ?? 'Awaiting selection'}</dd></div>
             <div><dt>Occupancy cost</dt><dd>{activeEstimate?.occupancyCostLabel ?? 'Unavailable'}</dd></div>
           </dl>
-          <div className="ltd-selected"><span>Selected addons & supplements</span><strong>{activeEstimate?.selectedItems.length ? estimate.selectedItems.join(', ') : 'None selected'}</strong></div>
+          <div className="ltd-selected"><span>Selected addons & supplements</span><strong>{activeEstimate?.selectedItems.length ? activeEstimate.selectedItems.join(', ') : 'None selected'}</strong></div>
           <div className="ltd-total"><span>Final estimated cost</span><strong>{activeEstimate?.finalCostLabel ?? (crmPricingEnabled ? (crmBridgeError ? 'Rates temporarily unavailable' : crmPricingOptions ? 'Select date, hotel, vehicle & occupancy' : 'Loading secure rates…') : 'Awaiting Backend Estimate')}</strong></div>
           {(activeEstimate?.conditions ?? activeOptions?.conditions)?.length ? <ul className="ltd-conditions">{(activeEstimate?.conditions ?? activeOptions?.conditions)?.map((condition) => <li key={condition}>{condition}</li>)}</ul> : <p className="ltd-unavailable">Authoritative conditions and rates will be returned by the backend.</p>}
           {estimateError && <p className="ltd-form-error" role="alert">{estimateError}</p>}

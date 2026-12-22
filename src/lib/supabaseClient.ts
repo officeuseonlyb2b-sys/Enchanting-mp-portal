@@ -41,6 +41,23 @@ export function getSupabaseClientBoundary(): SupabaseClientBoundary | undefined 
   return { url, publishableKey };
 }
 
+/**
+ * Resolves the endpoint a browser client should use. Local staging uses the
+ * Vite relay for database, Auth, and Functions requests; deployed builds use
+ * the configured Supabase URL unchanged.
+ */
+export function getSupabaseBrowserUrl(): string | undefined {
+  const boundary = getSupabaseClientBoundary();
+  if (!boundary) return undefined;
+  const localStagingProxy =
+    import.meta.env.DEV &&
+    ['development','staging'].includes(import.meta.env.MODE) &&
+    import.meta.env.VITE_USE_CRM_PACKAGES === 'true' &&
+    typeof window !== 'undefined' &&
+    /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+  return localStagingProxy ? window.location.origin + '/__crm_proxy' : boundary.url;
+}
+
 let _client: SupabaseClient | undefined;
 
 /**
@@ -54,22 +71,12 @@ let _client: SupabaseClient | undefined;
 export function getSupabaseClient(): SupabaseClient | undefined {
   if (_client) return _client;
 
-  const publicCrmUrl = import.meta.env.VITE_SUPABASE_URL;
-  const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const boundary = getSupabaseClientBoundary();
+  const url = getSupabaseBrowserUrl();
 
-  if (!publicCrmUrl || !publishableKey) return undefined;
+  if (!boundary || !url) return undefined;
 
-  // Local staging browser reads go through Vite rather than a port-sensitive CORS allowlist.
-  // Built/deployed portal assets always continue using the external CRM API URL.
-  const localStagingProxy =
-    import.meta.env.DEV &&
-    import.meta.env.MODE === 'staging' &&
-    import.meta.env.VITE_USE_CRM_PACKAGES === 'true' &&
-    typeof window !== 'undefined' &&
-    /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
-  const url = localStagingProxy ? window.location.origin + '/__crm_proxy' : publicCrmUrl;
-
-  _client = createClient(url, publishableKey, {
+  _client = createClient(url, boundary.publishableKey, {
     auth: {
       // Public portal — no session persistence needed for anonymous reads.
       persistSession: false,
