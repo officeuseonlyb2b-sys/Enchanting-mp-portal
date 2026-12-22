@@ -437,14 +437,14 @@ function Packages({ destinationId, destinationTitle, packages, onViewPackage, on
   return <section className="empd-packages empd-section--narrow">
     <div className="empd-container">
       <div className="empd-heading-row"><SectionHeading label={`Curated Packages Featuring ${destinationTitle}`} title="Recommended Packages"/>
-        {onViewAllPackages && <button className="empd-link-arrow" type="button" onClick={onViewAllPackages}>View All Packages <Icon name="arrow" size={17}/></button>}</div>
+        {packages.length > 0 && onViewAllPackages && <button className="empd-link-arrow" type="button" onClick={onViewAllPackages}>View All Packages <Icon name="arrow" size={17}/></button>}</div>
       {packages.length ? <div className="empd-packages__grid">{packages.map((pkg) => <article className="empd-package" key={pkg.id}>
         <div className="empd-package__photo"><Picture src={pkg.image} alt={`${pkg.title} package`}/>{isDemo && <span className="empd-demo-tag">Layout Sample</span>}</div>
         <div className="empd-package__info"><div className="empd-package__category">{pkg.category ?? 'Customizable journey'}</div><h3>{pkg.title}</h3><span className="empd-package__duration"><Icon name="calendar" size={15}/>{pkg.duration ?? 'Ask for itinerary'}</span>
           <div className="empd-package__actions"><button type="button" onClick={() => onViewPackage?.(pkg)} disabled={!onViewPackage}>View Package</button><button type="button" onClick={() => onCreateQuery?.(destinationId, pkg.id)} disabled={!onCreateQuery}>Create Query</button></div>
         </div>
-      </article>)}</div> : <div className="empd-package-empty"><div className="empd-round-icon"><Icon name="compass" size={26}/></div><h3>Curated journeys are being connected</h3><p>Connect the existing B2B package records to this destination. No sample package is published as a real B2B offer.</p>{onCreateQuery && <button type="button" className="empd-btn empd-btn--forest" onClick={() => onCreateQuery(destinationId)}>Create a Custom Query <Icon name="arrow" size={16}/></button>}</div>}
-      {isDemo && <p className="empd-demo-disclaimer">Preview cards are illustrative layouts only. Replace them with real package records and routes when merging.</p>}
+      </article>)}</div> : <div className="empd-package-empty"><div className="empd-round-icon"><Icon name="compass" size={24}/></div><span className="empd-package-empty__eyebrow">TAILOR-MADE JOURNEYS</span><h3>Plan Your {destinationTitle} Journey</h3><p>Create a customised itinerary based on your clients' travel preferences.</p>{onCreateQuery && <button type="button" className="empd-btn empd-btn--forest" onClick={() => onCreateQuery(destinationId)}>Create Custom Query <Icon name="arrow" size={16}/></button>}</div>}
+      {isDemo && packages.length > 0 && <p className="empd-demo-disclaimer">Preview cards are illustrative layouts only. Replace them with real package records and routes when merging.</p>}
     </div>
   </section>;
 }

@@ -1,7 +1,7 @@
 import { Link, useParams } from "../router/Router";
 import { getTheme, discoverThemes } from "../data/themes";
 import { getDestinationsByTheme } from "../data/destinations";
-import { getPackagesByTheme } from "../data/packages";
+import type { TravelPackage } from "../types";
 import { ThemeDestinationGrid } from "../components/destinations/DestinationCard";
 import { ThemePackageSection } from "../components/packages/PackageCard";
 import { NatureThemeLanding } from "../components/discover/nature/NatureThemeLanding";
@@ -28,7 +28,8 @@ export function DiscoverThemePage() {
   }
 
   const destinations = getDestinationsByTheme(theme.slug);
-  const relatedPackages = getPackagesByTheme(theme.slug);
+  // Curated theme packages will be connected once backend records carry theme taxonomy.
+  const relatedPackages: TravelPackage[] = [];
 
   if (theme.slug === "nature") {
     return (
@@ -103,7 +104,12 @@ export function DiscoverThemePage() {
           <h2 className="mt-1 font-display text-4xl text-ink">{theme.name} across Madhya Pradesh</h2>
         </div>
         <ThemeDestinationGrid destinations={destinations} />
-        <ThemePackageSection title={`${theme.name} programmes`} packages={relatedPackages} />
+        <ThemePackageSection
+          title={`${theme.name} programmes`}
+          packages={relatedPackages}
+          themeName={theme.name}
+          themeSlug={theme.slug}
+        />
       </div>
     </div>
   );

@@ -3,13 +3,14 @@ import type { TravelPackage } from "../../../types";
 import { getDestination } from "../../../data/destinations";
 import { CalendarIcon, ArrowRightIcon } from "../../icons/Icons";
 import { naturePageConfig } from "../../../config/naturePageConfig";
+import { ThemeProgrammesEmptyState } from "../shared/ThemeProgrammesEmptyState";
 
 interface NatureProgrammesProps {
   packages: TravelPackage[];
 }
 
 export function NatureProgrammes({ packages }: NatureProgrammesProps) {
-  if (packages.length === 0) return null;
+  if (!naturePageConfig.programmes.enabled) return null;
 
   return (
     <section className="nature-programmes-section" aria-label="Trade Nature Programmes">
@@ -23,17 +24,19 @@ export function NatureProgrammes({ packages }: NatureProgrammesProps) {
               Nature Programmes
             </h2>
           </div>
-          <Link
-            to="/packages"
-            className="inline-flex items-center gap-2 text-sm font-semibold tracking-wider text-[var(--nature-sage)] hover:text-[var(--nature-ivory)] transition-colors uppercase"
-          >
-            <span>View All B2B Programmes</span>
-            <ArrowRightIcon size={14} />
-          </Link>
+          {packages.length > 0 && (
+            <Link
+              to="/packages"
+              className="inline-flex items-center gap-2 text-sm font-semibold tracking-wider text-[var(--nature-sage)] hover:text-[var(--nature-ivory)] transition-colors uppercase"
+            >
+              <span>View All B2B Programmes</span>
+              <ArrowRightIcon size={14} />
+            </Link>
+          )}
         </div>
 
-        {/* Editorial Programmes Grid */}
-        <div className="nature-programmes-grid">
+        {packages.length > 0 ? (
+          <div className="nature-programmes-grid">
           {packages.map((pkg) => {
             const destNames = pkg.destinations
               .map((id) => getDestination(id)?.name)
@@ -106,7 +109,14 @@ export function NatureProgrammes({ packages }: NatureProgrammesProps) {
               </article>
             );
           })}
-        </div>
+          </div>
+        ) : (
+          <ThemeProgrammesEmptyState
+            themeName="Nature"
+            themeSlug="nature"
+            variant="nature"
+          />
+        )}
       </div>
     </section>
   );

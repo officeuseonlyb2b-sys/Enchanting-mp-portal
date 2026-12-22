@@ -15,8 +15,10 @@ export interface DestinationItinerary {
   id: string; title: string; summary: string; days: string[];
 }
 export interface DestinationPackage {
-  /** Use real package ID from project's packages.ts */
+  /** Real package ID from verified package catalogue */
   id: string;
+  /** Real package slug for /packages/:slug routing */
+  slug?: string;
   title: string;
   image: string;
   duration?: string;

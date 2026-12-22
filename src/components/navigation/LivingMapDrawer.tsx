@@ -6,8 +6,6 @@ import { offerings } from "../../data/whatWeOffer";
 import { topActivities } from "../../data/topActivities";
 import { topDestinations } from "../../data/topDestinations";
 import { topExperiences } from "../../data/topExperiences";
-import { topJourneys } from "../../data/topJourneys";
-import { upcomingGroupTours } from "../../data/upcomingGroups";
 import { experientialStays } from "../../data/experientialStays";
 import { cn } from "../../utils/cn";
 import mpMap from "../../assets/mp-map.png";
@@ -83,7 +81,7 @@ const sections: SectionData[] = [
     label: "Top Journeys Across Madhya Pradesh",
     title: "Top Journeys Across Madhya Pradesh",
     description: "Scenic circuits connecting heritage, wildlife and sacred landscapes.",
-    image: topJourneys[0]?.image ?? media.khajuraho,
+    image: media.khajuraho,
     kicker: "Routes",
   },
   {
@@ -91,7 +89,7 @@ const sections: SectionData[] = [
     label: "Upcoming Groups & Fixed Tours",
     title: "Upcoming Groups & Fixed Tours",
     description: "Scheduled departures and curated group tours ready for your clients.",
-    image: upcomingGroupTours[0]?.image ?? media.pachmarhi,
+    image: media.pachmarhi,
     kicker: "Calendar",
   },
   {

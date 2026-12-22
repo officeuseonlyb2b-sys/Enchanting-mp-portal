@@ -22,12 +22,28 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { topJourneys, type TopJourney } from "../../data/topJourneys";
 import { EditorialSectionHeading } from "./EditorialSectionHeading";
 import { Link } from "../../router/Router";
 import { PremiumTilt } from "../ui/PremiumTilt";
 import { buildTJCSSVars, topJourneysConfig } from "../../config/topJourneysConfig";
 import "./TopJourneysSection.css";
+
+export interface TopJourney {
+  id: string;
+  title: string;
+  category: string;
+  duration: string;
+  nights: string;
+  route: string[];
+  summary: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  routeUrl?: string;
+  queryUrl?: string;
+}
+
+const EMPTY_JOURNEY_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 const AUTOPLAY_DELAY = 5500;
 
@@ -39,7 +55,7 @@ export interface TopJourneysSectionProps {
 }
 
 export function TopJourneysSection({
-  journeys = topJourneys,
+  journeys = [],
 }: TopJourneysSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const total = journeys.length;
@@ -75,6 +91,11 @@ export function TopJourneysSection({
   }, [clearTimer, total]);
 
   useEffect(() => {
+    if (total <= 1) {
+      clearTimer();
+      return;
+    }
+
     const el = sectionRef.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -159,7 +180,38 @@ export function TopJourneysSection({
   const indexLabel = (n: number) => String(n + 1).padStart(2, "0");
   const active = journeys[activeIndex] ?? journeys[0];
 
-  if (!active) return null;
+  if (!active) {
+    return (
+      <section
+        ref={sectionRef}
+        id="top-journeys"
+        className="tj-section"
+        aria-label="Top Journeys Across Madhya Pradesh"
+        style={TJ_CSS_VARS}
+      >
+        <div className="tj-container">
+          <EditorialSectionHeading
+            eyebrow="THE MADHYA PRADESH EDIT"
+            scriptWord="Top"
+            title="Journeys Across Madhya Pradesh"
+            intro="Top-selling tours, already loved by thousands — easy to pitch, easier to sell."
+          />
+
+          <div className="tj-layout tj-layout--empty" aria-hidden="true">
+            <div className="tj-spotlight-col">
+              <div className="tj-spotlight tj-spotlight--empty" />
+            </div>
+
+            <div className="tj-list tj-list--empty">
+              {EMPTY_JOURNEY_SLOTS.map((slot) => (
+                <div key={slot} className="tj-list-empty-box" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const viewHref = active.routeUrl ?? "/packages";
   const queryHref = active.queryUrl ?? "/create-query";

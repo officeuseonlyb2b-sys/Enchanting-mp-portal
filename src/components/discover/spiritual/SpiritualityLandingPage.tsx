@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type MouseEvent } from "react";
 import type { Destination, DiscoverTheme, TravelPackage } from "../../../types";
 import { Link } from "../../../router/Router";
 import { getDestination } from "../../../data/destinations";
+import { ThemeProgrammesEmptyState } from "../shared/ThemeProgrammesEmptyState";
 import {
   getDestinationCardImage,
   handleDestinationCardImageError,
@@ -384,9 +385,11 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
                 {cfg.programmes.heading}
               </h2>
             </div>
-            <Link to="/packages" className="spirituality-text-link">
-              View All B2B Programmes <ArrowIcon />
-            </Link>
+            {packages.length > 0 && (
+              <Link to="/packages" className="spirituality-text-link">
+                View All B2B Programmes <ArrowIcon />
+              </Link>
+            )}
           </header>
           {packages.length ? (
             <div className="spirituality-programmes__grid">
@@ -432,10 +435,11 @@ export function SpiritualityLandingPage({ theme, destinations, packages }: Spiri
               ))}
             </div>
           ) : (
-            <p className="spirituality-empty">
-              Contact our trade team to curate a spiritual programme for your clients.{" "}
-              <Link to="/create-query?theme=spirituality">Create a Query</Link>
-            </p>
+            <ThemeProgrammesEmptyState
+              themeName="Spirituality"
+              themeSlug="spirituality"
+              variant="spirituality"
+            />
           )}
         </div>
       </section>

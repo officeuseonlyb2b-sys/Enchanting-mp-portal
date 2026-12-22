@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import type { Destination, DiscoverTheme, TravelPackage } from "../../../types";
 import { Link } from "../../../router/Router";
+import { ThemeProgrammesEmptyState } from "../shared/ThemeProgrammesEmptyState";
 import { getDestination } from "../../../data/destinations";
 import {
   getDestinationCardImage,
@@ -218,7 +219,7 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
         <div className="wildlife-shell">
           <header className="wildlife-section-heading wildlife-section-heading--with-link">
             <div><p className="wildlife-eyebrow">{cfg.programmes.eyebrow}</p><h2 className="wildlife-heading" id="wildlife-programmes-title">{cfg.programmes.heading}</h2></div>
-            <Link to="/packages" className="wildlife-text-link">View All B2B Programmes <ArrowIcon/></Link>
+            {packages.length > 0 && <Link to="/packages" className="wildlife-text-link">View All B2B Programmes <ArrowIcon/></Link>}
           </header>
           {packages.length ? (
             <div className="wildlife-programmes__grid">
@@ -248,7 +249,13 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
                 </article>
               ))}
             </div>
-          ) : <p className="wildlife-empty">Contact our trade team to curate a wildlife programme for your clients. <Link to="/create-query?theme=wildlife">Create a Query</Link></p>}
+          ) : (
+            <ThemeProgrammesEmptyState
+              themeName="Wildlife"
+              themeSlug="wildlife"
+              variant="wildlife"
+            />
+          )}
         </div>
       </section>
 

@@ -1315,16 +1315,6 @@
 }
 
 /* ── Full-Screen Cinematic Limited Offer Hero ────────────────────────────── */
-@keyframes hero-kenburns {
-  0% {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: scale(1.10) translate3d(-1.2%, -0.6%, 0);
-  }
-}
-
 @keyframes hero-fade-up {
   from {
     opacity: 0;
@@ -1349,10 +1339,6 @@
     opacity: 0.7;
     box-shadow: 0 0 0 5px rgba(193, 122, 56, 0);
   }
-}
-
-.hero-kenburns {
-  animation: hero-kenburns 18s ease-out forwards;
 }
 
 .hero-content-enter>* {
@@ -1393,11 +1379,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-kenburns {
-    animation: none !important;
-    transform: none !important;
-  }
-
   .hero-content-enter>* {
     animation: none !important;
     opacity: 1 !important;

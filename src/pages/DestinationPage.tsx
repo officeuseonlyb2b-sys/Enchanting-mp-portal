@@ -2,8 +2,8 @@ import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "../router/Router";
 import { getDestination, getDestinationsByTheme } from "../data/destinations";
 import { getTheme } from "../data/themes";
-import { packages } from "../data/packages";
 import { PackageCard } from "../components/packages/PackageCard";
+import type { TravelPackage } from "../types";
 import { MapPinIcon } from "../components/icons/Icons";
 import DestinationDetailPage from "../premium-destinations/DestinationDetailPage";
 import { getPremiumDestination } from "../premium-destinations/destinationRegistry";
@@ -38,30 +38,25 @@ export function DestinationPage() {
 
   const premiumContent = getPremiumDestination(destination.slug);
   if (premiumContent) {
-    const premiumPackages: DestinationPackage[] = packages
-      .filter((pkg) => pkg.destinations.includes(destination.id))
-      .map((pkg) => ({
-        id: pkg.id,
-        title: pkg.name,
-        image: pkg.image,
-        duration: pkg.duration,
-        category: pkg.categories[0],
-        href: `/create-query?package=${pkg.slug}`,
-      }));
+    // Future published destination packages can be supplied here once CRM package records carry destination tags.
+    const premiumPackages: DestinationPackage[] = [];
 
     return (
       <DestinationDetailPage
         content={premiumContent}
         packages={premiumPackages}
         onCreateQuery={(destinationId, packageId) => {
-          const packageRecord = packageId ? packages.find((pkg) => pkg.id === packageId) : undefined;
+          const packageRecord = packageId
+            ? premiumPackages.find((pkg) => pkg.id === packageId)
+            : undefined;
+          const targetSlug = packageRecord?.slug ?? packageId;
           const query = new URLSearchParams({ destination: destinationId });
-          if (packageRecord) query.set("package", packageRecord.slug);
+          if (targetSlug) query.set("package", targetSlug);
           navigate(`/create-query?${query.toString()}`);
         }}
         onViewPackage={(pkg) => {
-          const packageRecord = packages.find((item) => item.id === pkg.id);
-          navigate(packageRecord ? `/create-query?package=${packageRecord.slug}` : "/packages");
+          const targetSlug = pkg.slug ?? pkg.id;
+          navigate(targetSlug ? `/packages/${encodeURIComponent(targetSlug)}` : "/packages");
         }}
         onViewAllPackages={() => navigate("/packages")}
         onTalkToTeam={() => navigate(`/create-query?destination=${destination.id}`)}
@@ -71,7 +66,7 @@ export function DestinationPage() {
     );
   }
 
-  const related = packages.filter((pkg) => pkg.destinations.includes(destination.id));
+  const related: TravelPackage[] = [];
   const theme = getTheme(destination.themes[0]);
   const nearby = getDestinationsByTheme(destination.themes[0])
     .filter((d) => d.id !== destination.id)
@@ -104,7 +99,7 @@ export function DestinationPage() {
           ))}
         </div>
 
-        {related.length > 0 && (
+        {related.length > 0 ? (
           <section className="mt-12">
             <h2 className="font-display text-3xl text-ink">Programmes including {destination.name}</h2>
             <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -112,6 +107,22 @@ export function DestinationPage() {
                 <PackageCard key={pkg.id} pkg={pkg} />
               ))}
             </div>
+          </section>
+        ) : (
+          <section className="mt-10 rounded-2xl border border-line bg-paper px-6 py-7 text-center">
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-forest uppercase">
+              Tailor-Made Journeys
+            </p>
+            <h2 className="mt-2 font-display text-3xl text-ink">Plan Your {destination.name} Journey</h2>
+            <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-ink-muted">
+              Create a customised itinerary based on your clients&apos; travel preferences.
+            </p>
+            <Link
+              to={`/create-query?destination=${destination.slug}`}
+              className="mt-5 inline-flex h-10 items-center rounded-md bg-forest px-5 text-[13px] font-semibold text-ivory transition-colors hover:bg-forest-deep"
+            >
+              Create Custom Query →
+            </Link>
           </section>
         )}
 

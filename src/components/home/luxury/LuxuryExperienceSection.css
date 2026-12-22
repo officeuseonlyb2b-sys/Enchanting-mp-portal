@@ -548,6 +548,12 @@
   animation: lp-drift 11s ease-in-out forwards;
 }
 
+/* Keep graphical package posters clean & readable without zoom drift */
+.lp-img--static.is-active {
+  animation: none;
+  transform: none;
+}
+
 @keyframes lp-drift {
   from {
     transform: scale(1) translate3d(0, 0, 0);
@@ -758,7 +764,96 @@
 
 .lp-support-card:hover .lp-support-media img,
 .lp-support-card:focus-visible .lp-support-media img {
-  transform: scale(1.024);
+  transform: none;
+}
+
+/* Empty luxury placeholder cards & selector */
+.lp-featured--empty {
+  background: transparent;
+  border-color: rgba(143, 104, 69, 0.28);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.lp-featured-empty-frame {
+  position: absolute;
+  inset: 0;
+  border: 0;
+}
+
+.lp-featured-empty-frame--dark {
+  background: var(--lx-olive-charcoal);
+}
+
+.lp-featured-empty-frame--dark .emp-empty-frame__watermark {
+  opacity: 0.08;
+  filter: brightness(1.65) grayscale(30%);
+}
+
+.lp-support-card--empty {
+  cursor: default;
+  pointer-events: none;
+  background: rgba(251, 247, 239, 0.32);
+  border-color: rgba(143, 104, 69, 0.22);
+}
+
+.lp-support-card--empty:hover,
+.lp-support-card--empty:focus-visible {
+  background: rgba(251, 247, 239, 0.32);
+  border-color: rgba(143, 104, 69, 0.22);
+}
+
+.lp-support-media--empty .emp-empty-frame {
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+.lp-support-media--empty .emp-empty-frame__watermark {
+  position: static;
+  inset: auto;
+  width: clamp(52px, 16%, 84px);
+  height: auto;
+  object-fit: contain;
+}
+
+.lp-support-body--empty {
+  gap: 0.55rem;
+}
+
+.lp-empty-line {
+  display: block;
+  border-radius: 999px;
+  background: rgba(143, 104, 69, 0.14);
+}
+
+.lp-empty-line--eyebrow {
+  width: 34%;
+  height: 0.55rem;
+}
+
+.lp-empty-line--title {
+  width: 72%;
+  height: 1.05rem;
+  border-radius: 6px;
+}
+
+.lp-empty-line--meta {
+  width: 48%;
+  height: 0.65rem;
+}
+
+.lp-selector--empty {
+  pointer-events: none;
+  user-select: none;
+}
+
+.lp-selector-empty-pill {
+  display: inline-block;
+  width: clamp(5.5rem, 12vw, 8.5rem);
+  height: 0.72rem;
+  border-radius: 999px;
+  background: rgba(143, 104, 69, 0.16);
 }
 
 .lp-support-body {

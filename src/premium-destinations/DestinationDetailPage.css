@@ -693,10 +693,36 @@
 .empd-package__actions button:nth-child(2) { background: var(--empd-package-btn-query-bg); }
 .empd-package__actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .empd-demo-disclaimer { font-size: .74rem; margin-top: 16px; color: #6a806b; text-align: center; }
-.empd-package-empty { text-align: center; padding: 30px 20px; border-radius: 12px; border: 1px dashed #a5b8a6; background: rgba(255,255,255,.58); }
+.empd-package-empty {
+  text-align: center;
+  padding: 26px 24px;
+  border-radius: var(--empd-package-card-radius, 14px);
+  border: 1px solid var(--empd-package-card-border, rgba(48, 85, 58, 0.18));
+  background: var(--empd-package-card-bg, rgba(255, 255, 255, 0.72));
+}
 .empd-package-empty .empd-round-icon { margin: 0 auto 10px; }
-.empd-package-empty h3 { font-size: 1.25rem; font-family: Georgia, serif; }
-.empd-package-empty p { font-size: .86rem; margin: 8px auto 15px; color: #6b776a; max-width: 440px; }
+.empd-package-empty__eyebrow {
+  display: block;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--empd-eyebrow-color, #8c6a32);
+  margin-bottom: 6px;
+}
+.empd-package-empty h3 {
+  font-size: clamp(1.3rem, 2.1vw, 1.55rem);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  color: var(--empd-ink, #1f2e22);
+}
+.empd-package-empty p {
+  font-size: .9rem;
+  margin: 8px auto 18px;
+  color: #5b675c;
+  max-width: 460px;
+  line-height: 1.55;
+}
 
 /* 09 — Scenic conversion CTA, host site footer comes after this */
 .empd-cta {

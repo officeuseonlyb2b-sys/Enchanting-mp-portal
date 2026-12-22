@@ -2,22 +2,9 @@
  * UpcomingGroupsSection
  *
  * Departure Spotlight for Upcoming Groups & Fixed Tours.
- * Integrated into the MASTER Enchanting Madhya Pradesh B2B portal.
- *
- * Design decisions:
- * - Uses master EditorialSectionHeading ("Upcoming" in Pinyon Script / "Groups & Fixed Tours" in display serif)
- * - Uses PremiumTilt strength="featured" (~3.8deg, 1.01 scale) on the spotlight card ONLY
- * - Date cards, picker, and buttons are NOT tilted (they are interactive controls)
- * - Spotlight card has border-radius:24px via .ug-spotlight (matches master card-radius language)
- * - No Google Fonts @import — uses master --font-display (Cormorant Garamond) + --font-sans (Outfit)
- * - No min-height:100vh — natural content height
- * - No donor CSS variables — uses master color tokens throughout
- * - Placement: immediately below TopJourneysSection in HomePage
- * - Create Query → master /create-query SPA route via Link
- * - View Tour → omitted per data (no /tours/* route exists yet)
- * - Keyboard navigation: Arrow, Home, End on both tour selector and date picker
- * - Accessibility: aria-live, aria-checked, aria-labelledby, role=radiogroup
- * - prefers-reduced-motion respected by CSS; touch/coarse-pointer tilt disabled by usePremiumTilt
+ * Safe across zero, one, and multiple genuine supplied tour records.
+ * When empty, displays static branded placeholder containers and a clean
+ * "Create Custom Query" CTA without fake tours, dates, seats, or prices.
  */
 
 import {
@@ -30,14 +17,34 @@ import {
 import {
   DEPARTURE_STATUS_LABEL,
   getDefaultDepartureId,
-  getUpcomingGroupTours,
+  isDepartureBookable,
+  resolveEffectiveDepartureStatus,
+  type DepartureStatus,
   type TourDeparture,
   type UpcomingGroupTour,
-} from "../../data/upcomingGroups";
+} from "../../types/homePackages";
 import { EditorialSectionHeading } from "./EditorialSectionHeading";
+import { BrandedEmptyPlaceholder } from "./BrandedEmptyPlaceholder";
 import { PremiumTilt } from "../ui/PremiumTilt";
 import { Link } from "../../router/Router";
 import "./UpcomingGroupsSection.css";
+
+export type {
+  DepartureStatus,
+  TourDeparture,
+  UpcomingGroupTour,
+} from "../../types/homePackages";
+
+export interface UpcomingGroupsSectionProps {
+  tours?: UpcomingGroupTour[];
+  /** Enable only when prices have been authorized for the active user */
+  canShowPrice?: boolean;
+  /** Enable direct departure booking actions when authorized */
+  canBookDeparture?: boolean;
+}
+
+const EMPTY_DATE_SLOTS = [0, 1, 2] as const;
+const EMPTY_PICKER_SLOTS = [0, 1, 2, 3] as const;
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -49,7 +56,7 @@ function pad2(value: number): string {
 
 function parseISODate(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, (month ?? 1) - 1, day ?? 1);
+  return new Date(year || 2000, (month ?? 1) - 1, day ?? 1);
 }
 
 function formatDepartureParts(iso: string): { day: string; month: string } {
@@ -78,11 +85,17 @@ function formatReadableDate(iso: string): string {
   });
 }
 
-function seatsCopy(departure: TourDeparture): string | null {
-  if (departure.status === "sold-out") {
+function seatsCopy(
+  departure: TourDeparture,
+  effectiveStatus: DepartureStatus,
+): string | null {
+  if (effectiveStatus === "completed") {
+    return "This departure date has passed.";
+  }
+  if (effectiveStatus === "sold-out") {
     return "This departure is sold out. Raise a query for waitlist or the next date.";
   }
-  if (departure.status === "on-request") {
+  if (effectiveStatus === "on-request") {
     return "On request — confirm availability with the operations desk before selling.";
   }
   if (typeof departure.availableSeats === "number") {
@@ -95,12 +108,105 @@ function seatsCopy(departure: TourDeparture): string | null {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Component                                                                  */
+/* Empty State Presentation                                                   */
 /* -------------------------------------------------------------------------- */
 
-export function UpcomingGroupsSection() {
-  const tours = getUpcomingGroupTours();
+function UpcomingGroupsEmpty({ headingId }: { headingId: string }) {
+  return (
+    <section
+      id="upcoming-groups"
+      className="ug-section"
+      aria-labelledby={headingId}
+    >
+      <div className="ug-inner">
+        <div id={headingId}>
+          <EditorialSectionHeading
+            eyebrow="GUARANTEED & FIXED DEPARTURES"
+            scriptWord="Upcoming"
+            title="Groups & Fixed Tours"
+            intro="Guaranteed departures. Clear dates. Ready to sell — share directly with your clients."
+          />
+        </div>
 
+        <div
+          className="ug-spotlight ug-spotlight--empty"
+          style={{ marginTop: "clamp(2rem, 3.5vw, 3rem)" }}
+        >
+          {/* Left media branded placeholder */}
+          <div className="ug-media ug-media--empty" aria-hidden="true">
+            <BrandedEmptyPlaceholder tone="sandstone" size="lg" />
+          </div>
+
+          {/* Right structured empty layout + accessible primary CTA */}
+          <div className="ug-panel ug-panel--empty">
+            <div className="ug-panel-placeholders" aria-hidden="true">
+              <div className="ug-ph-top">
+                <span className="ug-ph-pill" />
+                <span className="ug-ph-count" />
+              </div>
+
+              <span className="ug-ph-code" />
+              <span className="ug-ph-title" />
+              <span className="ug-ph-title ug-ph-title--short" />
+
+              <div className="ug-ph-meta">
+                <span className="ug-ph-chip" />
+                <span className="ug-ph-chip ug-ph-chip--wide" />
+              </div>
+
+              <div className="ug-ph-summary">
+                <span className="ug-ph-line" />
+                <span className="ug-ph-line ug-ph-line--mid" />
+              </div>
+
+              <div className="ug-departures ug-departures--empty">
+                <div className="ug-dates ug-dates--empty">
+                  {EMPTY_DATE_SLOTS.map((slot) => (
+                    <div key={slot} className="ug-date ug-date--empty">
+                      <BrandedEmptyPlaceholder tone="sandstone" size="xs" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="ug-actions ug-actions--empty">
+              <Link className="ug-btn ug-btn--primary" to="/create-query">
+                Create Custom Query
+                <span className="ug-btn__arrow" aria-hidden="true">
+                  →
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Non-interactive placeholder picker strip matching normal composition */}
+        <div className="ug-picker ug-picker--empty" aria-hidden="true">
+          <div className="ug-picker__list ug-picker__list--empty">
+            {EMPTY_PICKER_SLOTS.map((slot) => (
+              <div key={slot} className="ug-pick--empty" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Populated Presentation (1 or Multiple Supplied Tours)                      */
+/* -------------------------------------------------------------------------- */
+
+function UpcomingGroupsPopulated({
+  tours,
+  canShowPrice,
+  canBookDeparture,
+}: {
+  tours: UpcomingGroupTour[];
+  canShowPrice: boolean;
+  canBookDeparture: boolean;
+}) {
   const headingId = useId();
   const spotlightId = useId();
   const datesLabelId = useId();
@@ -110,17 +216,19 @@ export function UpcomingGroupsSection() {
   const selectedTour =
     tours.find((tour) => tour.id === selectedTourId) ?? tours[0];
 
-  const [selectedDepartureId, setSelectedDepartureId] = useState(
+  const [selectedDepartureId, setSelectedDepartureId] = useState(() =>
     selectedTour ? getDefaultDepartureId(selectedTour) : "",
   );
+
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const tourBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const dateBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // Reset departure when tour changes (keep the default sellable departure)
   useEffect(() => {
     if (!selectedTour) return;
-    const stillValid = selectedTour.departures.some(
+    const departures = selectedTour.departures ?? [];
+    const stillValid = departures.some(
       (departure) => departure.id === selectedDepartureId,
     );
     if (!stillValid) {
@@ -128,20 +236,30 @@ export function UpcomingGroupsSection() {
     }
   }, [selectedTour, selectedDepartureId]);
 
-  if (!selectedTour) return null;
+  if (!selectedTour) {
+    return <UpcomingGroupsEmpty headingId={headingId} />;
+  }
 
+  const departures = selectedTour.departures ?? [];
   const selectedDeparture =
-    selectedTour.departures.find((d) => d.id === selectedDepartureId) ??
-    selectedTour.departures[0];
+    departures.find((d) => d.id === selectedDepartureId) ?? departures[0];
 
-  const selectedIndex = tours.findIndex((tour) => tour.id === selectedTour.id);
+  const selectedEffectiveStatus = selectedDeparture
+    ? resolveEffectiveDepartureStatus(selectedDeparture)
+    : undefined;
+  const selectedBookable = selectedEffectiveStatus
+    ? isDepartureBookable(selectedEffectiveStatus)
+    : true;
 
-  // Accessible live region message
-  const liveMessage = selectedDeparture
-    ? `${selectedTour.title}. ${formatReadableDate(selectedDeparture.date)}, ${DEPARTURE_STATUS_LABEL[selectedDeparture.status]}.`
+  const selectedIndex = Math.max(
+    0,
+    tours.findIndex((tour) => tour.id === selectedTour.id),
+  );
+  const hasMultipleTours = tours.length > 1;
+
+  const liveMessage = selectedDeparture && selectedEffectiveStatus
+    ? `${selectedTour.title}. ${formatReadableDate(selectedDeparture.date)}, ${DEPARTURE_STATUS_LABEL[selectedEffectiveStatus]}.`
     : selectedTour.title;
-
-  /* ── Tour selection ───────────────────────────────────────── */
 
   const selectTour = (tour: UpcomingGroupTour, focus = false) => {
     setSelectedTourId(tour.id);
@@ -179,14 +297,10 @@ export function UpcomingGroupsSection() {
     if (target) selectTour(target, true);
   };
 
-  /* ── Departure selection ──────────────────────────────────── */
-
   const selectDeparture = (departure: TourDeparture, focus = false) => {
     setSelectedDepartureId(departure.id);
     if (focus) {
-      const index = selectedTour.departures.findIndex(
-        (item) => item.id === departure.id,
-      );
+      const index = departures.findIndex((item) => item.id === departure.id);
       requestAnimationFrame(() => dateBtnRefs.current[index]?.focus());
     }
   };
@@ -195,8 +309,8 @@ export function UpcomingGroupsSection() {
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const dates = selectedTour.departures;
-    const last = dates.length - 1;
+    const last = departures.length - 1;
+    if (last < 0) return;
     let next = index;
 
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -215,13 +329,15 @@ export function UpcomingGroupsSection() {
       return;
     }
 
-    const target = dates[next];
+    const target = departures[next];
     if (target) selectDeparture(target, true);
   };
 
-  const seatNote = selectedDeparture ? seatsCopy(selectedDeparture) : null;
+  const seatNote =
+    selectedDeparture && selectedEffectiveStatus
+      ? seatsCopy(selectedDeparture, selectedEffectiveStatus)
+      : null;
 
-  /* ── Query URL: pass tour code as search param if present ─── */
   const queryHref = selectedTour.queryUrl ?? "/create-query";
 
   return (
@@ -231,12 +347,6 @@ export function UpcomingGroupsSection() {
       aria-labelledby={headingId}
     >
       <div className="ug-inner">
-        {/*
-          Section heading reuses the master EditorialSectionHeading —
-          the same component used by Top Destinations, Top Journeys, etc.
-          "Upcoming" renders in Pinyon Script (the master script word).
-          "Groups & Fixed Tours" renders in Cormorant Garamond display serif.
-        */}
         <EditorialSectionHeading
           eyebrow="GUARANTEED & FIXED DEPARTURES"
           scriptWord="Upcoming"
@@ -244,16 +354,10 @@ export function UpcomingGroupsSection() {
           intro="Guaranteed departures. Clear dates. Ready to sell — share directly with your clients."
         />
 
-        {/* Accessible live region for tour/departure changes */}
         <p className="ug-sr" aria-live="polite" aria-atomic="true">
           {liveMessage}
         </p>
 
-        {/*
-          PremiumTilt wraps only the visual spotlight card.
-          strength="featured" → ~3.8deg, scale 1.01 (large showcase card preset).
-          Date controls, CTA buttons, tour picker are NOT inside PremiumTilt.
-        */}
         <PremiumTilt
           strength="featured"
           className="ug-spotlight-tilt"
@@ -261,46 +365,64 @@ export function UpcomingGroupsSection() {
           style={{ marginTop: "clamp(2rem, 3.5vw, 3rem)" }}
         >
           <div className="ug-spotlight">
-            {/* ── Image pane ──────────────────────────────────── */}
+            {/* Image / Branded Placeholder Pane */}
             <div className="ug-media">
               {tours.map((tour) => {
                 const isActive = tour.id === selectedTour.id;
+                const hasValidPoster = Boolean(tour.image) && !failedImages[tour.id];
+
+                if (!isActive) return null;
+
+                if (!hasValidPoster) {
+                  return (
+                    <BrandedEmptyPlaceholder
+                      key={tour.id}
+                      tone="sandstone"
+                      size="lg"
+                      className="ug-media__placeholder"
+                    />
+                  );
+                }
+
                 return (
                   <img
                     key={tour.id}
-                    className={`ug-media__img${isActive ? " is-active" : ""}`}
-                    src={tour.image}
-                    alt={isActive ? tour.imageAlt : ""}
-                    aria-hidden={isActive ? undefined : true}
+                    className="ug-media__img is-active"
+                    src={tour.image as string}
+                    alt={tour.imageAlt || tour.title}
                     loading="lazy"
+                    decoding="async"
+                    onError={() =>
+                      setFailedImages((prev) => ({ ...prev, [tour.id]: true }))
+                    }
                   />
                 );
               })}
-              <p className="ug-media__index" aria-hidden="true">
-                {pad2(selectedIndex + 1)} / {pad2(tours.length)}
-              </p>
+              {hasMultipleTours && (
+                <p className="ug-media__index" aria-hidden="true">
+                  {pad2(selectedIndex + 1)} / {pad2(tours.length)}
+                </p>
+              )}
             </div>
 
-            {/* ── Content panel ────────────────────────────────── */}
+            {/* Content Panel */}
             <div className="ug-panel">
               <div className="ug-panel__body" key={selectedTour.id}>
-                {/* Tour number + departure kind badge */}
                 <div className="ug-panel__top">
                   <p className="ug-badge">{selectedTour.departureKind}</p>
-                  <span className="ug-panel__count" aria-hidden="true">
-                    {pad2(selectedIndex + 1)} / {pad2(tours.length)}
-                  </span>
+                  {hasMultipleTours && (
+                    <span className="ug-panel__count" aria-hidden="true">
+                      {pad2(selectedIndex + 1)} / {pad2(tours.length)}
+                    </span>
+                  )}
                 </div>
 
-                {/* Tour code */}
                 <p className="ug-code">{selectedTour.tourCode}</p>
 
-                {/* Tour title */}
                 <h3 className="ug-tour-title" id={headingId}>
                   {selectedTour.title}
                 </h3>
 
-                {/* Duration + group type */}
                 <div className="ug-meta">
                   <p className="ug-meta__item">
                     {pad2(selectedTour.days)} Days
@@ -315,8 +437,10 @@ export function UpcomingGroupsSection() {
                   <p className="ug-meta__item">{selectedTour.groupType}</p>
                 </div>
 
-                {/* Route */}
-                <p className="ug-route" aria-label={`Route: ${selectedTour.route.join(" to ")}`}>
+                <p
+                  className="ug-route"
+                  aria-label={`Route: ${selectedTour.route.join(" to ")}`}
+                >
                   {selectedTour.route.map((stop, index) => (
                     <span key={`${selectedTour.id}-${stop}`}>
                       {stop}
@@ -329,94 +453,87 @@ export function UpcomingGroupsSection() {
                   ))}
                 </p>
 
-                {/* Summary */}
                 <p className="ug-summary">{selectedTour.summary}</p>
 
-                {/* Starting price */}
-                {typeof selectedTour.startingPrice === "number" ? (
+                {canShowPrice && typeof selectedTour.startingPrice === "number" ? (
                   <p className="ug-price">
                     <span className="ug-price__from">Starting from</span>
                     <span className="ug-price__value">
                       {formatPrice(
                         selectedTour.startingPrice,
-                        selectedTour.currency,
+                        selectedTour.currency ?? "INR",
                       )}
                     </span>
                     <span className="ug-price__note">per person</span>
                   </p>
                 ) : null}
 
-                {/* ── Departure dates ─────────────────────────── */}
-                <div className="ug-departures">
-                  <p
-                    className="ug-departures__label"
-                    id={datesLabelId}
-                  >
-                    Upcoming Departures
-                  </p>
-                  <div
-                    className="ug-dates"
-                    role="radiogroup"
-                    aria-labelledby={datesLabelId}
-                  >
-                    {selectedTour.departures.map((departure, index) => {
-                      const parts = formatDepartureParts(departure.date);
-                      const isSelected =
-                        departure.id === selectedDeparture?.id;
-                      const statusLabel =
-                        DEPARTURE_STATUS_LABEL[departure.status];
+                {/* Departure Dates */}
+                {departures.length > 0 && (
+                  <div className="ug-departures">
+                    <p className="ug-departures__label" id={datesLabelId}>
+                      Upcoming Departures
+                    </p>
+                    <div
+                      className="ug-dates"
+                      role="radiogroup"
+                      aria-labelledby={datesLabelId}
+                    >
+                      {departures.map((departure, index) => {
+                        const parts = formatDepartureParts(departure.date);
+                        const isSelected = departure.id === selectedDeparture?.id;
+                        const effectiveStatus =
+                          resolveEffectiveDepartureStatus(departure);
+                        const statusLabel =
+                          DEPARTURE_STATUS_LABEL[effectiveStatus];
+                        const isClosed = !isDepartureBookable(effectiveStatus);
 
-                      return (
-                        <button
-                          key={departure.id}
-                          type="button"
-                          className={[
-                            "ug-date",
-                            isSelected ? "is-selected" : "",
-                            departure.status === "sold-out" ? "is-sold" : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
-                          data-status={departure.status}
-                          role="radio"
-                          aria-checked={isSelected}
-                          aria-label={`${formatReadableDate(departure.date)}, ${statusLabel}`}
-                          ref={(node) => {
-                            dateBtnRefs.current[index] = node;
-                          }}
-                          tabIndex={isSelected ? 0 : -1}
-                          onClick={() => selectDeparture(departure)}
-                          onKeyDown={(event) => onDateKeyDown(event, index)}
-                        >
-                          <span>
-                            <span className="ug-date__day">{parts.day}</span>
-                            <span className="ug-date__month">
-                              {parts.month}
+                        return (
+                          <button
+                            key={departure.id}
+                            type="button"
+                            className={[
+                              "ug-date",
+                              isSelected ? "is-selected" : "",
+                              isClosed ? "is-sold" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                            data-status={effectiveStatus}
+                            role="radio"
+                            aria-checked={isSelected}
+                            aria-label={`${formatReadableDate(departure.date)}, ${statusLabel}`}
+                            ref={(node) => {
+                              dateBtnRefs.current[index] = node;
+                            }}
+                            tabIndex={isSelected ? 0 : -1}
+                            onClick={() => selectDeparture(departure)}
+                            onKeyDown={(event) => onDateKeyDown(event, index)}
+                          >
+                            <span>
+                              <span className="ug-date__day">{parts.day}</span>
+                              <span className="ug-date__month">
+                                {parts.month}
+                              </span>
                             </span>
-                          </span>
-                          <span className="ug-date__status">
-                            {statusLabel}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <span className="ug-date__status">
+                              {statusLabel}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {seatNote ? (
+                      <p className="ug-seats">{seatNote}</p>
+                    ) : (
+                      <p className="ug-seats" aria-hidden="true" />
+                    )}
                   </div>
+                )}
 
-                  {/* Seat info / sold-out note */}
-                  {seatNote ? (
-                    <p className="ug-seats">{seatNote}</p>
-                  ) : (
-                    <p className="ug-seats" aria-hidden="true" />
-                  )}
-                </div>
-
-                {/* ── CTAs ────────────────────────────────────── */}
+                {/* Actions Row */}
                 <div className="ug-actions">
-                  {/*
-                    View Tour: only rendered when tourUrl is present.
-                    No /tours/* route exists in the master project yet,
-                    so this is omitted from the data — no 404 risk.
-                  */}
                   {selectedTour.tourUrl ? (
                     <Link
                       className="ug-btn ug-btn--ghost"
@@ -429,16 +546,34 @@ export function UpcomingGroupsSection() {
                     </Link>
                   ) : null}
 
-                  {/*
-                    Create Query → master /create-query SPA route.
-                    Uses Link (SPA router) not plain <a> to prevent
-                    full-page reload.
-                  */}
-                  <Link
-                    className="ug-btn ug-btn--primary"
-                    to={queryHref}
-                  >
-                    Create Query
+                  {selectedTour.bookingUrl &&
+                  (!canBookDeparture || !selectedBookable) ? (
+                    <button
+                      type="button"
+                      className="ug-btn ug-btn--disabled"
+                      disabled
+                      aria-disabled="true"
+                    >
+                      {selectedEffectiveStatus === "completed"
+                        ? "Completed"
+                        : selectedEffectiveStatus === "sold-out"
+                          ? "Sold Out"
+                          : "Unavailable"}
+                    </button>
+                  ) : selectedTour.bookingUrl && canBookDeparture && selectedBookable ? (
+                    <Link
+                      className="ug-btn ug-btn--primary"
+                      to={selectedTour.bookingUrl}
+                    >
+                      Book Departure
+                      <span className="ug-btn__arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
+                  ) : null}
+
+                  <Link className="ug-btn ug-btn--primary" to={queryHref}>
+                    {selectedTour.bookingUrl ? "Create Custom Query" : "Create Query"}
                     <span className="ug-btn__arrow" aria-hidden="true">
                       →
                     </span>
@@ -449,47 +584,68 @@ export function UpcomingGroupsSection() {
           </div>
         </PremiumTilt>
 
-        {/* ── Other Fixed Tours picker ─────────────────────────── */}
-        {/*
-          NOT inside PremiumTilt — these are selector controls, not cards.
-          Compact editorial list, keyboard navigable.
-        */}
-        <nav className="ug-picker" aria-labelledby={pickerLabelId}>
-          <p className="ug-picker__label" id={pickerLabelId}>
-            Other Fixed Tours
-          </p>
-          <div
-            className="ug-picker__list"
-            role="listbox"
-            aria-label="Fixed tours"
-            aria-orientation="horizontal"
-          >
-            {tours.map((tour, index) => {
-              const isSelected = tour.id === selectedTour.id;
-              return (
-                <button
-                  key={tour.id}
-                  type="button"
-                  className={`ug-pick${isSelected ? " is-selected" : ""}`}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-controls={spotlightId}
-                  ref={(node) => {
-                    tourBtnRefs.current[index] = node;
-                  }}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectTour(tour)}
-                  onKeyDown={(event) => onTourKeyDown(event, index)}
-                >
-                  <span className="ug-pick__num">{pad2(index + 1)}</span>
-                  <span className="ug-pick__name">{tour.title}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+        {hasMultipleTours && (
+          <nav className="ug-picker" aria-labelledby={pickerLabelId}>
+            <p className="ug-picker__label" id={pickerLabelId}>
+              Other Fixed Tours
+            </p>
+            <div
+              className="ug-picker__list"
+              role="listbox"
+              aria-label="Fixed tours"
+              aria-orientation="horizontal"
+            >
+              {tours.map((tour, index) => {
+                const isSelected = tour.id === selectedTour.id;
+                return (
+                  <button
+                    key={tour.id}
+                    type="button"
+                    className={`ug-pick${isSelected ? " is-selected" : ""}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-controls={spotlightId}
+                    ref={(node) => {
+                      tourBtnRefs.current[index] = node;
+                    }}
+                    tabIndex={isSelected ? 0 : -1}
+                    onClick={() => selectTour(tour)}
+                    onKeyDown={(event) => onTourKeyDown(event, index)}
+                  >
+                    <span className="ug-pick__num">{pad2(index + 1)}</span>
+                    <span className="ug-pick__name">{tour.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
     </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Wrapper Component                                                          */
+/* -------------------------------------------------------------------------- */
+
+export function UpcomingGroupsSection({
+  tours = [],
+  canShowPrice = false,
+  canBookDeparture = false,
+}: UpcomingGroupsSectionProps) {
+  const emptyHeadingId = useId();
+
+  if (!tours || tours.length === 0) {
+    return <UpcomingGroupsEmpty headingId={emptyHeadingId} />;
+  }
+
+  return (
+    <UpcomingGroupsPopulated
+      tours={tours}
+      canShowPrice={canShowPrice}
+      canBookDeparture={canBookDeparture}
+    />
   );
 }
 

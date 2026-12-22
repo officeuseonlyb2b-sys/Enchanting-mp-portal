@@ -2,6 +2,7 @@ import { Link } from "../../router/Router";
 import type { TravelPackage } from "../../types";
 import { CalendarIcon } from "../icons/Icons";
 import { getDestination } from "../../data/destinations";
+import { ThemeProgrammesEmptyState } from "../discover/shared/ThemeProgrammesEmptyState";
 import { PremiumTilt } from "../ui/PremiumTilt";
 
 export function PackageCard({ pkg }: { pkg: TravelPackage }) {
@@ -64,11 +65,14 @@ export function PackageCard({ pkg }: { pkg: TravelPackage }) {
 export function ThemePackageSection({
   title,
   packages,
+  themeName,
+  themeSlug,
 }: {
   title: string;
   packages: TravelPackage[];
+  themeName?: string;
+  themeSlug?: string;
 }) {
-  if (packages.length === 0) return null;
   return (
     <section className="mt-16">
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -76,15 +80,25 @@ export function ThemePackageSection({
           <p className="text-[11px] font-semibold tracking-[0.16em] text-ink-soft uppercase">For the trade</p>
           <h2 className="mt-1 font-display text-3xl text-ink">{title}</h2>
         </div>
-        <Link to="/packages" className="hidden text-[13px] font-semibold text-forest hover:text-forest-deep sm:inline">
-          View all packages →
-        </Link>
+        {packages.length > 0 && (
+          <Link to="/packages" className="hidden text-[13px] font-semibold text-forest hover:text-forest-deep sm:inline">
+            View all packages →
+          </Link>
+        )}
       </div>
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {packages.map((pkg) => (
-          <PackageCard key={pkg.id} pkg={pkg} />
-        ))}
-      </div>
+      {packages.length > 0 ? (
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {packages.map((pkg) => (
+            <PackageCard key={pkg.id} pkg={pkg} />
+          ))}
+        </div>
+      ) : (
+        <ThemeProgrammesEmptyState
+          themeName={themeName ?? title.replace(/\s+packages$/i, "")}
+          themeSlug={themeSlug ?? "all"}
+          variant="default"
+        />
+      )}
     </section>
   );
 }

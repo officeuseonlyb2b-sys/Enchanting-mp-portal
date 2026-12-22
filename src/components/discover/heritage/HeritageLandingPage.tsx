@@ -6,6 +6,7 @@ import { getDestination } from "../../../data/destinations";
 import { CinematicThemeSwitcher } from "../shared/CinematicThemeSwitcher";
 import { heritageLandingConfig } from "./config/heritageLandingConfig";
 import { getDestinationCardImage, handleDestinationCardImageError } from "../../../lib/destinationCardImages";
+import { ThemeProgrammesEmptyState } from "../shared/ThemeProgrammesEmptyState";
 import "./heritageLanding.css";
 
 // ─── CSS VARIABLE MAP ─────────────────────────────────────────────────────────
@@ -416,23 +417,24 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
       </section>
 
       {/* ── HERITAGE PROGRAMMES ──────────────────────────────────────────── */}
-      {displayPackages.length > 0 && (
-        <section className="heritage-programmes" aria-labelledby="heritage-programmes-title">
-          <div className="heritage-shell">
-            <header className="heritage-section-heading heritage-section-heading--split" data-heritage-reveal>
-              <div>
-                <p className="heritage-eyebrow">{cfg.programmes.eyebrow}</p>
-                <h2 id="heritage-programmes-title">{cfg.programmes.title}</h2>
-              </div>
+      <section className="heritage-programmes" aria-labelledby="heritage-programmes-title">
+        <div className="heritage-shell">
+          <header className="heritage-section-heading heritage-section-heading--split" data-heritage-reveal>
+            <div>
+              <p className="heritage-eyebrow">{cfg.programmes.eyebrow}</p>
+              <h2 id="heritage-programmes-title">{cfg.programmes.title}</h2>
+            </div>
+            {displayPackages.length > 0 && (
               <div>
                 <p className="heritage-programmes-desc">{cfg.programmes.description}</p>
                 <Link to="/packages" className="heritage-text-link">
                   View all programmes <ArrowRightIcon size={14} />
                 </Link>
               </div>
-            </header>
+            )}
+          </header>
 
-            {/* Four-column responsive grid — matching Nature's programme layout */}
+          {displayPackages.length > 0 ? (
             <div className="heritage-package-grid">
               {displayPackages.map((pkg) => {
                 const destinationNames = pkg.destinations
@@ -483,9 +485,15 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
                 );
               })}
             </div>
-          </div>
-        </section>
-      )}
+          ) : (
+            <ThemeProgrammesEmptyState
+              themeName="Heritage"
+              themeSlug="heritage"
+              variant="heritage"
+            />
+          )}
+        </div>
+      </section>
 
       {/* ── FINAL CTA ────────────────────────────────────────────────────── */}
       <section className="heritage-cta" aria-labelledby="heritage-cta-title">

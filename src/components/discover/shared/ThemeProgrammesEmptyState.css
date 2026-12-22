@@ -1,0 +1,168 @@
+/* Shared Coming Soon state styles themed to match each Discover landing palette */
+
+.emp-theme-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 16px;
+  border: 1px solid rgba(40, 92, 65, 0.16);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.emp-theme-coming-soon__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+}
+
+.emp-theme-coming-soon__title {
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.emp-theme-coming-soon__desc {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  max-width: 34rem;
+  margin: 0.7rem auto 1.45rem;
+}
+
+.emp-theme-coming-soon__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Nature (deep forest surface + ivory/sage/copper accents) */
+.emp-theme-coming-soon--nature {
+  margin-top: 2rem;
+  background: rgba(255, 250, 241, 0.04);
+  border-color: rgba(164, 189, 165, 0.28);
+  color: var(--nature-ivory, #f7f3eb);
+}
+.emp-theme-coming-soon--nature .emp-theme-coming-soon__badge {
+  background: rgba(164, 189, 165, 0.14);
+  color: var(--nature-sage, #a4bda5);
+}
+.emp-theme-coming-soon--nature .emp-theme-coming-soon__desc {
+  color: rgba(247, 243, 235, 0.8);
+}
+.emp-theme-coming-soon--nature .emp-theme-coming-soon__cta {
+  border: 1px solid rgba(164, 189, 165, 0.45);
+  color: var(--nature-ivory, #f7f3eb);
+  background: transparent;
+}
+.emp-theme-coming-soon--nature .emp-theme-coming-soon__cta:hover {
+  background: rgba(164, 189, 165, 0.12);
+  border-color: var(--nature-sage, #a4bda5);
+}
+
+/* Heritage (sandstone cream + burgundy/copper accents) */
+.emp-theme-coming-soon--heritage {
+  background: var(--heritage-card-bg, #fff6e6);
+  border-color: rgba(143, 91, 50, 0.28);
+  color: #211c1b;
+}
+.emp-theme-coming-soon--heritage .emp-theme-coming-soon__badge {
+  background: rgba(129, 56, 67, 0.1);
+  color: var(--heritage-burgundy, #813843);
+}
+.emp-theme-coming-soon--heritage .emp-theme-coming-soon__desc {
+  color: #6b5347;
+}
+.emp-theme-coming-soon--heritage .emp-theme-coming-soon__cta {
+  border: 1px solid rgba(129, 56, 67, 0.42);
+  color: var(--heritage-burgundy, #813843);
+  background: transparent;
+}
+.emp-theme-coming-soon--heritage .emp-theme-coming-soon__cta:hover {
+  background: rgba(129, 56, 67, 0.08);
+  border-color: var(--heritage-burgundy, #813843);
+}
+
+/* Wildlife (deep emerald dark surface + gold accents) */
+.emp-theme-coming-soon--wildlife {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(212, 168, 83, 0.28);
+  color: #f6f1e5;
+}
+.emp-theme-coming-soon--wildlife .emp-theme-coming-soon__badge {
+  background: rgba(212, 168, 83, 0.16);
+  color: var(--wildlife-gold, #d4a853);
+}
+.emp-theme-coming-soon--wildlife .emp-theme-coming-soon__desc {
+  color: rgba(246, 241, 229, 0.78);
+}
+.emp-theme-coming-soon--wildlife .emp-theme-coming-soon__cta {
+  border: 1px solid rgba(212, 168, 83, 0.5);
+  color: var(--wildlife-gold, #d4a853);
+  background: transparent;
+}
+.emp-theme-coming-soon--wildlife .emp-theme-coming-soon__cta:hover {
+  background: rgba(212, 168, 83, 0.12);
+  border-color: var(--wildlife-gold, #d4a853);
+}
+
+/* Spirituality (parchment surface + deep sacred gold/brown accents) */
+.emp-theme-coming-soon--spirituality {
+  margin-top: 1.5rem;
+  background: rgba(255, 251, 244, 0.72);
+  border-color: rgba(140, 100, 38, 0.28);
+  color: #261e17;
+}
+.emp-theme-coming-soon--spirituality .emp-theme-coming-soon__badge {
+  background: rgba(140, 100, 38, 0.12);
+  color: #7c581e;
+}
+.emp-theme-coming-soon--spirituality .emp-theme-coming-soon__desc {
+  color: #5b4d3f;
+}
+.emp-theme-coming-soon--spirituality .emp-theme-coming-soon__cta {
+  border: 1px solid rgba(124, 88, 30, 0.45);
+  color: #7c581e;
+  background: transparent;
+}
+.emp-theme-coming-soon--spirituality .emp-theme-coming-soon__cta:hover {
+  background: rgba(140, 100, 38, 0.1);
+  border-color: #7c581e;
+}
+
+/* Default fallback theme */
+.emp-theme-coming-soon--default {
+  background: var(--color-paper, #faf7f2);
+  border-color: var(--color-line, rgba(28, 42, 34, 0.14));
+  color: var(--color-ink, #1c2a22);
+}
+.emp-theme-coming-soon--default .emp-theme-coming-soon__badge {
+  background: rgba(40, 92, 65, 0.1);
+  color: var(--color-forest, #285c41);
+}
+.emp-theme-coming-soon--default .emp-theme-coming-soon__desc {
+  color: var(--color-ink-muted, #4f5f52);
+}
+.emp-theme-coming-soon--default .emp-theme-coming-soon__cta {
+  border: 1px solid rgba(40, 92, 65, 0.35);
+  color: var(--color-forest, #285c41);
+  background: transparent;
+}
+.emp-theme-coming-soon--default .emp-theme-coming-soon__cta:hover {
+  background: rgba(40, 92, 65, 0.08);
+  border-color: var(--color-forest, #285c41);
+}

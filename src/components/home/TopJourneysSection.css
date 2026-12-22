@@ -93,6 +93,72 @@
   padding: 0 clamp(1rem, 3vw, 2rem);
 }
 
+/* ── Intentional Empty Placeholder State (no live featured journeys yet) ──── */
+.tj-layout.tj-layout--empty {
+  user-select: none;
+  min-width: 0;
+}
+
+.tj-layout.tj-layout--empty > * {
+  min-width: 0;
+}
+
+.tj-spotlight.tj-spotlight--empty {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: var(--tj-spotlight-height, 510px);
+  min-height: var(--tj-spotlight-min-height, 440px);
+  border-radius: var(--tj-card-radius, 20px);
+  background: rgba(235, 224, 205, 0.44);
+  border: 1px solid rgba(176, 152, 114, 0.24);
+  box-shadow: none;
+  pointer-events: none;
+  cursor: default;
+}
+
+.tj-list.tj-list--empty {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--tj-list-gap, 10px);
+  padding: var(--tj-list-padding, 12px);
+  border-radius: var(--tj-list-radius, 18px);
+  background: rgba(235, 224, 205, 0.24);
+  border: 1px solid rgba(176, 152, 114, 0.18);
+  pointer-events: none;
+}
+
+.tj-list-empty-box {
+  flex: 1 1 0;
+  min-height: 68px;
+  border-radius: 12px;
+  background: rgba(248, 242, 232, 0.72);
+  border: 1px solid rgba(176, 152, 114, 0.2);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .tj-spotlight.tj-spotlight--empty {
+    height: 240px;
+    min-height: 220px;
+  }
+
+  .tj-list.tj-list--empty {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tj-list-empty-box {
+    min-height: 54px;
+  }
+}
+
 /* ── Layout Grid ─────────────────────────────────────────────────────────── */
 
 .tj-layout {
