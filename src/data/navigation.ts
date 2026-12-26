@@ -2,9 +2,24 @@ import type { MarketingCategory, NavLinkItem, OfferingGroup } from "../types";
 
 export const NAV_TIMING_MS = 220;
 export const MENU_CLOSE_DELAY_MS = 180;
-export const HEADER_UTILITY_HEIGHT = 36;
-export const HEADER_MAIN_HEIGHT = 76;
-export const HEADER_STICKY_HEIGHT = 64;
+
+const DEFAULT_SCROLL_ENTER_Y = 80;
+const DEFAULT_SCROLL_EXIT_Y = 20;
+
+export function readNavScrollThresholds(): { enterY: number; exitY: number } {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return { enterY: DEFAULT_SCROLL_ENTER_Y, exitY: DEFAULT_SCROLL_EXIT_Y };
+  }
+  const styles = window.getComputedStyle(document.documentElement);
+  const rawEnter = Number.parseFloat(styles.getPropertyValue("--nav-scroll-enter-y"));
+  const rawExit = Number.parseFloat(styles.getPropertyValue("--nav-scroll-exit-y"));
+  const enterY = Number.isFinite(rawEnter) && rawEnter > 0 ? rawEnter : DEFAULT_SCROLL_ENTER_Y;
+  const exitY =
+    Number.isFinite(rawExit) && rawExit >= 0 && rawExit < enterY
+      ? rawExit
+      : Math.min(DEFAULT_SCROLL_EXIT_Y, enterY);
+  return { enterY, exitY };
+}
 
 export const offeringsNavigation: OfferingGroup[] = [
   {
@@ -84,7 +99,7 @@ export const aboutNavigation: NavLinkItem[] = [
   },
 ];
 
-export const marketingSupportNavigation: (NavLinkItem & { category: MarketingCategory; icon: "image" | "play" | "file" | "layers" })[] = [
+export const marketingSupportNavigation: (NavLinkItem & { category?: MarketingCategory; icon: "image" | "play" | "file" | "layers" })[] = [
   {
     id: "pictures",
     label: "Destination Pictures",
@@ -117,6 +132,7 @@ export const marketingSupportNavigation: (NavLinkItem & { category: MarketingCat
     category: "package-flyers",
     icon: "layers",
   },
+  { id: "marketing-fleet", label: "Our Fleet", href: "/about/fleet", description: "Vehicle catalogue and photos", icon: "image" },
 ];
 
 export const offeringFilterMap: Record<string, string> = {

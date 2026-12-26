@@ -1,173 +1,680 @@
-/* =========================================================
+/* ENCHANTING MADHYA PRADESH | NAVBAR MASTER CONTROL PANEL
+   QUICK EDIT  •  Desktop buttons (1160px aur upar)
+   Ctrl+F se QUICK EDIT, DEALS BUTTON, CREATE QUERY, AGENT LOGIN,
+   MAIN NAVBAR SIZE, SCROLL EFFECT ya MOBILE search karein.
+   Save = Ctrl+S. Neeche implementation rules edit karne ki zarurat nahi.
+*/
+:root {
+  /* 1. SCROLL HEIGHT | Teeno buttons ek saath badalne ke liye sirf ye value badlein. */
+  --nav-scroll-button-height: 30px;
+
+  /* Sirf ek button alag chahiye? Uski var(...) ki jagah 32px jaisi value likhein.
+     Normal height hi rakhni ho to jaise Deals ke liye var(--nav-deals-height) likhein. */
+  --nav-deals-scroll-height: var(--nav-scroll-button-height);
+  --nav-query-scroll-height: var(--nav-scroll-button-height);
+  --nav-agent-scroll-height: var(--nav-scroll-button-height);
+
+  /* 2. NORMAL SIZE | Page ke top par. Width scroll par bhi same rahegi.
+     1160–1279px laptop par common normal height section 15 mein 40px hai.
+     Teeno ko ek saath control karne ke liye individual heights mein
+     var(--nav-buttons-height) rakhein. */
+  --nav-buttons-height: 42px;
+  --nav-deals-width: 90px;
+  --nav-deals-height: 35px;
+  --nav-query-width: 140px;
+  --nav-query-height: 35px;
+  --nav-agent-width: auto;
+  --nav-agent-height: var(--nav-buttons-height);
+
+  /* 3. SIRF TEXT | -2px = left, 2px = right, 0px = original.
+     Pehle 1–3px se try karein. Offset horizontal padding se chhota rakhein.
+     Agent ke liye sirf login label, signed-in account ko alag rakha hai. */
+  --nav-deals-text-offset-x: 0px;
+  --nav-query-text-offset-x: 0px;
+  --nav-agent-text-offset-x: 0px;
+
+  /* 4. SIRF ICON | X: minus left, plus right. Y: minus upar, plus neeche. */
+  --nav-deals-icon-offset-x: 0px;
+  --nav-deals-icon-offset-y: 0px;
+  --nav-query-icon-offset-x: 0px;
+  --nav-query-icon-offset-y: 0px;
+  --nav-agent-icon-offset-x: 0px;
+  --nav-agent-icon-offset-y: 0px;
+
+  /* 5. POORA BUTTON | Text aur icon ke saath button move hoga. */
+  --nav-deals-offset-x: 0px;
+  --nav-deals-offset-y: 0px;
+  --nav-query-offset-x: 0px;
+  --nav-query-offset-y: 0px;
+  --nav-agent-offset-x: 0px;
+  --nav-agent-offset-y: 0px;
+}
+
+/* ==================================================
    ENCHANTING MADHYA PRADESH
-   CENTRALIZED NAVBAR THEME
-   =========================================================
+   NAVBAR MASTER CONTROL PANEL
+   ==================================================
 
-   FUTURE ME NAVBAR CHANGE KARNE KE LIYE MAINLY
-   SIRF :root KE VARIABLES CHANGE KARNA HAI.
+   01. MAIN NAVBAR SIZE
+   02. BACKGROUND AND TRANSPARENCY
+   03. LOGO AND BRAND
+   04. MENU TEXT AND SPACING
+   05. INDIVIDUAL MENU POSITION
+   06. ACTIVE UNDERLINE
+   07. DROPDOWN ARROWS
+   08. ALL BUTTONS
+   09. DEALS BUTTON
+   10. CREATE QUERY BUTTON
+   11. AGENT LOGIN BUTTON
+   12. DROPDOWN AND MEGA MENU
+   12B. OUR OFFERINGS MEGA MENU CONTROLS
+   13. SCROLL EFFECT
+   14. LARGE DESKTOP
+   15. LAPTOP
+   16. TABLET
+   17. MOBILE
+   18. MOBILE DRAWER
 
-   VS CODE:
-   HEX COLOR KE LEFT SIDE JO COLOR SQUARE AAYEGA
-   US PAR CLICK KARKE DIRECT COLOR PICK KAR SAKTE HO.
-   ========================================================= */
+   ==================================================
+   SIMPLE HINGLISH EDITING GUIDE
+   ==================================================
+   1. Colour kaise change kare:
+      HEX value (jaise #fbf7ef) ke left side VS Code me color box dikhega.
+      Us color box par click karke naya color choose karein aur file Save karein.
+   2. Size kaise badhaye / ghataye:
+      px ya rem value badhane se size bada hota hai, kam karne se chhota.
+   3. Left / right kaise move kare:
+      offset-x me Positive value (10px) = Right, Negative (-10px) = Left.
+   4. Up / down kaise move kare:
+      offset-y me Positive value (5px) = Niche, Negative (-5px) = Upar.
+   5. Transparency kaise adjust kare:
+      1 = Bilkul solid, 0.92 = Halka transparent, 0.70 = Zyada glass effect, 0 = Transparent.
+   6. Gap kaise change kare:
+      --nav-menu-gap ya --nav-buttons-gap badhane se items ke beech space badhega.
+   7. Original value wapas kaise laye:
+      Har control ke comment me (Original: ...) likha hua hai — wahi wapas daal dein.
+
+   PART A — USER EDITABLE MASTER CONTROLS
+   ================================================== */
 
 :root {
   /* =====================================================
-     MAIN NAVBAR
+     01. MAIN NAVBAR SIZE
      ===================================================== */
 
-  /* Navbar main color
-     VS Code color square par click karke color select karo */
-  --nav-main-color: #ececec;
+  /* Navbar ke andar ka content kitna broad rahega
+     Value badhane se content edges ki taraf zyada spread hoga (Original: 1540px) */
+  --nav-max-width: 1540px;
 
-  /* Transparency
-     1    = solid
-     0.90 = very light glass
-     0.75 = balanced glass
-     0.60 = strong glass
-     0    = completely transparent */
-  --nav-main-opacity: 0.5;
+  /* Poora outer navbar strip width (Original: 100%) */
+  --nav-width: 100%;
 
-  /* Glass blur */
-  --nav-main-blur: 30px;
+  /* Top par jab page scroll nahi hua ho tab poori navbar height border sahit (Original: 81px) */
+  --nav-height: 81px;
 
-  /* Glass saturation */
+  /* Page scroll karne ke baad compact navbar height border sahit (Original: 67px) */
+  --nav-scroll-height: 67px;
+
+  /* Navbar ke andar left aur right side ka space (Original Desktop: 40px) */
+  --nav-padding-left: 40px;
+  --nav-padding-right: 40px;
+
+  /* Navbar ke andar upar aur niche ka extra padding (Original: 0px) */
+  --nav-padding-top: 0px;
+  --nav-padding-bottom: 0px;
+
+  /* Logo, menu aur buttons ka horizontal alignment (Original: space-between) */
+  --nav-justify: space-between;
+
+  /* Sabhi navbar items ka vertical alignment (Original: center) */
+  --nav-align: center;
+
+  /* Logo, menu aur button group ke beech minimum gap (Original: 16px) */
+  --nav-gap: 16px;
+
+  /* Navbar ke niche wali line ka colour aur motai (Original: #1c3228, opacity 0.1, 1px) */
+  --nav-border-color: #1c3228;
+  --nav-border-opacity: 0.1;
+  --nav-border-width: 1px;
+
+  /* Navbar shadow colour, opacity, position aur blur (Original: #35210f, 0.45, 0 10px 30px -18px) */
+  --nav-shadow-color: #35210f;
+  --nav-shadow-opacity: 0.45;
+  --nav-shadow-x: 0px;
+  --nav-shadow-y: 10px;
+  --nav-shadow-blur: 30px;
+  --nav-shadow-spread: -18px;
+  --nav-shadow: var(--nav-shadow-x) var(--nav-shadow-y) var(--nav-shadow-blur) var(--nav-shadow-spread)
+    rgb(from var(--nav-shadow-color) r g b / var(--nav-shadow-opacity));
+
+  /* Navbar ke corners ki golai (Original: 0px) */
+  --nav-radius: 0px;
+
+  /* Navbar layer stacking order (Original: 50) */
+  --nav-z-index: 50;
+
+
+  /* =====================================================
+     02. BACKGROUND AND TRANSPARENCY
+     ===================================================== */
+
+  /* Normal (top) navbar background colour (Original: #fbf7ef) */
+  --nav-main-color: #fbf7ef;
+
+  /* Background transparency — sirf background par lagti hai, text/logo solid rehte hain
+     1 = Solid | 0.92 = Thoda transparent | 0.70 = Glass effect | 0 = Transparent (Original: 0.92) */
+  --nav-main-opacity: 0.92;
+
+  /* Glass blur aur color saturation (Original: 24px, 135%) */
+  --nav-main-blur: 24px;
   --nav-main-saturate: 135%;
 
-  /* Main navbar text */
-  --nav-text: #171411;
-  --nav-text-muted: #5a544c;
-  --nav-text-hover: #1c3228;
-  --nav-text-active: #1c3228;
+  /* Normal state shadow (Original: var(--nav-shadow)) */
+  --nav-main-shadow: var(--nav-shadow);
 
-  /* Navbar bottom border */
-  --nav-border-color: rgba(28, 50, 40, 0.10);
-
-  /* Navbar shadow */
-  --nav-shadow:
-    0 10px 30px -18px rgba(53, 33, 15, 0.45);
-
-
-  /* =====================================================
-     TOP UTILITY STRIP
-     ===================================================== */
-
-  /* Top black strip color */
-  --nav-utility-bg: #141210;
-
-  --nav-utility-text: #f6f1e8;
-
-  --nav-utility-muted:
-    rgba(246, 241, 232, 0.72);
+  /* Scrolled state background colour, opacity, blur, saturation, shadow aur border (Original: same glass) */
+  --nav-scroll-color: #fbf7ef;
+  --nav-scroll-opacity: 0.92;
+  --nav-scroll-blur: 24px;
+  --nav-scroll-saturate: 135%;
+  --nav-scroll-shadow: var(--nav-shadow);
+  --nav-scroll-border-color: #1c3228;
+  --nav-scroll-border-opacity: 0.1;
 
 
   /* =====================================================
-     NAVBAR BRAND
+     03. LOGO AND BRAND
      ===================================================== */
 
-  /* Enchanting */
-  --nav-brand-primary: #171411;
+  /* Poora logo group (emblem + text) scale factor (Original: 1) */
+  --nav-logo-scale: 1;
 
-  /* MADHYA PRADESH */
-  --nav-brand-secondary: #5a544c;
+  /* Logo icon/emblem ki width aur height (Original Desktop: 64px x 64px) */
+  --nav-logo-width: 64px;
+  --nav-logo-height: 64px;
 
+  /* Emblem aur "Enchanting" text ke beech gap (Original Desktop: 10px) */
+  --nav-logo-gap: 10px;
+
+  /* Logo ko left/right ya up/down shift karne ke liye (Original: 0px) */
+  --nav-logo-offset-x: 0px;
+  --nav-logo-offset-y: 0px;
+
+  /* Scroll hone ke baad logo icon scale aur offset (Original: 0.75, 0px, 0px) */
+  --nav-logo-scroll-scale: 0.75;
+  --nav-scroll-logo-offset-x: 0px;
+  --nav-scroll-logo-offset-y: 0px;
+
+  /* "Enchanting" text ki font family, size, weight, colour aur letter-spacing (Original: 25px, 600, #171411) */
+  --nav-brand-primary-font: var(--font-display);
+  --nav-brand-primary-size: 25px;
   --nav-brand-primary-weight: 600;
+  --nav-brand-primary-color: #171411;
+  --nav-brand-primary-spacing: 0.01em;
+
+  /* "MADHYA PRADESH" text ki font, size, weight, colour aur letter-spacing (Original: 11px, 600, #5a544c, 0.2em) */
+  --nav-brand-secondary-font: var(--font-sans);
+  --nav-brand-secondary-size: 11px;
   --nav-brand-secondary-weight: 600;
+  --nav-brand-secondary-color: #5a544c;
+  --nav-brand-secondary-spacing: 0.2em;
+
+  /* "Enchanting" aur "MADHYA PRADESH" lines ke beech ka gap (Original: 4px) */
+  --nav-brand-line-gap: 4px;
 
 
   /* =====================================================
-     ACTIVE / HOVER
+     04. MENU TEXT AND SPACING
      ===================================================== */
 
-  --nav-active-line: #32261c;
+  /* Menu links ki font family, size, weight aur letter-spacing (Original Desktop: Outfit, 14.5px, 500, 0.01em) */
+  --nav-menu-font-family: var(--font-sans);
+  --nav-menu-font-size: 14.5px;
+  --nav-menu-font-weight: 500;
+  --nav-menu-letter-spacing: 0.01em;
 
-  --nav-hover-bg:
-    rgba(28, 50, 40, 0.055);
+  /* Menu text colours — normal, inactive, hover aur active (Original: #5a544c / #1c3228) */
+  --nav-menu-text-color: #5a544c;
+  --nav-menu-inactive-color: #5a544c;
+  --nav-menu-hover-color: #1c3228;
+  --nav-menu-active-color: #1c3228;
+
+  /* Menu items ke beech ka gap (Original 1280px+: 12px, 1536px+: 20px, 1160px: 4px) */
+  --nav-menu-gap: 12px;
+
+  /* Poore menu group ko left/right ya up/down shift karne ke liye (Original: 0px) */
+  --nav-menu-offset-x: 0px;
+  --nav-menu-offset-y: 0px;
+
+  /* Har menu link ke andar left/right padding, up/down padding aur height (Original: 10px, 0px, 40px) */
+  --nav-menu-padding-x: 10px;
+  --nav-menu-padding-y: 0px;
+  --nav-menu-item-height: 40px;
+
+  /* Menu link par hover karne par optional pill background aur corner radius (Original: transparent, 6px) */
+  --nav-menu-hover-bg: transparent;
+  --nav-menu-radius: 6px;
+
+  /* Menu text hover color transition timing (Original: 150ms) */
+  --nav-menu-transition: 150ms;
 
 
   /* =====================================================
-     CREATE QUERY BUTTON
+     05. INDIVIDUAL MENU POSITION
+     Positive = Right / Down | Negative = Left / Up (Original: 0px)
      ===================================================== */
 
-  --nav-query-bg: #1c3228;
-  --nav-query-text: #fffdf8;
-  --nav-query-border: #1c3228;
+  --nav-home-offset-x: 0px;
+  --nav-home-offset-y: 0px;
 
-  --nav-query-hover-bg: #2a4536;
+  --nav-discover-offset-x: 0px;
+  --nav-discover-offset-y: 0px;
+
+  --nav-offerings-offset-x: 0px;
+  --nav-offerings-offset-y: 0px;
+
+  --nav-about-offset-x: 0px;
+  --nav-about-offset-y: 0px;
+
+  --nav-marketing-offset-x: 0px;
+  --nav-marketing-offset-y: 0px;
 
 
   /* =====================================================
-     LIMITED TIME OFFERS BUTTON
+     06. ACTIVE UNDERLINE
      ===================================================== */
 
-  --nav-offer-bg: #c17a38;
-  --nav-offer-text: #fffdf8;
-  --nav-offer-border: #c17a38;
+  /* Active aur hover underline colour (Original: #32261c) */
+  --nav-underline-color: #32261c;
+  --nav-underline-hover-color: #32261c;
 
-  --nav-offer-hover-bg: #a6662c;
+  /* Underline motai (height), lambai (width), niche distance aur corner golai (Original: 1.5px, 100%, -2px, 0px) */
+  --nav-underline-height: 1.5px;
+  --nav-underline-width: 100%;
+  --nav-underline-offset-y: -2px;
+  --nav-underline-radius: 0px;
+
+  /* Underline reveal animation speed (Original: 200ms) */
+  --nav-underline-duration: 200ms;
 
 
   /* =====================================================
-     DROPDOWN / MEGA MENU
+     07. DROPDOWN ARROWS
      ===================================================== */
 
-  /* Dropdown background color */
-  --nav-menu-color: #fffaf3;
+  /* Menu arrows ka size, colour, transparency aur line motai (Original: 13px, currentColor, 0.6, 1.6) */
+  --nav-arrow-size: 13px;
+  --nav-arrow-color: currentColor;
+  --nav-arrow-opacity: 0.6;
+  --nav-arrow-stroke-width: 1.6;
 
-  /* Dropdown transparency */
-  --nav-menu-opacity: 0.90;
+  /* Text aur arrow ke beech gap aur arrow position adjustment (Original: 4px, 0px, 0px) */
+  --nav-arrow-gap: 4px;
+  --nav-arrow-offset-x: 0px;
+  --nav-arrow-offset-y: 0px;
 
-  /* Dropdown blur */
-  --nav-menu-blur: 22px;
+  /* Open hone par arrow kitna rotate kare aur speed (Original: 180deg, 200ms) */
+  --nav-arrow-rotation: 180deg;
+  --nav-arrow-duration: 200ms;
 
-  --nav-menu-border:
-    rgba(23, 20, 17, 0.08);
 
-  --nav-menu-shadow:
-    0 20px 50px -18px
-    rgba(23, 20, 17, 0.24);
+  /* =====================================================
+     08. ALL BUTTONS (COMMON CONTROLS)
+     Deals, Create Query aur Agent Login in common values ko follow karte hain
+     ===================================================== */
+
+  /* Height aur position upar QUICK EDIT mein hain. Text size, weight aur golai yahan hain. */
+  --nav-buttons-font-size: 14px;
+  --nav-buttons-font-weight: 600;
+  --nav-buttons-letter-spacing: 0.01em;
+  --nav-buttons-radius: 8px;
+
+  /* Right-side buttons ke beech gap aur poore button group ki position (Original Desktop: 12px, 0px, 0px) */
+  --nav-buttons-gap: 12px;
+  --nav-buttons-offset-x: 0px;
+  --nav-buttons-offset-y: 0px;
+
+  /* Buttons ke andar left/right aur top/bottom padding (Original Desktop: 16px, 0px) */
+  --nav-buttons-padding-x: 16px;
+  --nav-buttons-padding-y: 0px;
+
+  /* Button icons ka common size, gap aur animation speed (Original: 18px, 6px, 200ms) */
+  --nav-buttons-icon-size: 18px;
+  --nav-buttons-icon-gap: 6px;
+  --nav-buttons-transition: 200ms;
+
+
+  /* =====================================================
+     09. DEALS BUTTON
+     ===================================================== */
+
+  --nav-deals-bg: #cd771f;
+  --nav-deals-text-color: #ffffff;
+  --nav-deals-font-size: var(--nav-buttons-font-size);
+  --nav-deals-font-weight: var(--nav-buttons-font-weight);
+  --nav-deals-border-color: #cd771f;
+  --nav-deals-border-width: 1px;
+  --nav-deals-radius: var(--nav-buttons-radius);
+  --nav-deals-padding-x: var(--nav-buttons-padding-x);
+  --nav-deals-padding-y: var(--nav-buttons-padding-y);
+  --nav-deals-icon-size: calc(var(--nav-buttons-icon-size) - 1px); /* Original: 17px */
+  --nav-deals-icon-color: currentColor;
+  --nav-deals-icon-gap: var(--nav-buttons-icon-gap);
+  --nav-deals-hover-bg: #b86818;
+  --nav-deals-hover-text: #ffffff;
+  --nav-deals-hover-border: #b86818;
+  --nav-deals-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 1px 2px rgb(90 50 10 / 0.18);
+  --nav-deals-hover-shadow: 0 4px 12px -6px rgb(176 108 48 / 0.55);
+
+
+  /* =====================================================
+     10. CREATE QUERY BUTTON
+     ===================================================== */
+
+  --nav-query-bg: #103d30;
+  --nav-query-text-color: #ffffff;
+  --nav-query-font-size: var(--nav-buttons-font-size);
+  --nav-query-font-weight: var(--nav-buttons-font-weight);
+  --nav-query-border-color: #103d30;
+  --nav-query-border-width: 1px;
+  --nav-query-radius: var(--nav-buttons-radius);
+  --nav-query-padding-x: var(--nav-buttons-padding-x);
+  --nav-query-padding-y: var(--nav-buttons-padding-y);
+  --nav-query-icon-size: var(--nav-buttons-icon-size); /* Original: 18px */
+  --nav-query-icon-color: currentColor;
+  --nav-query-icon-gap: var(--nav-buttons-icon-gap);
+  --nav-query-hover-bg: #175241;
+  --nav-query-hover-text: #ffffff;
+  --nav-query-hover-border: #175241;
+  --nav-query-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset;
+  --nav-query-hover-shadow: 0 8px 18px -10px rgb(23 20 17 / 0.22);
+
+
+  /* =====================================================
+     11. AGENT LOGIN BUTTON & ACCOUNT MENU
+     ===================================================== */
+
+  --nav-agent-bg: transparent;
+  --nav-agent-text-color: #103d30;
+  --nav-agent-font-size: var(--nav-buttons-font-size);
+  --nav-agent-font-weight: var(--nav-buttons-font-weight);
+  --nav-agent-border-color: rgba(16, 61, 48, 0.58);
+  --nav-agent-border-width: 1px;
+  --nav-agent-radius: var(--nav-buttons-radius);
+  --nav-agent-padding-x: var(--nav-buttons-padding-x);
+  --nav-agent-padding-y: var(--nav-buttons-padding-y);
+  --nav-agent-icon-size: calc(var(--nav-buttons-icon-size) + 1px); /* Original: 19px */
+  --nav-agent-icon-color: currentColor;
+  --nav-agent-icon-gap: calc(var(--nav-buttons-icon-gap) + 1px); /* Original: 7px */
+  --nav-agent-hover-bg: rgba(16, 61, 48, 0.08);
+  --nav-agent-hover-text: #103d30;
+  --nav-agent-hover-border: #103d30;
+  --nav-agent-shadow: none;
+  --nav-agent-hover-shadow: none;
+
+  /* Logged-in agent display, truncation, avatar size aur account dropdown */
+  --nav-agent-name-max-width: 165px;
+  --nav-agent-avatar-size: var(--nav-agent-icon-size);
+  --nav-agent-menu-bg: #ffffff;
+  --nav-agent-menu-name-color: #1c3228;
+  --nav-agent-menu-text-color: #6f796d;
+  --nav-agent-menu-border-color: #dfe6da;
+  --nav-agent-menu-radius: 10px;
+  --nav-agent-menu-width: 190px;
+  --nav-agent-menu-padding: 8px;
+  --nav-agent-menu-shadow: 0 12px 30px rgb(0 0 0 / 0.12);
+  --nav-agent-signout-color: #213127;
+  --nav-agent-signout-hover-bg: #eef4ea;
+
+
+  /* =====================================================
+     12. DROPDOWN AND MEGA MENU
+     ===================================================== */
+
+  /* Dropdown background colour, transparency aur blur (Original: #fffaf3, 0.90, 22px) */
+  --nav-dropdown-color: #fffaf3;
+  --nav-dropdown-opacity: 0.90;
+  --nav-dropdown-blur: 22px;
+  --nav-dropdown-saturate: 125%;
+
+  /* Common dropdown dimensions, border, golai aur shadow */
+  --nav-dropdown-width: auto;
+  --nav-dropdown-max-width: calc(100vw - 2rem);
+  --nav-dropdown-padding: 16px;
+  --nav-dropdown-border-color: rgba(23, 20, 17, 0.08);
+  --nav-dropdown-border-width: 1px;
+  --nav-dropdown-radius: 18px;
+  --nav-dropdown-shadow: 0 20px 50px -18px rgba(23, 20, 17, 0.24);
+
+  /* Navbar aur dropdown box ke beech upar ka gap (Original: 10px wrapper padding) */
+  --nav-dropdown-gap: 10px;
+
+  /* Dropdown headings aur items ki typography aur colours */
+  --nav-dropdown-heading-size: 11px;
+  --nav-dropdown-heading-color: #5a544c;
+  --nav-dropdown-item-size: 14px;
+  --nav-dropdown-item-weight: 500;
+  --nav-dropdown-item-color: #171411;
+  --nav-dropdown-hover-color: #1c3228;
+  --nav-dropdown-hover-bg: rgba(28, 50, 40, 0.055);
+  --nav-dropdown-col-gap: 0px;
+  --nav-dropdown-row-gap: 4px;
+  --nav-dropdown-icon-size: 14px;
+  --nav-dropdown-duration: 200ms;
+
+  /* Har dropdown ki alag width aur padding override */
+  --nav-discover-menu-width: 1100px;
+  --nav-discover-menu-padding: var(--nav-dropdown-padding);
+  --nav-about-menu-width: 340px;
+  --nav-about-menu-padding-y: 12px;
+  --nav-marketing-menu-width: 360px;
+  --nav-marketing-menu-padding-y: 12px;
+
+
+  /* =====================================================
+     OUR OFFERINGS MEGA MENU CONTROLS
+     ===================================================== */
+
+  /* Poora Our Offerings mega menu ki width (Discover ke barabar: 1100px) */
+  --nav-offerings-menu-width: 1100px;
+
+  /* Teeno columns ki width ka proportion (Total = 100%) */
+  --nav-offerings-col1-width: 26.5%;
+  --nav-offerings-col2-width: 26.5%;
+  --nav-offerings-col3-width: 47%;
+
+  /* Right-side preview photo card ki minimum height aur corner golai */
+  --nav-offerings-image-height: 292px;
+  --nav-offerings-image-radius: 14px;
+
+  /* Offering links aur preview overlay text ke sizes */
+  --nav-offerings-item-title-size: var(--nav-dropdown-item-size);
+  --nav-offerings-item-desc-size: 12px;
+  --nav-offerings-preview-eyebrow-size: 10px;
+  --nav-offerings-preview-title-size: clamp(22px, 1.8vw, 28px);
+  --nav-offerings-preview-desc-size: 12px;
+
+  /* Columns, offering rows aur niche View All Packages strip ki internal spacing */
+  --nav-offerings-menu-padding: var(--nav-dropdown-padding);
+  --nav-offerings-item-padding-x: 10px;
+  --nav-offerings-item-padding-y: 10px;
+  --nav-offerings-footer-padding-x: 20px;
+  --nav-offerings-footer-padding-y: 14px;
+
+  /* Offering link par hover ya active hone par highlight background */
+  --nav-offerings-hover-bg: var(--nav-dropdown-hover-bg);
+
+  /* Image badalne par crossfade transition speed (Original: 250ms) */
+  --nav-offerings-image-duration: 250ms;
+
+
+  /* =====================================================
+     13. SCROLL EFFECT
+     ===================================================== */
+
+  /* Scroll hone par compact transition ki speed aur curve (Original: 350ms, cubic-bezier(0.22, 1, 0.36, 1)) */
+  --nav-transition-duration: 350ms;
+  --nav-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Kitne px scroll par compact mode ON aur OFF hoga (unitless px, hysteresis: 80 / 20) */
+  --nav-scroll-enter-y: 80;
+  --nav-scroll-exit-y: 20;
+
+  /* Scroll par menu font size. Button heights ke liye upar QUICK EDIT dekhein. */
+  --nav-scroll-menu-font-size: 14px;
+
+
+  /* =====================================================
+     17 & 18. MOBILE & MOBILE DRAWER DEFAULTS
+     ===================================================== */
+
+  /* Mobile navbar height, background aur horizontal padding (Original: 81px, #fbf7ef, 0.92, 16px) */
+  --nav-mobile-height: 81px;
+  --nav-mobile-scroll-height: 67px;
+  --nav-mobile-bg: #fbf7ef;
+  --nav-mobile-opacity: 0.92;
+  --nav-mobile-padding-x: 16px;
+
+  /* Mobile par logo dimensions aur offset (Original: 56px x 56px, gap 8px, 22px / 10px) */
+  --nav-mobile-logo-width: 56px;
+  --nav-mobile-logo-height: 56px;
+  --nav-mobile-logo-gap: 8px;
+  --nav-mobile-logo-offset-x: 0px;
+  --nav-mobile-logo-offset-y: 0px;
+  --nav-mobile-brand-primary-size: 22px;
+  --nav-mobile-brand-secondary-size: 10px;
+  --nav-mobile-brand-secondary-spacing: 0.15em;
+
+  /* Mobile hamburger, compact Deals button aur icon-only Agent button */
+  --nav-burger-btn-size: 40px;
+  --nav-burger-size: 20px;
+  --nav-burger-color: #171411;
+  --nav-mobile-deals-height: 36px;
+  --nav-mobile-deals-padding-x: 10px;
+  --nav-mobile-deals-font-size: 12.5px;
+  --nav-mobile-deals-icon-size: 15px;
+  --nav-mobile-agent-size: 36px;
+  --nav-mobile-agent-icon-size: 18px;
+  --nav-mobile-actions-gap: 6px;
+
+  /* Mobile side drawer size, background, text, radius, overlay aur speed */
+  --nav-drawer-width: min(100%, 400px);
+  --nav-drawer-bg: #fffaf3;
+  --nav-drawer-opacity: 0.90;
+  --nav-drawer-blur: 22px;
+  --nav-drawer-text-size: 15px;
+  --nav-drawer-subtext-size: 14px;
+  --nav-drawer-item-gap: 10px;
+  --nav-drawer-item-radius: 8px;
+  --nav-drawer-radius: 0px;
+  --nav-drawer-overlay-opacity: 0.40;
+  --nav-drawer-duration: 300ms;
+  --nav-drawer-close-icon-size: 18px;
 }
 
 
+/* =====================================================
+   14. LARGE DESKTOP (1536px aur usse badi screens)
+   ===================================================== */
+@media (min-width: 1536px) {
+  :root {
+    --nav-menu-gap: 20px;
+  }
+}
+
+
+/* =====================================================
+   15. LAPTOP (1160px – 1279px chhote laptop screens)
+   Standard Desktop 1280px–1535px upar :root defaults use karta hai
+   ===================================================== */
+@media (min-width: 1160px) and (max-width: 1279px) {
+  :root {
+    --nav-padding-left: 28px;
+    --nav-padding-right: 28px;
+    --nav-logo-width: 56px;
+    --nav-logo-height: 56px;
+    --nav-logo-gap: 8px;
+    --nav-brand-primary-size: 22px;
+    --nav-brand-secondary-size: 10px;
+    --nav-brand-secondary-spacing: 0.15em;
+    --nav-menu-gap: 4px;
+    --nav-menu-padding-x: 8px;
+    --nav-menu-font-size: 13.5px;
+    --nav-buttons-height: 40px;
+    --nav-buttons-padding-x: 14px;
+    --nav-buttons-font-size: 13.5px;
+    --nav-buttons-gap: 10px;
+    --nav-agent-name-max-width: 130px;
+  }
+}
+
+
+/* =====================================================
+   16. TABLET (640px – 1159px)
+   ===================================================== */
+@media (min-width: 640px) and (max-width: 1159px) {
+  :root {
+    --nav-padding-left: 24px;
+    --nav-padding-right: 24px;
+    --nav-mobile-padding-x: 24px;
+    --nav-mobile-actions-gap: 8px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1159px) {
+  :root {
+    --nav-padding-left: 28px;
+    --nav-padding-right: 28px;
+    --nav-mobile-padding-x: 28px;
+  }
+}
+
+
+/* =====================================================
+   17. MOBILE (< 640px chhoti mobile screens)
+   ===================================================== */
+@media (max-width: 639px) {
+  :root {
+    --nav-padding-left: 16px;
+    --nav-padding-right: 16px;
+    --nav-mobile-padding-x: 16px;
+    --nav-mobile-actions-gap: 6px;
+  }
+}
+
+
+/* ==================================================
+   END OF USER EDITABLE CONTROLS
+   BELOW THIS LINE INTERNAL STYLING ONLY
+   ================================================== */
+
+
 /* =========================================================
-   MAIN NAVBAR GLASS SURFACE
+   INTERNAL HEADER SHELL & GLASS SURFACE
    ========================================================= */
 
+.nav-header {
+  z-index: var(--nav-z-index);
+}
+
+.nav-header-spacer {
+  height: var(--nav-height);
+}
+
 .nav-main-surface {
-  /*
-    Converts the HEX variable into a transparent RGB color.
-    Chrome / modern browsers support relative color syntax.
-  */
-  background-color:
-    rgb(
-      from var(--nav-main-color)
-      r g b /
-      var(--nav-main-opacity)
-    ) !important;
-
-  background-image: none !important;
-
-  backdrop-filter:
-    blur(var(--nav-main-blur))
-    saturate(var(--nav-main-saturate)) !important;
-
-  -webkit-backdrop-filter:
-    blur(var(--nav-main-blur))
-    saturate(var(--nav-main-saturate)) !important;
-
-  border-color:
-    var(--nav-border-color) !important;
-
-  box-shadow:
-    var(--nav-shadow) !important;
-
-  color:
-    var(--nav-text) !important;
-
+  width: var(--nav-width);
   position: relative;
-
   isolation: isolate;
-
+  border-bottom-style: solid;
+  border-bottom-width: var(--nav-border-width);
+  border-bottom-color: rgb(from var(--nav-border-color) r g b / var(--nav-border-opacity));
+  border-radius: var(--nav-radius);
+  background-color: rgb(from var(--nav-main-color) r g b / var(--nav-main-opacity));
+  background-image: none;
+  backdrop-filter: blur(var(--nav-main-blur)) saturate(var(--nav-main-saturate));
+  -webkit-backdrop-filter: blur(var(--nav-main-blur)) saturate(var(--nav-main-saturate));
+  box-shadow: var(--nav-main-shadow);
+  color: var(--nav-menu-text-color);
   transition:
     background-color 220ms ease,
     backdrop-filter 220ms ease,
@@ -175,129 +682,427 @@
     box-shadow 220ms ease;
 }
 
-
-/* =========================================================
-   UTILITY / TOP STRIP
-   ========================================================= */
-
-.nav-utility-surface {
-  background:
-    var(--nav-utility-bg) !important;
-
-  color:
-    var(--nav-utility-text) !important;
+.nav-header[data-scrolled="true"] .nav-main-surface {
+  background-color: rgb(from var(--nav-scroll-color) r g b / var(--nav-scroll-opacity));
+  backdrop-filter: blur(var(--nav-scroll-blur)) saturate(var(--nav-scroll-saturate));
+  -webkit-backdrop-filter: blur(var(--nav-scroll-blur)) saturate(var(--nav-scroll-saturate));
+  border-bottom-color: rgb(from var(--nav-scroll-border-color) r g b / var(--nav-scroll-border-opacity));
+  box-shadow: var(--nav-scroll-shadow);
 }
 
-.nav-utility-muted {
-  color:
-    var(--nav-utility-muted) !important;
+.nav-header-inner {
+  width: 100%;
+  max-width: var(--nav-max-width);
+  height: calc(var(--nav-height) - var(--nav-border-width));
+  margin-inline: auto;
+  display: flex;
+  align-items: var(--nav-align);
+  justify-content: var(--nav-justify);
+  gap: var(--nav-gap);
+  padding: var(--nav-padding-top) var(--nav-padding-right) var(--nav-padding-bottom) var(--nav-padding-left);
+  transition: height var(--nav-transition-duration) var(--nav-transition-easing);
 }
 
-.nav-utility-avatar {
-  background:
-    rgba(246, 241, 232, 0.15) !important;
-
-  color:
-    var(--nav-utility-text) !important;
+.nav-header[data-scrolled="true"] .nav-header-inner {
+  height: calc(var(--nav-scroll-height) - var(--nav-border-width));
 }
 
+@media (max-width: 1159px) {
+  .nav-header-spacer {
+    height: var(--nav-mobile-height);
+  }
 
-/* =========================================================
-   NAVBAR TEXT
-   ========================================================= */
+  .nav-main-surface {
+    background-color: rgb(from var(--nav-mobile-bg) r g b / var(--nav-mobile-opacity));
+  }
 
-.nav-text {
-  color:
-    var(--nav-text) !important;
-}
+  .nav-header-inner {
+    height: calc(var(--nav-mobile-height) - var(--nav-border-width));
+    padding-left: var(--nav-mobile-padding-x);
+    padding-right: var(--nav-mobile-padding-x);
+  }
 
-.nav-text-muted {
-  color:
-    var(--nav-text-muted) !important;
-}
-
-.nav-text-hover:hover {
-  color:
-    var(--nav-text-hover) !important;
-}
-
-.nav-text-active {
-  color:
-    var(--nav-text-active) !important;
+  .nav-header[data-scrolled="true"] .nav-header-inner {
+    height: calc(var(--nav-mobile-scroll-height) - var(--nav-border-width));
+  }
 }
 
 
 /* =========================================================
-   ACTIVE UNDERLINE
+   INTERNAL LOGO CONTROLS (SCOPED TO HEADER & DRAWER)
    ========================================================= */
+
+.nav-header .nav-logo,
+.nav-mobile-drawer .nav-logo {
+  position: relative;
+  left: var(--nav-logo-offset-x);
+  top: var(--nav-logo-offset-y);
+  gap: var(--nav-logo-gap);
+  transform: scale(var(--nav-logo-scale));
+  transform-origin: left center;
+}
+
+.nav-header[data-scrolled="true"] .nav-logo {
+  left: var(--nav-scroll-logo-offset-x);
+  top: var(--nav-scroll-logo-offset-y);
+}
+
+.nav-header .nav-logo-emblem,
+.nav-mobile-drawer .nav-logo-emblem {
+  width: var(--nav-logo-width);
+  height: calc(var(--nav-logo-height) * 0.75);
+}
+
+@media (min-width: 1160px) and (max-width: 1279px) {
+  .nav-header .nav-logo-emblem,
+  .nav-mobile-drawer .nav-logo-emblem {
+    height: calc(var(--nav-logo-height) * 0.857143);
+  }
+}
+
+.nav-header .nav-logo-img,
+.nav-mobile-drawer .nav-logo-img {
+  width: var(--nav-logo-width);
+  height: var(--nav-logo-height);
+  transition: transform var(--nav-transition-duration) var(--nav-transition-easing);
+}
+
+.nav-header[data-scrolled="true"] .nav-logo-img,
+.nav-mobile-drawer .nav-logo-img {
+  scale: var(--nav-logo-scroll-scale);
+}
+
+.nav-header .nav-logo-primary,
+.nav-mobile-drawer .nav-logo-primary {
+  font-family: var(--nav-brand-primary-font);
+  font-size: var(--nav-brand-primary-size);
+  font-weight: var(--nav-brand-primary-weight);
+  color: var(--nav-brand-primary-color);
+  letter-spacing: var(--nav-brand-primary-spacing);
+}
+
+.nav-header .nav-logo-secondary,
+.nav-mobile-drawer .nav-logo-secondary {
+  margin-top: var(--nav-brand-line-gap);
+  font-family: var(--nav-brand-secondary-font);
+  font-size: var(--nav-brand-secondary-size);
+  font-weight: var(--nav-brand-secondary-weight);
+  color: var(--nav-brand-secondary-color);
+  letter-spacing: var(--nav-brand-secondary-spacing);
+}
+
+@media (max-width: 1159px) {
+  .nav-header .nav-logo,
+  .nav-mobile-drawer .nav-logo {
+    gap: var(--nav-mobile-logo-gap);
+    left: var(--nav-mobile-logo-offset-x);
+    top: var(--nav-mobile-logo-offset-y);
+  }
+
+  .nav-header .nav-logo-emblem,
+  .nav-mobile-drawer .nav-logo-emblem {
+    width: var(--nav-mobile-logo-width);
+    height: calc(var(--nav-mobile-logo-height) * 0.857143);
+  }
+
+  .nav-header .nav-logo-img,
+  .nav-mobile-drawer .nav-logo-img {
+    width: var(--nav-mobile-logo-width);
+    height: var(--nav-mobile-logo-height);
+  }
+
+  .nav-header .nav-logo-primary,
+  .nav-mobile-drawer .nav-logo-primary {
+    font-size: var(--nav-mobile-brand-primary-size);
+  }
+
+  .nav-header .nav-logo-secondary,
+  .nav-mobile-drawer .nav-logo-secondary {
+    font-size: var(--nav-mobile-brand-secondary-size);
+    letter-spacing: var(--nav-mobile-brand-secondary-spacing);
+  }
+}
+
+
+/* =========================================================
+   INTERNAL MAIN NAVIGATION & INDIVIDUAL OFFSETS
+   ========================================================= */
+
+.nav-primary {
+  display: none;
+  position: relative;
+  left: var(--nav-menu-offset-x);
+  top: var(--nav-menu-offset-y);
+}
+
+@media (min-width: 1160px) {
+  .nav-primary {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.nav-menu-list {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-menu-gap);
+}
+
+.nav-item-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nav-arrow-gap);
+  height: var(--nav-menu-item-height);
+  padding: var(--nav-menu-padding-y) var(--nav-menu-padding-x);
+  border-radius: var(--nav-menu-radius);
+  font-family: var(--nav-menu-font-family);
+  font-size: var(--nav-menu-font-size);
+  font-weight: var(--nav-menu-font-weight);
+  letter-spacing: var(--nav-menu-letter-spacing);
+  color: var(--nav-menu-inactive-color);
+  white-space: nowrap;
+  transition: color var(--nav-menu-transition) ease, background-color var(--nav-menu-transition) ease;
+}
+
+.nav-header[data-scrolled="true"] .nav-item-link {
+  font-size: var(--nav-scroll-menu-font-size);
+}
+
+.nav-item-link:hover {
+  color: var(--nav-menu-hover-color);
+  background-color: var(--nav-menu-hover-bg);
+}
+
+.nav-item-link[data-active="true"] {
+  color: var(--nav-menu-active-color);
+}
+
+.nav-item--home .nav-item-link {
+  left: var(--nav-home-offset-x);
+  top: var(--nav-home-offset-y);
+}
+
+.nav-item--discover .nav-item-link {
+  left: var(--nav-discover-offset-x);
+  top: var(--nav-discover-offset-y);
+}
+
+.nav-item--offerings .nav-item-link {
+  left: var(--nav-offerings-offset-x);
+  top: var(--nav-offerings-offset-y);
+}
+
+.nav-item--about .nav-item-link {
+  left: var(--nav-about-offset-x);
+  top: var(--nav-about-offset-y);
+}
+
+.nav-item--marketing .nav-item-link {
+  left: var(--nav-marketing-offset-x);
+  top: var(--nav-marketing-offset-y);
+}
+
+
+/* =========================================================
+   INTERNAL ACTIVE UNDERLINE & DROPDOWN ARROWS
+   ========================================================= */
+
+.nav-underline {
+  position: relative;
+}
 
 .nav-underline::after {
-  background:
-    var(--nav-active-line) !important;
+  content: "";
+  position: absolute;
+  left: calc((100% - var(--nav-underline-width)) / 2);
+  width: var(--nav-underline-width);
+  bottom: var(--nav-underline-offset-y);
+  height: var(--nav-underline-height);
+  border-radius: var(--nav-underline-radius);
+  background: var(--nav-underline-color);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--nav-underline-duration) var(--nav-transition-easing), background-color 150ms ease;
+}
+
+.nav-underline:hover::after {
+  background: var(--nav-underline-hover-color);
+  transform: scaleX(1);
+}
+
+.nav-underline[data-active="true"]::after {
+  background: var(--nav-underline-color);
+  transform: scaleX(1);
+}
+
+.nav-chevron {
+  position: relative;
+  left: var(--nav-arrow-offset-x);
+  top: var(--nav-arrow-offset-y);
+  width: var(--nav-arrow-size);
+  height: var(--nav-arrow-size);
+  stroke-width: var(--nav-arrow-stroke-width);
+  color: var(--nav-arrow-color);
+  opacity: var(--nav-arrow-opacity);
+  transition: transform var(--nav-arrow-duration) ease;
+}
+
+.nav-item-link[aria-expanded="true"] .nav-chevron,
+.nav-split-toggle[aria-expanded="true"] .nav-chevron,
+.nav-agent-button[aria-expanded="true"] .nav-agent-chevron {
+  transform: rotate(var(--nav-arrow-rotation));
+}
+
+.nav-split-link {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-split-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 4px;
+  margin: -4px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.nav-split-link:focus-visible,
+.nav-split-toggle:focus-visible {
+  outline: 2px solid var(--nav-focus-ring-color);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 
 /* =========================================================
-   GENERIC HOVER
+   INTERNAL BUTTON GROUPS & ACTION BUTTONS
    ========================================================= */
 
-.nav-hover-bg:hover {
-  background:
-    var(--nav-hover-bg) !important;
+.nav-actions {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--nav-buttons-gap);
+  position: relative;
+  left: var(--nav-buttons-offset-x);
+  top: var(--nav-buttons-offset-y);
 }
 
-
-/* =========================================================
-   BRAND
-   ========================================================= */
-
-.nav-brand-primary {
-  color:
-    var(--nav-brand-primary) !important;
-
-  font-weight:
-    var(--nav-brand-primary-weight) !important;
+@media (min-width: 1160px) {
+  .nav-actions {
+    display: flex;
+  }
 }
 
-.nav-brand-secondary {
-  color:
-    var(--nav-brand-secondary) !important;
-
-  font-weight:
-    var(--nav-brand-secondary-weight) !important;
-}
-
-
-/* =========================================================
-   CREATE QUERY BUTTON
-   ========================================================= */
-
-.nav-query-button {
-  background:
-    var(--nav-query-bg) !important;
-
-  border-color:
-    var(--nav-query-border) !important;
-
-  color:
-    var(--nav-query-text) !important;
-
+/* Deals Button */
+.nav-offer-button {
+  position: relative;
+  left: var(--nav-deals-offset-x);
+  top: var(--nav-deals-offset-y);
+  width: var(--nav-deals-width);
+  height: var(--nav-deals-height);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nav-deals-icon-gap);
+  padding: var(--nav-deals-padding-y) var(--nav-deals-padding-x);
+  border-radius: var(--nav-deals-radius);
+  border-style: solid;
+  border-width: var(--nav-deals-border-width);
+  border-color: var(--nav-deals-border-color);
+  background: var(--nav-deals-bg);
+  color: var(--nav-deals-text-color);
+  font-size: var(--nav-deals-font-size);
+  font-weight: var(--nav-deals-font-weight);
+  letter-spacing: var(--nav-buttons-letter-spacing);
+  box-shadow: var(--nav-deals-shadow);
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 200ms ease;
+    background-color var(--nav-buttons-transition) var(--nav-transition-easing),
+    border-color var(--nav-buttons-transition) var(--nav-transition-easing),
+    color var(--nav-buttons-transition) var(--nav-transition-easing),
+    box-shadow var(--nav-buttons-transition) var(--nav-transition-easing),
+    transform var(--nav-buttons-transition) var(--nav-transition-easing);
+}
+
+.nav-offer-button:hover {
+  background: var(--nav-deals-hover-bg);
+  border-color: var(--nav-deals-hover-border);
+  color: var(--nav-deals-hover-text);
+  box-shadow: var(--nav-deals-hover-shadow);
+}
+
+.nav-offer-icon {
+  width: var(--nav-deals-icon-size);
+  height: var(--nav-deals-icon-size);
+  color: var(--nav-deals-icon-color);
+  flex-shrink: 0;
+}
+
+.nav-offer-button--compact {
+  position: static;
+  width: auto;
+  height: var(--nav-mobile-deals-height);
+  padding: 0 var(--nav-mobile-deals-padding-x);
+  font-size: var(--nav-mobile-deals-font-size);
+}
+
+@media (max-width: 379px) {
+  .nav-header .nav-offer-button--compact {
+    display: none;
+  }
+}
+
+.nav-offer-button--compact .nav-offer-icon {
+  width: var(--nav-mobile-deals-icon-size);
+  height: var(--nav-mobile-deals-icon-size);
+}
+
+/* Create Query Button */
+.nav-query-button {
+  position: relative;
+  left: var(--nav-query-offset-x);
+  top: var(--nav-query-offset-y);
+  width: var(--nav-query-width);
+  height: var(--nav-query-height);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nav-query-icon-gap);
+  padding: var(--nav-query-padding-y) var(--nav-query-padding-x);
+  border-radius: var(--nav-query-radius);
+  border-style: solid;
+  border-width: var(--nav-query-border-width);
+  border-color: var(--nav-query-border-color);
+  background: var(--nav-query-bg);
+  color: var(--nav-query-text-color);
+  font-size: var(--nav-query-font-size);
+  font-weight: var(--nav-query-font-weight);
+  letter-spacing: var(--nav-buttons-letter-spacing);
+  white-space: nowrap;
+  box-shadow: var(--nav-query-shadow);
   user-select: none;
   -webkit-user-select: none;
+  transition:
+    transform var(--nav-buttons-transition) var(--nav-transition-easing),
+    background-color var(--nav-buttons-transition) ease,
+    border-color var(--nav-buttons-transition) ease,
+    color var(--nav-buttons-transition) ease,
+    box-shadow var(--nav-buttons-transition) ease;
 }
 
 .nav-query-button:hover {
-  background:
-    var(--nav-query-hover-bg) !important;
-
-  border-color:
-    var(--nav-query-hover-bg) !important;
+  background: var(--nav-query-hover-bg);
+  border-color: var(--nav-query-hover-border);
+  color: var(--nav-query-hover-text);
+  box-shadow: var(--nav-query-hover-shadow);
 }
 
 .nav-query-button:active {
@@ -305,118 +1110,540 @@
   transition-duration: 75ms;
 }
 
+.nav-query-icon {
+  width: var(--nav-query-icon-size);
+  height: var(--nav-query-icon-size);
+  color: var(--nav-query-icon-color);
+  flex-shrink: 0;
+}
 
-/* =========================================================
-   LIMITED TIME OFFERS BUTTON
-   ========================================================= */
-
-.nav-offer-button {
-  background:
-    var(--nav-offer-bg) !important;
-
-  border-color:
-    var(--nav-offer-border) !important;
-
-  color:
-    var(--nav-offer-text) !important;
-
+/* Agent Login Button & Account Dropdown */
+.emp-agent-nav-link,
+.nav-agent-button {
+  position: relative;
+  left: var(--nav-agent-offset-x);
+  top: var(--nav-agent-offset-y);
+  width: var(--nav-agent-width);
+  height: var(--nav-agent-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nav-agent-icon-gap);
+  padding: var(--nav-agent-padding-y) var(--nav-agent-padding-x);
+  border-radius: var(--nav-agent-radius);
+  border-style: solid;
+  border-width: var(--nav-agent-border-width);
+  border-color: var(--nav-agent-border-color);
+  background: var(--nav-agent-bg);
+  color: var(--nav-agent-text-color);
+  font-size: var(--nav-agent-font-size);
+  font-weight: var(--nav-agent-font-weight);
+  letter-spacing: var(--nav-buttons-letter-spacing);
+  white-space: nowrap;
+  box-shadow: var(--nav-agent-shadow);
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
+    background-color var(--nav-buttons-transition) ease,
+    border-color var(--nav-buttons-transition) ease,
+    color var(--nav-buttons-transition) ease,
+    box-shadow var(--nav-buttons-transition) ease;
 }
 
-.nav-offer-button:hover {
-  background:
-    var(--nav-offer-hover-bg) !important;
+.nav-agent-button:hover {
+  background: var(--nav-agent-hover-bg);
+  border-color: var(--nav-agent-hover-border);
+  color: var(--nav-agent-hover-text);
+  box-shadow: var(--nav-agent-hover-shadow);
+}
 
-  border-color:
-    var(--nav-offer-hover-bg) !important;
+.nav-agent-icon {
+  width: var(--nav-agent-avatar-size);
+  height: var(--nav-agent-avatar-size);
+  color: var(--nav-agent-icon-color);
+  flex-shrink: 0;
+}
+
+.nav-agent-name {
+  max-width: var(--nav-agent-name-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-agent-chevron {
+  width: var(--nav-arrow-size);
+  height: var(--nav-arrow-size);
+  opacity: 0.75;
+  flex-shrink: 0;
+  transition: transform var(--nav-arrow-duration) ease;
+}
+
+.nav-agent-button--compact {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.nav-agent-button--icon {
+  position: static;
+  width: var(--nav-mobile-agent-size);
+  height: var(--nav-mobile-agent-size);
+  padding: 0;
+}
+
+.nav-agent-button--icon .nav-agent-icon {
+  width: var(--nav-mobile-agent-icon-size);
+  height: var(--nav-mobile-agent-icon-size);
+}
+
+/* Desktop scroll heights and label alignment. Mobile drawer keeps its own sizes. */
+@media (min-width: 1160px) {
+  .nav-header[data-scrolled="true"] .nav-offer-button:not(.nav-offer-button--compact) {
+    height: var(--nav-deals-scroll-height);
+  }
+
+  /* Equal and opposite padding changes keep the overall width unchanged.
+     Compensate the icon so even an unwrapped text label can move independently. */
+  .nav-header .nav-offer-button:not(.nav-offer-button--compact):not(.nav-offer-button--mobile-full) {
+    padding-left: calc(var(--nav-deals-padding-x) + var(--nav-deals-text-offset-x));
+    padding-right: calc(var(--nav-deals-padding-x) - var(--nav-deals-text-offset-x));
+  }
+  .nav-header .nav-offer-button:not(.nav-offer-button--compact):not(.nav-offer-button--mobile-full) .nav-offer-icon {
+    translate: calc(var(--nav-deals-icon-offset-x) - var(--nav-deals-text-offset-x)) var(--nav-deals-icon-offset-y);
+  }
+  .nav-header[data-scrolled="true"] .nav-query-button:not(.nav-query-button--mobile) {
+    height: var(--nav-query-scroll-height);
+  }
+
+  /* Equal and opposite padding changes keep the overall width unchanged.
+     Compensate the icon so even an unwrapped text label can move independently. */
+  .nav-header .nav-query-button:not(.nav-query-button--mobile) {
+    padding-left: calc(var(--nav-query-padding-x) + var(--nav-query-text-offset-x));
+    padding-right: calc(var(--nav-query-padding-x) - var(--nav-query-text-offset-x));
+  }
+  .nav-header .nav-query-button:not(.nav-query-button--mobile) .nav-query-icon {
+    translate: calc(var(--nav-query-icon-offset-x) - var(--nav-query-text-offset-x)) var(--nav-query-icon-offset-y);
+  }
+  .nav-header[data-scrolled="true"] .nav-agent-button:not(.nav-agent-button--icon):not(.nav-agent-button--full) {
+    height: var(--nav-agent-scroll-height);
+  }
+
+  /* Equal and opposite padding changes keep the overall width unchanged.
+     Compensate the icon so even an unwrapped text label can move independently. */
+  .nav-header .nav-agent-button:not(.nav-agent-button--icon):not(.nav-agent-button--full):not(.nav-agent-button--compact):not(:has(.nav-agent-name)) {
+    padding-left: calc(var(--nav-agent-padding-x) + var(--nav-agent-text-offset-x));
+    padding-right: calc(var(--nav-agent-padding-x) - var(--nav-agent-text-offset-x));
+  }
+  .nav-header .nav-agent-button:not(.nav-agent-button--icon):not(.nav-agent-button--full):not(.nav-agent-button--compact):not(:has(.nav-agent-name)) .nav-agent-icon {
+    translate: calc(var(--nav-agent-icon-offset-x) - var(--nav-agent-text-offset-x)) var(--nav-agent-icon-offset-y);
+  }
+}
+
+.emp-agent-account {
+  position: relative;
+}
+
+.emp-agent-account-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  min-width: var(--nav-agent-menu-width);
+  background: var(--nav-agent-menu-bg);
+  color: var(--nav-agent-signout-color);
+  border: 1px solid var(--nav-agent-menu-border-color);
+  border-radius: var(--nav-agent-menu-radius);
+  box-shadow: var(--nav-agent-menu-shadow);
+  z-index: 99;
+  padding: var(--nav-agent-menu-padding);
+}
+
+.emp-agent-account-menu p {
+  font-size: 12px;
+  padding: 7px;
+  color: var(--nav-agent-menu-text-color);
+}
+
+.emp-agent-account-menu p.emp-agent-account-name {
+  color: var(--nav-agent-menu-name-color);
+  font-weight: 500;
+}
+
+.emp-agent-account-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.emp-agent-account-menu button:hover {
+  background: var(--nav-agent-signout-hover-bg);
 }
 
 
 /* =========================================================
-   DROPDOWN / MEGA MENU GLASS SURFACE
+   INTERNAL DROPDOWN & MEGA MENU SURFACES
    ========================================================= */
+
+.nav-dropdown-slot {
+  z-index: 50;
+  padding-top: var(--nav-dropdown-gap);
+  transition-property: opacity;
+  transition-duration: var(--nav-dropdown-duration);
+}
+
+.nav-dropdown-slot--discover,
+.nav-dropdown-slot--offerings {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--nav-height) - 3px);
+  transform: translateX(-50%);
+  transition-property: opacity, top;
+  transition-duration: var(--nav-transition-duration);
+  transition-timing-function: var(--nav-transition-easing);
+}
+
+.nav-dropdown-slot--discover {
+  width: min(var(--nav-discover-menu-width), var(--nav-dropdown-max-width));
+}
+
+.nav-dropdown-slot--offerings {
+  width: min(var(--nav-offerings-menu-width), var(--nav-dropdown-max-width));
+}
+
+.nav-header[data-scrolled="true"] .nav-dropdown-slot--discover,
+.nav-header[data-scrolled="true"] .nav-dropdown-slot--offerings {
+  top: calc(var(--nav-scroll-height) - 3px);
+}
+
+.nav-dropdown-slot--aligned {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
 
 .nav-menu-surface {
-  background-color:
-    rgb(
-      from var(--nav-menu-color)
-      r g b /
-      var(--nav-menu-opacity)
-    ) !important;
-
-  background-image: none !important;
-
-  backdrop-filter:
-    blur(var(--nav-menu-blur))
-    saturate(125%) !important;
-
-  -webkit-backdrop-filter:
-    blur(var(--nav-menu-blur))
-    saturate(125%) !important;
-
-  border-color:
-    var(--nav-menu-border) !important;
-
-  box-shadow:
-    var(--nav-menu-shadow) !important;
+  width: var(--nav-dropdown-width);
+  max-width: var(--nav-dropdown-max-width);
+  background-color: rgb(from var(--nav-dropdown-color) r g b / var(--nav-dropdown-opacity));
+  background-image: none;
+  backdrop-filter: blur(var(--nav-dropdown-blur)) saturate(var(--nav-dropdown-saturate));
+  -webkit-backdrop-filter: blur(var(--nav-dropdown-blur)) saturate(var(--nav-dropdown-saturate));
+  border-style: solid;
+  border-width: var(--nav-dropdown-border-width);
+  border-color: var(--nav-dropdown-border-color);
+  border-radius: var(--nav-dropdown-radius);
+  box-shadow: var(--nav-dropdown-shadow);
 }
 
-
-/* =========================================================
-   MENU HOVER
-   ========================================================= */
-
-.nav-menu-hover:hover {
-  background:
-    var(--nav-hover-bg) !important;
+.nav-discover-menu {
+  width: 100%;
 }
 
+.nav-discover-grid,
+.nav-offerings-grid {
+  column-gap: var(--nav-dropdown-col-gap);
+}
 
-/* =========================================================
-   MENU TEXT
-   ========================================================= */
+.nav-discover-col {
+  padding: var(--nav-discover-menu-padding);
+}
+
+.nav-discover-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-dropdown-row-gap);
+}
+
+.nav-offerings-menu {
+  width: 100%;
+}
+
+.nav-offerings-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--nav-offerings-col1-width))
+    minmax(0, var(--nav-offerings-col2-width))
+    minmax(0, var(--nav-offerings-col3-width));
+  grid-template-rows: 1fr auto;
+  column-gap: var(--nav-dropdown-col-gap);
+}
+
+.nav-offerings-col {
+  padding: var(--nav-offerings-menu-padding);
+}
+
+.nav-offerings-col--first {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.nav-offerings-col--second {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.nav-offerings-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--nav-dropdown-row-gap) * 0.5);
+}
+
+.nav-offerings-link {
+  padding: var(--nav-offerings-item-padding-y) var(--nav-offerings-item-padding-x);
+}
+
+.nav-menu-surface .nav-offerings-link:hover,
+.nav-menu-surface .nav-offerings-link.is-active {
+  background: var(--nav-offerings-hover-bg);
+}
+
+.nav-offerings-item-title {
+  font-size: var(--nav-offerings-item-title-size);
+  font-weight: var(--nav-dropdown-item-weight);
+  color: var(--nav-dropdown-item-color);
+  transition: color 150ms ease;
+}
+
+.nav-offerings-link:hover .nav-offerings-item-title,
+.nav-offerings-link.is-active .nav-offerings-item-title {
+  font-weight: 600;
+  color: var(--nav-dropdown-hover-color);
+}
+
+.nav-offerings-item-desc {
+  font-size: var(--nav-offerings-item-desc-size);
+}
+
+.nav-offerings-footer {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  padding: var(--nav-offerings-footer-padding-y) var(--nav-offerings-footer-padding-x);
+}
+
+.nav-offerings-preview-col {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  padding: var(--nav-offerings-menu-padding);
+  display: flex;
+}
+
+.nav-menu-surface .nav-offerings-preview-card,
+.nav-menu-surface .nav-offerings-preview-card:hover {
+  background: #1e2722;
+}
+
+.nav-offerings-preview-card {
+  width: 100%;
+  height: 100%;
+  min-height: var(--nav-offerings-image-height);
+  border-radius: var(--nav-offerings-image-radius);
+}
+
+.nav-offerings-preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.nav-offerings-preview-img--incoming {
+  opacity: 0;
+  transition: opacity var(--nav-offerings-image-duration) ease-out;
+}
+
+.nav-offerings-preview-img--incoming.is-visible {
+  opacity: 1;
+}
+
+.nav-offerings-preview-eyebrow {
+  font-size: var(--nav-offerings-preview-eyebrow-size);
+}
+
+.nav-offerings-preview-title {
+  font-size: var(--nav-offerings-preview-title-size);
+}
+
+.nav-offerings-preview-desc {
+  font-size: var(--nav-offerings-preview-desc-size);
+}
+
+.nav-about-menu {
+  width: min(var(--nav-about-menu-width), var(--nav-dropdown-max-width));
+  padding-top: var(--nav-about-menu-padding-y);
+  padding-bottom: var(--nav-about-menu-padding-y);
+}
+
+.nav-marketing-menu {
+  width: min(var(--nav-marketing-menu-width), var(--nav-dropdown-max-width));
+  padding-top: var(--nav-marketing-menu-padding-y);
+  padding-bottom: var(--nav-marketing-menu-padding-y);
+}
+
+.nav-dropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-dropdown-row-gap);
+}
+
+.nav-dropdown-heading {
+  font-size: var(--nav-dropdown-heading-size);
+  color: var(--nav-dropdown-heading-color);
+}
+
+.nav-dropdown-item-title {
+  font-size: var(--nav-dropdown-item-size);
+  font-weight: var(--nav-dropdown-item-weight);
+  color: var(--nav-dropdown-item-color);
+}
+
+.nav-dropdown-icon {
+  width: var(--nav-dropdown-icon-size);
+  height: var(--nav-dropdown-icon-size);
+}
 
 .nav-menu-surface .text-ink {
-  color:
-    var(--nav-text) !important;
+  color: var(--nav-dropdown-item-color);
 }
 
 .nav-menu-surface .text-ink-muted,
 .nav-menu-surface .text-ink-soft {
-  color:
-    var(--nav-text-muted) !important;
+  color: var(--nav-dropdown-heading-color);
 }
 
 .nav-menu-surface .text-forest,
 .nav-menu-surface .text-forest-deep {
-  color:
-    var(--nav-text-active) !important;
+  color: var(--nav-dropdown-hover-color);
 }
-
-
-/* =========================================================
-   MENU BORDERS
-   ========================================================= */
 
 .nav-menu-surface .border-line {
-  border-color:
-    var(--nav-menu-border) !important;
+  border-color: var(--nav-dropdown-border-color);
 }
-
-
-/* =========================================================
-   MENU ITEM HOVER BACKGROUNDS
-   ========================================================= */
 
 .nav-menu-surface .bg-ivory,
 .nav-menu-surface .bg-cream,
 .nav-menu-surface a:hover,
 .nav-menu-surface button:hover {
-  background:
-    var(--nav-hover-bg) !important;
+  background: var(--nav-dropdown-hover-bg);
+}
+
+.nav-hover-bg:hover {
+  background: var(--nav-dropdown-hover-bg);
+}
+
+.nav-text {
+  color: var(--nav-dropdown-item-color);
+}
+
+/* Discover Mega Menu Carousel Progress */
+@keyframes dmcProgress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.dmc-thumb-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--color-saffron, #c17a38);
+}
+
+.dmc-thumb-progress.is-active {
+  animation: dmcProgress 3000ms linear forwards;
+}
+
+
+/* =========================================================
+   INTERNAL MOBILE HEADER & DRAWER
+   ========================================================= */
+
+.nav-mobile-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--nav-mobile-actions-gap);
+}
+
+@media (min-width: 1160px) {
+  .nav-mobile-actions {
+    display: none;
+  }
+}
+
+.nav-burger-button {
+  width: var(--nav-burger-btn-size);
+  height: var(--nav-burger-btn-size);
+  color: var(--nav-burger-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.nav-burger-icon {
+  width: var(--nav-burger-size);
+  height: var(--nav-burger-size);
+}
+
+.nav-mobile-root {
+  transition-property: visibility;
+  transition-duration: var(--nav-drawer-duration);
+}
+
+.nav-mobile-backdrop {
+  background-color: rgb(23 20 17 / var(--nav-drawer-overlay-opacity));
+}
+
+.nav-mobile-drawer {
+  width: var(--nav-drawer-width);
+  max-width: 100%;
+  border-width: 0;
+  border-radius: var(--nav-drawer-radius);
+  background-color: rgb(from var(--nav-drawer-bg) r g b / var(--nav-drawer-opacity));
+  backdrop-filter: blur(var(--nav-drawer-blur)) saturate(var(--nav-dropdown-saturate));
+  -webkit-backdrop-filter: blur(var(--nav-drawer-blur)) saturate(var(--nav-dropdown-saturate));
+  transition-duration: var(--nav-drawer-duration);
+}
+
+.nav-mobile-drawer-link {
+  border-radius: var(--nav-drawer-item-radius);
+  font-size: var(--nav-drawer-text-size);
+}
+
+.nav-mobile-drawer-sublink {
+  border-radius: var(--nav-drawer-item-radius);
+  font-size: var(--nav-drawer-subtext-size);
+}
+
+.nav-mobile-drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nav-drawer-item-gap);
+}
+
+.nav-offer-button--mobile-full,
+.nav-query-button--mobile,
+.nav-agent-button--full {
+  position: static;
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.nav-drawer-close-icon {
+  width: var(--nav-drawer-close-icon-size);
+  height: var(--nav-drawer-close-icon-size);
 }
 
 
@@ -426,9 +1653,30 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nav-main-surface,
+  .nav-header-inner,
+  .nav-logo-img,
+  .nav-item-link,
+  .nav-underline::after,
+  .nav-chevron,
+  .nav-dropdown-slot,
   .nav-query-button,
-  .nav-offer-button {
+  .nav-offer-button,
+  .nav-agent-button,
+  .nav-agent-chevron,
+  .emp-agent-nav-link,
+  .nav-mobile-drawer,
+  .nav-mobile-backdrop,
+  .nav-offerings-preview-img--incoming {
     transition: none !important;
+  }
+
+  .nav-query-button,
+  .nav-query-button:active {
     transform: none !important;
+  }
+
+  .dmc-thumb-progress {
+    animation: none !important;
+    transform: scaleX(1) !important;
   }
 }

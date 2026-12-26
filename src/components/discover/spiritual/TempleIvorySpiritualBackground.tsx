@@ -30,6 +30,18 @@ export function TempleIvorySpiritualBackground({ className = "" }: TempleIvorySp
     "--stb-lotus-opacity": cfg.opacity.lotusMotifs,
     "--stb-vignette-opacity": cfg.opacity.vignette,
     "--stb-hero-pos": cfg.images.heroRiver.position,
+    "--stb-tex-url": 'url("/spirituality-assets/parchment-texture.jpg")',
+    "--stb-hero-url": 'url("/spirituality-assets/hero-sacred-river.jpg")',
+    "--stb-engraving-url": 'url("/spirituality-assets/temple-engraving.jpg")',
+    "--stb-carving-url": 'url("/spirituality-assets/temple-carving.jpg")',
+    "--stb-side-left-url": 'url("/spirituality-assets/side-temple-pillars.jpg")',
+    "--stb-side-right-url": 'url("/spirituality-assets/side-shikhara.jpg")',
+    "--stb-ghats-url": 'url("/spirituality-assets/side-narmada-ghats.jpg")',
+    "--stb-cta-url": 'url("/spirituality-assets/cta-evening-temple.jpg")',
+    "--stb-column-url": 'url("/spirituality-assets/ornaments/column.svg")',
+    "--stb-mandala-url": 'url("/spirituality-assets/ornaments/mandala.svg")',
+    "--stb-corner-url": 'url("/spirituality-assets/ornaments/corner.svg")',
+    "--stb-lotus-url": 'url("/spirituality-assets/ornaments/lotus.svg")',
   } as CSSProperties;
 
   return (

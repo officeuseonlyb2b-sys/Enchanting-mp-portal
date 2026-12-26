@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "../../router/Router";
 import { getDestinationVideo } from "../../data/destinationVideos";
 import { cn } from "../../utils/cn";
@@ -29,7 +29,7 @@ interface EditorialVideoCardProps {
   onHoverEnd: () => void;
 }
 
-export function EditorialVideoCard({
+function EditorialVideoCardInner({
   item,
   position,
   isHovered,
@@ -155,3 +155,13 @@ export function EditorialVideoCard({
     </div>
   );
 }
+
+export const EditorialVideoCard = memo(
+  EditorialVideoCardInner,
+  (prev, next) =>
+    prev.item === next.item &&
+    prev.position === next.position &&
+    prev.isHovered === next.isHovered &&
+    prev.isDimmed === next.isDimmed &&
+    prev.isMobileActive === next.isMobileActive,
+);

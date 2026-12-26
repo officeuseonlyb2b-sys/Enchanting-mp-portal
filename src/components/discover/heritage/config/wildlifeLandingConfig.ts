@@ -12,7 +12,8 @@ export const wildlifeLandingConfig = {
     border: "rgba(216,187,122,.24)",
   },
   hero: {
-    image: "/wildlife-landing-images/hero.webp",
+    // Planned local override '/wildlife-landing-images/hero.webp'; empty uses verified theme.heroImage directly.
+    image: "",
     imageAlt: "Bengal tiger moving through a forest in Madhya Pradesh",
     eyebrow: "Discover Wildlife",
     titleTop: "Into the Untamed",
@@ -97,7 +98,8 @@ export const wildlifeLandingConfig = {
     description: "Real trade programmes from the existing package catalogue.",
   },
   closingCTA: {
-    image: "/wildlife-landing-images/cta.webp",
+    // Planned local artwork '/wildlife-landing-images/cta.webp'; empty prevents invalid SPA HTML fallback requests.
+    image: "",
     eyebrow: "Tailored Trade Itineraries",
     heading: "Build a Wildlife Journey",
     accent: "into the Heart of India",

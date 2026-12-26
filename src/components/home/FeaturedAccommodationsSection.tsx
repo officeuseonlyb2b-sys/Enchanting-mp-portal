@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorialSectionHeading } from "./EditorialSectionHeading";
 import { Link } from "../../router/Router";
 import { PremiumTilt } from "../ui/PremiumTilt";
+import { HotelLoop } from "./HotelLoop";
 import {
   featuredAccommodations,
   getAccommodationDestinations,
@@ -268,6 +269,7 @@ export function FeaturedAccommodationsSection() {
                   event.currentTarget.style.opacity = "0";
                 }}
               />
+              <HotelLoop id={activeProperty.id} className="fa-slide is-active" />
               <div className="fa-visual-shade" aria-hidden="true" />
             </div>
           </PremiumTilt>

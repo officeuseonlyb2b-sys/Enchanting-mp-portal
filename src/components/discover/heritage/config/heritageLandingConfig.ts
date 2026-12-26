@@ -276,12 +276,12 @@ export const heritageLandingConfig: HeritageLandingConfig = {
   boundary: {
     // true = golden 4-side boundary on; false = off.
     enabled: true,
-    // Left/right SVG. File public/heritage-assets me honi chahiye.
-    sideAsset: "/heritage-assets/heritage-ornament-v.svg",
-    // Top/bottom floral SVG image path.
-    horizontalAsset: "/heritage-assets/heritage-ornament-h.svg",
-    // Four corners ke decoration ka SVG path.
-    cornerAsset: "/heritage-assets/heritage-corner.svg",
+    // Left/right SVG. Planned path "/heritage-assets/heritage-ornament-v.svg" (empty prevents invalid SPA HTML fetch when file not present).
+    sideAsset: "",
+    // Top/bottom floral SVG image path. Planned path "/heritage-assets/heritage-ornament-h.svg".
+    horizontalAsset: "",
+    // Four corners ke decoration ka SVG path. Planned path "/heritage-assets/heritage-corner.svg".
+    cornerAsset: "",
     // Desktop side border width in px. Large value se border mota.
     desktopWidth: 60,
     // Tablet side border width in px.

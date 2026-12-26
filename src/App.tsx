@@ -9,6 +9,7 @@ import { PackageDetailPage } from "./features/package-detail/PackageDetailPage";
 import { getPublishedPackageBySlug } from "./features/package-detail/packageService";
 import { AboutPage } from "./pages/AboutPage";
 import { MarketingGalleryPage } from "./pages/MarketingGalleryPage";
+import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage";
 import { OffersPage } from "./pages/OffersPage";
 import { CreateQueryPage } from "./pages/CreateQueryPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -56,6 +57,7 @@ function DocumentTitle() {
     else if (pathname.startsWith("/packages")) title = "Our Offerings | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/about")) title = "About Us | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/marketing-support")) title = "Marketing Support | Enchanting Madhya Pradesh";
+    else if (pathname === "/privacy-policy") title = "Privacy Policy | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/offers")) title = "Limited Time Offers | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/create-query")) title = "Create Query | Enchanting Madhya Pradesh";
     else if (pathname.startsWith("/destinations/")) {
@@ -94,6 +96,7 @@ export default function App() {
             { path: "/about", element: <AboutPage /> },
             { path: "/about/:slug", element: <AboutPage /> },
             { path: "/marketing-support", element: <MarketingGalleryPage /> },
+            { path: "/privacy-policy", element: <PrivacyPolicyPage /> },
             { path: "/offers", element: <OffersPage /> },
             { path: "/create-query", element: <CreateQueryPage /> },
           ]}

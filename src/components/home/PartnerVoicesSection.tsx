@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { EditorialSectionHeading } from "./EditorialSectionHeading";
 import { partnerVoices, type PartnerVoice } from "../../data/partnerVoices";
 import { usePremiumTilt } from "../../hooks/usePremiumTilt";
@@ -21,7 +21,9 @@ function ChevronRight() {
 }
 
 function PartnerMark({ partner }: { partner: PartnerVoice }) {
-  if (partner.logo) {
+  const [logoError, setLogoError] = useState(false);
+
+  if (partner.logo && !logoError) {
     return (
       <div className="pv-brand__logo-wrap">
         <img
@@ -30,14 +32,17 @@ function PartnerMark({ partner }: { partner: PartnerVoice }) {
           alt={partner.logoAlt || partner.partnerName}
           loading="lazy"
           decoding="async"
+          onError={() => setLogoError(true)}
         />
       </div>
     );
   }
 
   return (
-    <div className="pv-brand__wordmark" aria-label={partner.partnerName}>
-      {partner.partnerName}
+    <div className="pv-brand__logo-wrap">
+      <div className="pv-brand__wordmark" aria-label={partner.partnerName}>
+        {partner.partnerName}
+      </div>
     </div>
   );
 }
@@ -65,39 +70,30 @@ export function PartnerVoicesSection() {
 
   if (!activePartner) return null;
 
+  const totalPartners = partnerVoices.length;
+
   const changePartner = (index: number) => {
-    const length = partnerVoices.length;
-    if (!length) return;
-    const wrapped = (index + length) % length;
+    if (!totalPartners) return;
+    const wrapped = (index + totalPartners) % totalPartners;
     setActiveId(partnerVoices[wrapped].id);
     setExpandedId(null);
   };
 
   const isExpanded = expandedId === activePartner.id;
 
-  const handleSelectorKeyDown = (
-    event: React.KeyboardEvent<HTMLDivElement>,
-  ) => {
-    const key = event.key;
-
-    if (key === "ArrowRight" || key === "ArrowDown") {
+  const handleStageKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight") {
       event.preventDefault();
       changePartner(activeIndex + 1);
-    }
-
-    if (key === "ArrowLeft" || key === "ArrowUp") {
+    } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       changePartner(activeIndex - 1);
-    }
-
-    if (key === "Home") {
+    } else if (event.key === "Home") {
       event.preventDefault();
       changePartner(0);
-    }
-
-    if (key === "End") {
+    } else if (event.key === "End") {
       event.preventDefault();
-      changePartner(partnerVoices.length - 1);
+      changePartner(totalPartners - 1);
     }
   };
 
@@ -115,6 +111,7 @@ export function PartnerVoicesSection() {
           ref={tilt.ref}
           className="pv-stage"
           aria-live="polite"
+          onKeyDown={handleStageKeyDown}
           onPointerEnter={tilt.onPointerEnter}
           onPointerMove={tilt.onPointerMove}
           onPointerLeave={tilt.onPointerLeave}
@@ -123,7 +120,7 @@ export function PartnerVoicesSection() {
           <div className="pv-brand">
             <div className="pv-brand__inner">
               <p className="pv-brand__eyebrow">Selected Partner</p>
-              <PartnerMark partner={activePartner} />
+              <PartnerMark key={activePartner.id} partner={activePartner} />
               <p className="pv-brand__name">{activePartner.partnerName}</p>
               {activePartner.partnerMeta ? (
                 <p className="pv-brand__meta">{activePartner.partnerMeta}</p>
@@ -133,7 +130,7 @@ export function PartnerVoicesSection() {
             <div className="pv-brand__counter">
               <span>{String(activeIndex + 1).padStart(2, "0")}</span>
               <span className="pv-brand__counter-line" aria-hidden="true" />
-              <span>{String(partnerVoices.length).padStart(2, "0")}</span>
+              <span>{String(totalPartners).padStart(2, "0")}</span>
             </div>
           </div>
 
@@ -210,44 +207,7 @@ export function PartnerVoicesSection() {
             </button>
           </div>
         </div>
-
-        <div
-          className="pv-selector"
-          role="tablist"
-          aria-label="Choose a partner testimonial"
-          onKeyDown={handleSelectorKeyDown}
-        >
-          {partnerVoices.map((partner, index) => {
-            const selected = partner.id === activePartner.id;
-
-            return (
-              <button
-                key={partner.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`partner-panel-${partner.id}`}
-                id={`tab-${partner.id}`}
-                tabIndex={selected ? 0 : -1}
-                className={`pv-selector__item${
-                  selected ? " pv-selector__item--active" : ""
-                }`}
-                onClick={() => {
-                  setActiveId(partner.id);
-                  setExpandedId(null);
-                }}
-              >
-                <span className="pv-selector__index">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="pv-selector__name">{partner.partnerName}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
     </section>
   );
 }
-
-export default PartnerVoicesSection;

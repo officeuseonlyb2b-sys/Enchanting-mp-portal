@@ -8,6 +8,7 @@ import {
   type MapDestination,
 } from "../../../data/mapDestinations";
 import DestinationPopup from "./DestinationPopup";
+import NarmadaParikrama from "./parikrama/NarmadaParikrama";
 
 // ─── Madhya Pradesh SVG outline (Donor Asset) ──────────────────────────────
 // Exact boundary path from map-donor-ref/madhya-pradesh.svg
@@ -61,20 +62,23 @@ export default function InteractiveMPMap() {
   const [popupAnchor, setPopupAnchor] = useState({ x: 0, y: 0 });
   const [containerSize, setContainerSize] = useState({ w: 800, h: 529 });
 
-  // Dynamically observe container size to inform popup bounding
+  // Dynamically observe container size to inform popup bounding without redundant renders
   useEffect(() => {
-    if (!containerRef.current) return;
+    const ct = containerRef.current;
+    if (!ct) return;
     const updateSize = () => {
-      if (containerRef.current) {
-        setContainerSize({
-          w: containerRef.current.offsetWidth,
-          h: containerRef.current.offsetHeight,
-        });
-      }
+      const nextW = ct.offsetWidth;
+      const nextH = ct.offsetHeight;
+      setContainerSize((prev) => (prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }));
     };
     updateSize();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateSize);
+    observer?.observe(ct);
     window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", updateSize);
+    };
   }, []);
 
   // Convert SVG user-space coords (0 0 800 529) to container px with preserveAspectRatio "xMidYMid meet"
@@ -358,6 +362,8 @@ export default function InteractiveMPMap() {
             strokeDasharray="18 40"
           />
         </g>
+
+        <NarmadaParikrama river={NARMADA_PATH} outline={MP_PATH} paused={Boolean(activeId || popupDest)} />
 
         {/* ── 5. Destination markers ───────────────────────────────────────── */}
         {mapDestinations.map((dest) => {

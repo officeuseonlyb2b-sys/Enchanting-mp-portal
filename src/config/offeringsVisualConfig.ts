@@ -19,7 +19,8 @@ export const offeringsVisualConfig = {
   },
   hero: {
     height: 'clamp(330px, 31vw, 460px)',
-    image: '/offerings-assets/hero-panorama.jpg',
+    // Planned custom hero path: '/offerings-assets/hero-panorama.jpg' (empty falls back cleanly to CSS gradient without 404/SPA HTML fetch).
+    image: '',
     // Replace image with a high-res custom hero later if desired.
     imagePosition: 'center center',
     tintOpacity: 0.1,

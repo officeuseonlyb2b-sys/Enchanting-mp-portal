@@ -280,13 +280,18 @@ export function WhatWeOfferSection() {
                 />
               ) : null}
               <div className="wo-image-veil" aria-hidden="true" />
+              <div className="wo-image-veil-top" aria-hidden="true" />
+              <div className="wo-top-overlay">
+                <div key={offering.id} className={reducedMotion ? undefined : "wo-fade"}>
+                  <p className="wo-cat">{offering.category}</p>
+                  <h3 className="wo-title">{offering.title}</h3>
+                </div>
+              </div>
             </div>
 
             <div className="wo-body">
               <div className="wo-copy">
                 <div key={offering.id} className={reducedMotion ? undefined : "wo-fade"}>
-                  <p className="wo-cat">{offering.category}</p>
-                  <h3 className="wo-title">{offering.title}</h3>
                   <p className="wo-desc">{offering.description}</p>
                 </div>
 

@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -16,6 +17,21 @@ import MadhyaPradeshHighlightSlide from "./MadhyaPradeshHighlightSlide";
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * Sets track scrollLeft instantaneously without CSS smooth-scroll or
+ * scroll-snap interference so seamless loop rebasing is invisible.
+ */
+function jumpScrollLeft(el: HTMLElement, left: number): void {
+  const prevSnap = el.style.scrollSnapType;
+  const prevBehavior = el.style.scrollBehavior;
+  el.style.scrollSnapType = "none";
+  el.style.scrollBehavior = "auto";
+  el.scrollLeft = left;
+  void el.scrollLeft;
+  el.style.scrollSnapType = prevSnap;
+  el.style.scrollBehavior = prevBehavior;
 }
 
 // ---------------------------------------------------------------------------
@@ -48,6 +64,10 @@ function ArrowIcon({ direction }: { direction: "prev" | "next" }) {
 // ---------------------------------------------------------------------------
 
 const AUTOPLAY_INTERVAL = 4000; // ms — advance one slide every 4 seconds
+const SLIDE_COUNT = madhyaPradeshHighlights.length;
+const LOOP_COPIES = [0, 1, 2] as const; // [Prev buffer | Main set | Next buffer]
+const CENTER_COPY = 1;
+const SETTLE_DEBOUNCE_MS = 140;
 
 // ---------------------------------------------------------------------------
 // Component
@@ -57,142 +77,192 @@ export default function MadhyaPradeshHighlightsCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Stable interval handle — never recreated, avoids React Strict Mode double-firing
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
   const [inView, setInView] = useState(false);
 
-  // Runtime flags stored in refs so they are readable inside the interval
-  // callback without stale closure issues.
+  // Cached slide offsets relative to track scrollLeft = 0
+  const slideOffsetsRef = useRef<number[]>([]);
+  const activeLogicalIndexRef = useRef(0);
+  const targetSlideIndexRef = useRef(SLIDE_COUNT);
+  const isAnimatingRef = useRef(false);
+  const initializedRef = useRef(false);
+
   const isInViewport = useRef(false);
-  const isPageVisible = useRef(true);
-  const isTouching = useRef(false); // true only during an active touch gesture
+  const isPageVisible = useRef(
+    typeof document === "undefined" ? true : document.visibilityState === "visible",
+  );
+  const isTouching = useRef(false);
 
-  // ---------------------------------------------------------------------------
-  // Core navigation — reads DOM directly so it never goes stale
-  // ---------------------------------------------------------------------------
-
-  const goNextSlide = useCallback(() => {
+  const measureSlides = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-
     const slides = el.querySelectorAll<HTMLElement>("[data-slide]");
-    if (!slides.length) return;
+    if (!slides.length) {
+      slideOffsetsRef.current = [];
+      return;
+    }
+    const baseLeft = slides[0].offsetLeft;
+    slideOffsetsRef.current = Array.from(slides, (slide) => slide.offsetLeft - baseLeft);
+  }, []);
 
-    const totalSlides = slides.length;
-    const trackScrollLeft = el.scrollLeft;
-
-    // Find the index of the slide whose left edge is closest to the current
-    // scroll position (i.e. the "current" leftmost visible slide).
-    let currentIndex = 0;
+  const findNearestSlideIndex = useCallback((scrollLeft: number): number => {
+    const offsets = slideOffsetsRef.current;
+    if (!offsets.length) return SLIDE_COUNT;
+    let nearest = SLIDE_COUNT;
     let minDist = Infinity;
-    slides.forEach((slide, i) => {
-      const dist = Math.abs(slide.offsetLeft - trackScrollLeft);
+    for (let i = 0; i < offsets.length; i += 1) {
+      const dist = Math.abs(offsets[i] - scrollLeft);
       if (dist < minDist) {
         minDist = dist;
-        currentIndex = i;
+        nearest = i;
       }
-    });
-
-    const nextIndex = (currentIndex + 1) % totalSlides;
-    const targetLeft = slides[nextIndex].offsetLeft;
-
-    el.scrollTo({
-      left: targetLeft,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    }
+    return nearest;
   }, []);
 
-  const goPrevSlide = useCallback(() => {
+  const recenterToCenterCopy = useCallback(() => {
     const el = trackRef.current;
-    if (!el) return;
+    const offsets = slideOffsetsRef.current;
+    if (!el || offsets.length < SLIDE_COUNT * 3) return;
 
-    const slides = el.querySelectorAll<HTMLElement>("[data-slide]");
-    if (!slides.length) return;
+    const currentIdx = findNearestSlideIndex(el.scrollLeft);
+    const logicalIdx = ((currentIdx % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
+    activeLogicalIndexRef.current = logicalIdx;
 
-    const totalSlides = slides.length;
-    const trackScrollLeft = el.scrollLeft;
+    const centerIdx = CENTER_COPY * SLIDE_COUNT + logicalIdx;
+    targetSlideIndexRef.current = centerIdx;
 
-    let currentIndex = 0;
-    let minDist = Infinity;
-    slides.forEach((slide, i) => {
-      const dist = Math.abs(slide.offsetLeft - trackScrollLeft);
-      if (dist < minDist) {
-        minDist = dist;
-        currentIndex = i;
-      }
-    });
+    if (currentIdx !== centerIdx) {
+      const deltaPx = offsets[centerIdx] - offsets[currentIdx];
+      jumpScrollLeft(el, el.scrollLeft + deltaPx);
+    }
+  }, [findNearestSlideIndex]);
 
-    const prevIndex = (currentIndex - 1 + totalSlides) % totalSlides;
-    const targetLeft = slides[prevIndex].offsetLeft;
-
-    el.scrollTo({
-      left: targetLeft,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
-  }, []);
+  // Position track on the canonical center copy before first paint
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el || SLIDE_COUNT === 0) return;
+    measureSlides();
+    const offsets = slideOffsetsRef.current;
+    if (!initializedRef.current && offsets.length >= SLIDE_COUNT * 2) {
+      const initialIdx = CENTER_COPY * SLIDE_COUNT;
+      jumpScrollLeft(el, offsets[initialIdx]);
+      targetSlideIndexRef.current = initialIdx;
+      activeLogicalIndexRef.current = 0;
+      initializedRef.current = true;
+    }
+  }, [measureSlides]);
 
   // ---------------------------------------------------------------------------
-  // Arrow state (canPrev / canNext)
+  // Seamless infinite navigation
   // ---------------------------------------------------------------------------
 
-  const updateArrows = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setCanPrev(el.scrollLeft > 10);
-    setCanNext(el.scrollLeft < max - 10);
-  }, []);
+  const stepSlide = useCallback(
+    (delta: 1 | -1) => {
+      const el = trackRef.current;
+      if (!el || SLIDE_COUNT === 0) return;
+      if (slideOffsetsRef.current.length === 0) measureSlides();
+      const offsets = slideOffsetsRef.current;
+      if (offsets.length < SLIDE_COUNT * 3) return;
+
+      let baseIdx = isAnimatingRef.current
+        ? targetSlideIndexRef.current
+        : findNearestSlideIndex(el.scrollLeft);
+      let nextIdx = baseIdx + delta;
+
+      // If rapid repeated clicks reach the outer buffer edge, rebase seamlessly first
+      if (nextIdx >= offsets.length || nextIdx < 0) {
+        const copyShift = nextIdx >= offsets.length ? -SLIDE_COUNT : SLIDE_COUNT;
+        const shiftedIdx = Math.max(0, Math.min(offsets.length - 1, baseIdx + copyShift));
+        const deltaPx = offsets[shiftedIdx] - offsets[baseIdx];
+        jumpScrollLeft(el, el.scrollLeft + deltaPx);
+        baseIdx = shiftedIdx;
+        nextIdx = baseIdx + delta;
+      }
+
+      targetSlideIndexRef.current = nextIdx;
+      activeLogicalIndexRef.current = ((nextIdx % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
+
+      if (prefersReducedMotion()) {
+        isAnimatingRef.current = false;
+        const logicalIdx = activeLogicalIndexRef.current;
+        const centerIdx = CENTER_COPY * SLIDE_COUNT + logicalIdx;
+        jumpScrollLeft(el, offsets[centerIdx]);
+        targetSlideIndexRef.current = centerIdx;
+        return;
+      }
+
+      isAnimatingRef.current = true;
+      el.scrollTo({
+        left: offsets[nextIdx],
+        behavior: "smooth",
+      });
+    },
+    [findNearestSlideIndex, measureSlides],
+  );
+
+  const goNextSlide = useCallback(() => stepSlide(1), [stepSlide]);
+  const goPrevSlide = useCallback(() => stepSlide(-1), [stepSlide]);
+
+  // ---------------------------------------------------------------------------
+  // Scroll settlement & geometry resize observers
+  // ---------------------------------------------------------------------------
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    updateArrows();
-    el.addEventListener("scroll", updateArrows, { passive: true });
-    window.addEventListener("resize", updateArrows);
-    const resizeObs = new ResizeObserver(updateArrows);
+
+    const handleSettled = () => {
+      if (settleTimerRef.current) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+      if (isTouching.current) return;
+      isAnimatingRef.current = false;
+      recenterToCenterCopy();
+    };
+
+    const handleScroll = () => {
+      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = setTimeout(handleSettled, SETTLE_DEBOUNCE_MS);
+    };
+
+    const onGeometryChange = () => {
+      measureSlides();
+      const offsets = slideOffsetsRef.current;
+      if (offsets.length < SLIDE_COUNT * 3 || isTouching.current || isAnimatingRef.current) {
+        return;
+      }
+      const centerIdx = CENTER_COPY * SLIDE_COUNT + activeLogicalIndexRef.current;
+      targetSlideIndexRef.current = centerIdx;
+      jumpScrollLeft(el, offsets[centerIdx]);
+    };
+
+    el.addEventListener("scroll", handleScroll, { passive: true });
+    el.addEventListener("scrollend", handleSettled);
+    window.addEventListener("resize", onGeometryChange);
+    const resizeObs = new ResizeObserver(onGeometryChange);
     resizeObs.observe(el);
+
     return () => {
-      el.removeEventListener("scroll", updateArrows);
-      window.removeEventListener("resize", updateArrows);
+      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+      el.removeEventListener("scroll", handleScroll);
+      el.removeEventListener("scrollend", handleSettled);
+      window.removeEventListener("resize", onGeometryChange);
       resizeObs.disconnect();
     };
-  }, [updateArrows]);
+  }, [measureSlides, recenterToCenterCopy]);
 
   // ---------------------------------------------------------------------------
   // Stable autoplay engine
-  //
-  // A single setInterval is started/stopped based on:
-  //   • whether the section is in the viewport (≥20%)
-  //   • whether the browser tab is visible
-  //   • whether the user is actively touching / dragging
-  //   • whether prefers-reduced-motion is set
-  //
-  // NOTE: Hover does NOT pause autoplay (per requirements).
-  //
-  // The interval callback reads goNextSlide via a stable ref so there is zero
-  // stale-closure risk even after React re-renders.
   // ---------------------------------------------------------------------------
 
-  // Keep a fresh ref to goNextSlide so the interval callback always calls the
-  // latest version without needing to be recreated.
   const goNextRef = useRef(goNextSlide);
   useEffect(() => {
     goNextRef.current = goNextSlide;
   }, [goNextSlide]);
-
-  const startInterval = useCallback(() => {
-    if (prefersReducedMotion()) return;
-    if (intervalRef.current !== null) return; // already running — don't double-start
-    intervalRef.current = setInterval(() => {
-      if (!isInViewport.current || !isPageVisible.current || isTouching.current) {
-        return; // skip this tick but keep the interval alive
-      }
-      goNextRef.current();
-    }, AUTOPLAY_INTERVAL);
-  }, []);
 
   const stopInterval = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -201,7 +271,26 @@ export default function MadhyaPradeshHighlightsCarousel() {
     }
   }, []);
 
-  // Reset: stop + restart gives a fresh 4-second window after manual interaction
+  const startInterval = useCallback(() => {
+    if (prefersReducedMotion()) return;
+    if (!isInViewport.current || !isPageVisible.current) return;
+    if (intervalRef.current !== null) return;
+    intervalRef.current = setInterval(() => {
+      if (!isInViewport.current || !isPageVisible.current || isTouching.current) {
+        return;
+      }
+      goNextRef.current();
+    }, AUTOPLAY_INTERVAL);
+  }, []);
+
+  const syncAutoplay = useCallback(() => {
+    if (isInViewport.current && isPageVisible.current && !prefersReducedMotion()) {
+      startInterval();
+    } else {
+      stopInterval();
+    }
+  }, [startInterval, stopInterval]);
+
   const resetInterval = useCallback(() => {
     if (prefersReducedMotion()) return;
     stopInterval();
@@ -209,7 +298,7 @@ export default function MadhyaPradeshHighlightsCarousel() {
   }, [stopInterval, startInterval]);
 
   // ---------------------------------------------------------------------------
-  // IntersectionObserver — scroll-entry reveal + viewport-aware autoplay
+  // IntersectionObserver — reveal + pause when offscreen
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
@@ -219,15 +308,10 @@ export default function MadhyaPradeshHighlightsCarousel() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setInView(true); // one-shot: triggers CSS fade-up reveal
+          setInView(true);
         }
         isInViewport.current = entry.isIntersecting;
-
-        if (entry.isIntersecting) {
-          startInterval(); // carousel entered viewport — start autoplay
-        } else {
-          stopInterval(); // carousel left viewport — stop autoplay
-        }
+        syncAutoplay();
       },
       { threshold: 0.2 },
     );
@@ -237,37 +321,38 @@ export default function MadhyaPradeshHighlightsCarousel() {
       observer.disconnect();
       stopInterval();
     };
-  // startInterval and stopInterval are stable (no deps that change)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [syncAutoplay, stopInterval]);
 
   // ---------------------------------------------------------------------------
-  // Page / tab visibility
+  // Page / tab visibility — pause interval when tab is hidden
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
     const handleVisibility = () => {
       isPageVisible.current = document.visibilityState === "visible";
-      // The interval continues running; its callback skips ticks when hidden.
-      // When the tab comes back, the next tick will fire naturally.
+      syncAutoplay();
     };
     document.addEventListener("visibilitychange", handleVisibility);
     return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
+  }, [syncAutoplay]);
 
   // ---------------------------------------------------------------------------
-  // Touch — pause during active gesture, resume with fresh timer after
+  // Touch — pause during active gesture, recenter & resume timer after momentum
   // ---------------------------------------------------------------------------
 
   const handleTouchStart = useCallback(() => {
     isTouching.current = true;
+    isAnimatingRef.current = false;
   }, []);
 
   const handleTouchEnd = useCallback(() => {
     isTouching.current = false;
-    // Give scroll-snap time to settle before the next autoplay tick
     resetInterval();
-  }, [resetInterval]);
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = setTimeout(() => {
+      if (!isTouching.current) recenterToCenterCopy();
+    }, SETTLE_DEBOUNCE_MS);
+  }, [recenterToCenterCopy, resetInterval]);
 
   // ---------------------------------------------------------------------------
   // Keyboard navigation
@@ -325,7 +410,6 @@ export default function MadhyaPradeshHighlightsCarousel() {
                 "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
                 "hover:border-ink/20 hover:bg-white hover:shadow-[0_8px_22px_rgba(23,20,17,0.1)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
-                !canPrev && "cursor-not-allowed opacity-35 shadow-none hover:bg-cream",
                 "md:h-12 md:w-12",
               )}
             >
@@ -342,7 +426,6 @@ export default function MadhyaPradeshHighlightsCarousel() {
                 "flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-cream text-ink shadow-[0_6px_18px_rgba(23,20,17,0.07)] transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
                 "hover:border-ink/20 hover:bg-white hover:shadow-[0_8px_22px_rgba(23,20,17,0.1)]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
-                !canNext && "cursor-not-allowed opacity-35 shadow-none hover:bg-cream",
                 "md:h-12 md:w-12",
               )}
             >
@@ -371,13 +454,17 @@ export default function MadhyaPradeshHighlightsCarousel() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {madhyaPradeshHighlights.map((item, index) => (
-            <MadhyaPradeshHighlightSlide
-              key={item.id}
-              item={item}
-              index={index}
-            />
-          ))}
+          {LOOP_COPIES.map((copy) =>
+            madhyaPradeshHighlights.map((item, idx) => (
+              <MadhyaPradeshHighlightSlide
+                key={`${copy}-${item.id}`}
+                item={item}
+                index={idx}
+                isClone={copy !== CENTER_COPY}
+                eagerLoad={inView}
+              />
+            )),
+          )}
         </div>
       </div>
     </section>

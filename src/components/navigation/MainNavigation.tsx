@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
-import { NavLink, usePathname } from "../../router/Router";
+import { Link, NavLink, usePathname } from "../../router/Router";
 import { ChevronDownIcon } from "../icons/Icons";
 import { DiscoverMegaMenu } from "./DiscoverMegaMenu";
 import { OfferingsMenu } from "./OfferingsMenu";
@@ -15,10 +15,10 @@ type MainNavigationProps = {
   setOpenMenu: (menu: MenuKey | null) => void;
 };
 
-const items: { key: MenuKey; label: string; match: (path: string) => boolean }[] = [
+const items: { key: MenuKey; label: string; href?: string; match: (path: string) => boolean }[] = [
   { key: "discover", label: "Discover", match: (p) => p.startsWith("/discover") || p.startsWith("/destinations") },
   { key: "offerings", label: "Our Offerings", match: (p) => p.startsWith("/packages") },
-  { key: "about", label: "About Us", match: (p) => p.startsWith("/about") },
+  { key: "about", label: "About Us", href: "/about/who-we-are", match: (p) => p.startsWith("/about") },
   { key: "marketing", label: "Marketing Support", match: (p) => p.startsWith("/marketing-support") },
 ];
 
@@ -45,18 +45,13 @@ export function MainNavigation({ openMenu, setOpenMenu }: MainNavigationProps) {
   }, [pathname, setOpenMenu]);
 
   return (
-    <nav aria-label="Primary" className="hidden lg:flex lg:items-center">
-      <ul className="flex items-center lg:gap-0.5 xl:gap-1">
-        <li>
+    <nav aria-label="Primary" className="nav-primary">
+      <ul className="nav-menu-list">
+        <li className="nav-item nav-item--home">
           <NavLink
             to="/"
             exact
-            className={(active) =>
-              cn(
-                "nav-underline inline-flex h-10 items-center whitespace-nowrap px-2 text-[13.5px] font-medium tracking-[0.01em] nav-text-muted transition-colors duration-150 nav-text-hover xl:px-3 xl:text-[14.5px]",
-                active && "nav-text-active",
-              )
-            }
+            className="nav-item-link nav-underline"
             data-active={pathname === "/" ? "true" : "false"}
           >
             Home
@@ -67,6 +62,7 @@ export function MainNavigation({ openMenu, setOpenMenu }: MainNavigationProps) {
             key={item.key}
             itemKey={item.key}
             label={item.label}
+            href={item.href}
             active={item.match(pathname)}
             open={openMenu === item.key}
             onOpen={() => {
@@ -80,7 +76,7 @@ export function MainNavigation({ openMenu, setOpenMenu }: MainNavigationProps) {
               <DiscoverMegaMenu id="discover-megamenu" open={openMenu === "discover"} onNavigate={() => setOpenMenu(null)} />
             )}
             {item.key === "offerings" && (
-              <OfferingsMenu id="offerings-megamenu" onNavigate={() => setOpenMenu(null)} />
+              <OfferingsMenu id="offerings-megamenu" open={openMenu === "offerings"} onNavigate={() => setOpenMenu(null)} />
             )}
             {item.key === "about" && <AboutMenu id="about-megamenu" onNavigate={() => setOpenMenu(null)} />}
             {item.key === "marketing" && (
@@ -96,6 +92,7 @@ export function MainNavigation({ openMenu, setOpenMenu }: MainNavigationProps) {
 function DropdownItem({
   itemKey,
   label,
+  href,
   active,
   open,
   onOpen,
@@ -105,6 +102,7 @@ function DropdownItem({
 }: {
   itemKey: MenuKey;
   label: string;
+  href?: string;
   active: boolean;
   open: boolean;
   onOpen: () => void;
@@ -113,13 +111,23 @@ function DropdownItem({
   children: ReactNode;
 }) {
   const buttonId = useId();
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const suppressNextFocusOpenRef = useRef(false);
+  const pointerDownRef = useRef(false);
   const menuId = `${itemKey}-megamenu`;
-  const isDiscover = itemKey === "discover";
 
-  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const closeAndReturnFocus = () => {
+    onClose();
+    const trigger = triggerRef.current;
+    if (trigger && document.activeElement !== trigger) {
+      suppressNextFocusOpenRef.current = true;
+      trigger.focus();
+    }
+  };
+
+  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") {
-      onClose();
-      (event.currentTarget as HTMLButtonElement).focus();
+      closeAndReturnFocus();
       return;
     }
 
@@ -133,38 +141,105 @@ function DropdownItem({
     }
   };
 
+  const handleItemKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
+    if (event.key === "Escape" && open) {
+      event.stopPropagation();
+      closeAndReturnFocus();
+    }
+  };
+
+  const handleTriggerFocus = () => {
+    if (suppressNextFocusOpenRef.current) {
+      suppressNextFocusOpenRef.current = false;
+      return;
+    }
+    if (pointerDownRef.current) {
+      pointerDownRef.current = false;
+      return;
+    }
+    onOpen();
+  };
+
   return (
-    <li className="relative" onMouseEnter={onOpen} onMouseLeave={onScheduleClose}>
-      <button
-        id={buttonId}
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-controls={menuId}
-        onClick={() => (open ? onClose() : onOpen())}
-        onFocus={onOpen}
-        onKeyDown={handleTriggerKeyDown}
-        className={cn(
-          "nav-underline inline-flex h-10 items-center gap-1 whitespace-nowrap px-2 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-150 xl:px-3 xl:text-[14.5px]",
-          open || active ? "nav-text-active" : "nav-text-muted nav-text-hover",
-        )}
-        data-active={open || active ? "true" : "false"}
-      >
-        {label}
-        <ChevronDownIcon
-          size={13}
-          className={cn(
-            "text-current opacity-60 transition-transform duration-200 motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
-      </button>
+    <li
+      className={cn("nav-item relative", `nav-item--${itemKey}`)}
+      onMouseEnter={onOpen}
+      onMouseLeave={onScheduleClose}
+      onKeyDown={handleItemKeyDown}
+    >
+      {href ? (
+        <span
+          className="nav-item-link nav-underline nav-item-split"
+          data-active={open || active ? "true" : "false"}
+        >
+          <Link
+            to={href}
+            onPointerDown={() => {
+              pointerDownRef.current = true;
+            }}
+            onClick={onClose}
+            onFocus={handleTriggerFocus}
+            onKeyDown={handleTriggerKeyDown}
+            className="nav-split-link"
+          >
+            {label}
+          </Link>
+          <button
+            ref={triggerRef}
+            id={buttonId}
+            type="button"
+            aria-label={`Toggle ${label} menu`}
+            aria-expanded={open}
+            aria-haspopup="true"
+            aria-controls={menuId}
+            onPointerDown={() => {
+              pointerDownRef.current = true;
+            }}
+            onClick={() => {
+              pointerDownRef.current = false;
+              if (open) onClose();
+              else onOpen();
+            }}
+            onFocus={handleTriggerFocus}
+            onKeyDown={handleTriggerKeyDown}
+            className="nav-split-toggle"
+          >
+            <ChevronDownIcon size={13} className="nav-chevron" />
+          </button>
+        </span>
+      ) : (
+        <button
+          ref={triggerRef}
+          id={buttonId}
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="true"
+          aria-controls={menuId}
+          onPointerDown={() => {
+            pointerDownRef.current = true;
+          }}
+          onClick={() => {
+            pointerDownRef.current = false;
+            if (open) onClose();
+            else onOpen();
+          }}
+          onFocus={handleTriggerFocus}
+          onKeyDown={handleTriggerKeyDown}
+          className="nav-item-link nav-underline"
+          data-active={open || active ? "true" : "false"}
+        >
+          {label}
+          <ChevronDownIcon size={13} className="nav-chevron" />
+        </button>
+      )}
       <div
         className={cn(
-          "z-50 pt-3 transition-opacity duration-200 motion-reduce:transition-none",
-          isDiscover
-            ? "fixed left-1/2 top-full -mt-1.5 w-[min(1100px,calc(100vw-2rem))] -translate-x-1/2"
-            : "absolute left-0 top-11",
+          "nav-dropdown-slot",
+          itemKey === "discover"
+            ? "nav-dropdown-slot--discover"
+            : itemKey === "offerings"
+              ? "nav-dropdown-slot--offerings"
+              : "nav-dropdown-slot--aligned",
           open ? "visible opacity-100" : "invisible pointer-events-none opacity-0",
         )}
         aria-hidden={!open}

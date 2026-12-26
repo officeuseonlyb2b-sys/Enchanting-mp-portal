@@ -8,18 +8,18 @@ import {
   type KeyboardEvent,
 } from "react";
 import {
-  footprintEvents,
-  footprintYears,
-  getEventsByYear,
-  type FootprintEvent,
-} from "../../data/footprints";
+  allFootprintEvents,
+  allFootprintYears,
+  getAllEventsByYear,
+  type AnyFootprintEvent,
+} from "../../data/allFootprintEvents";
 import { EditorialSectionHeading } from "./EditorialSectionHeading";
 import { PremiumTilt } from "../ui/PremiumTilt";
 import { Link } from "../../router/Router";
 import "./FootprintsSection.css";
 
-const DEFAULT_EVENT_ID = "itb-berlin-2026";
 const FADE_MS = 240;
+const HAS_LOCAL_FOOTPRINT_PHOTOS = true;
 
 function padIndex(value: number): string {
   return String(value).padStart(2, "0");
@@ -31,36 +31,34 @@ function prefersReducedMotion(): boolean {
 }
 
 export function FootprintsSection() {
-  const defaultEvent =
-    footprintEvents.find((event) => event.id === DEFAULT_EVENT_ID) ??
-    footprintEvents[footprintEvents.length - 1] ??
-    footprintEvents[0];
+  const defaultEvent = allFootprintEvents[0];
 
   const [selectedYear, setSelectedYear] = useState(defaultEvent.year);
   const [selectedId, setSelectedId] = useState(defaultEvent.id);
-  const [displayed, setDisplayed] = useState<FootprintEvent>(defaultEvent);
+  const [displayed, setDisplayed] = useState<AnyFootprintEvent>(defaultEvent);
   const [isFading, setIsFading] = useState(false);
 
   const yearButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const chapterListRef = useRef<HTMLUListElement | null>(null);
   const chapterButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const fadeTimer = useRef<number | null>(null);
 
-  const yearEvents = useMemo(() => getEventsByYear(selectedYear), [selectedYear]);
+  const yearEvents = useMemo(() => getAllEventsByYear(selectedYear), [selectedYear]);
 
   const selectedEvent = useMemo(() => {
     return (
-      footprintEvents.find((event) => event.id === selectedId) ?? defaultEvent
+      allFootprintEvents.find((event) => event.id === selectedId) ?? defaultEvent
     );
   }, [selectedId, defaultEvent]);
 
-  const selectedIndex = footprintEvents.findIndex(
+  const selectedIndex = allFootprintEvents.findIndex(
     (event) => event.id === displayed.id,
   );
-  const yearIndex = footprintYears.indexOf(selectedYear);
+  const yearIndex = allFootprintYears.indexOf(selectedYear);
   const progress =
-    footprintYears.length <= 1
+    allFootprintYears.length <= 1
       ? 0
-      : (Math.max(yearIndex, 0) / (footprintYears.length - 1)) * 100;
+      : (Math.max(yearIndex, 0) / (allFootprintYears.length - 1)) * 100;
 
   useEffect(() => {
     if (displayed.id === selectedEvent.id) return;
@@ -83,8 +81,22 @@ export function FootprintsSection() {
     };
   }, [selectedEvent, displayed.id]);
 
+  // Keep active event title smoothly visible inside the horizontal chapter strip only
+  useEffect(() => {
+    const idx = yearEvents.findIndex((event) => event.id === selectedId);
+    const btn = idx >= 0 ? chapterButtonRefs.current[idx] : null;
+    const list = chapterListRef.current;
+    if (!btn || !list || list.scrollWidth <= list.clientWidth) return;
+    const targetLeft =
+      btn.offsetLeft - (list.clientWidth - btn.offsetWidth) / 2;
+    list.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, [selectedId, yearEvents]);
+
   const selectYear = useCallback((year: number) => {
-    const events = getEventsByYear(year);
+    const events = getAllEventsByYear(year);
     if (!events.length) return;
     setSelectedYear(year);
     setSelectedId((currentId) => {
@@ -93,7 +105,7 @@ export function FootprintsSection() {
     });
   }, []);
 
-  const selectEvent = useCallback((event: FootprintEvent) => {
+  const selectEvent = useCallback((event: AnyFootprintEvent) => {
     setSelectedYear(event.year);
     setSelectedId(event.id);
   }, []);
@@ -102,7 +114,7 @@ export function FootprintsSection() {
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const last = footprintYears.length - 1;
+    const last = allFootprintYears.length - 1;
     let next = index;
 
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
@@ -118,7 +130,7 @@ export function FootprintsSection() {
     }
 
     event.preventDefault();
-    selectYear(footprintYears[next]);
+    selectYear(allFootprintYears[next]);
     yearButtonRefs.current[next]?.focus();
   };
 
@@ -169,7 +181,7 @@ export function FootprintsSection() {
             className="fp-timeline"
             style={
               {
-                "--year-count": footprintYears.length,
+                "--year-count": allFootprintYears.length,
                 "--fp-progress": `${progress}%`,
               } as CSSProperties
             }
@@ -179,9 +191,9 @@ export function FootprintsSection() {
             <div className="fp-track" aria-hidden="true">
               <span className="fp-track-fill" />
             </div>
-            {footprintYears.map((year, index) => {
+            {allFootprintYears.map((year, index) => {
               const isSelected = year === selectedYear;
-              const isMulti = getEventsByYear(year).length > 1;
+              const isMulti = getAllEventsByYear(year).length > 1;
               return (
                 <button
                   key={year}
@@ -211,6 +223,7 @@ export function FootprintsSection() {
 
         {/* ── Event chapters selector (multi-event years) ───── */}
         <ul
+          ref={chapterListRef}
           className="fp-chapters"
           data-visible={yearEvents.length > 1 ? "true" : "false"}
           role="tablist"
@@ -261,21 +274,24 @@ export function FootprintsSection() {
           <div className="fp-visual">
             <PremiumTilt strength="featured" className="fp-visual-tilt">
               <div className="fp-visual-frame">
-                <img
-                  className="fp-image"
-                  src={displayed.image}
-                  alt={displayed.imageAlt}
-                  width={1600}
-                  height={1200}
-                  loading="lazy"
-                  decoding="async"
-                  onLoad={(event) => {
-                    event.currentTarget.style.opacity = "1";
-                  }}
-                  onError={(event) => {
-                    event.currentTarget.style.opacity = "0";
-                  }}
-                />
+                {HAS_LOCAL_FOOTPRINT_PHOTOS && (
+                  <img
+                    key={displayed.id}
+                    className={`fp-image${displayed.id === "pench-2025" ? " object-contain" : ""}`}
+                    src={displayed.image}
+                    alt={displayed.imageAlt}
+                    width={1600}
+                    height={1200}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={(event) => {
+                      event.currentTarget.style.opacity = "1";
+                    }}
+                    onError={(event) => {
+                      event.currentTarget.style.opacity = "0";
+                    }}
+                  />
+                )}
                 <p className="fp-image-caption">{placeLabel}</p>
               </div>
             </PremiumTilt>
@@ -289,7 +305,7 @@ export function FootprintsSection() {
               <p className="fp-index">
                 <span>{padIndex(selectedIndex + 1)}</span>
                 <span className="fp-index-rule" aria-hidden="true" />
-                <span>{padIndex(footprintEvents.length)}</span>
+                <span>{padIndex(allFootprintEvents.length)}</span>
               </p>
               <p className="fp-place">
                 {displayed.city} · {displayed.country}
@@ -299,8 +315,8 @@ export function FootprintsSection() {
               <p className="fp-story">{displayed.shortDescription}</p>
               <Link
                 className="fp-cta"
-                to={`/create-query?notes=${encodeURIComponent(`Inquiry regarding ${displayed.eventName} (${displayed.city}, ${displayed.country} - ${displayed.year})`)}`}
-                aria-label={`Inquire about ${displayed.eventName}`}
+                to={displayed.storyUrl}
+                aria-label={`View story: ${displayed.eventName}`}
               >
                 View Story
                 <span className="fp-cta-arrow" aria-hidden="true">

@@ -11,6 +11,7 @@ import { TopExperiencesSection } from "../components/home/TopExperiencesSection"
 import { FeaturedAccommodationsSection } from "../components/home/FeaturedAccommodationsSection";
 import { TopJourneysSection } from "../components/home/TopJourneysSection";
 import { UpcomingGroupsSection } from "../components/home/UpcomingGroupsSection";
+import { SHOW_UPCOMING_GROUPS } from "../config/homeSectionVisibility";
 import { LuxuryExperienceSection } from "../components/home/luxury/LuxuryExperienceSection";
 import { UpcomingToLuxuryTransition } from "../components/home/UpcomingToLuxuryTransition";
 import { FootprintsSection } from "../components/home/FootprintsSection";
@@ -47,7 +48,7 @@ export function HomePage() {
       <TopJourneysSection />
 
       <UpcomingToLuxuryTransition
-        upcoming={<UpcomingGroupsSection />}
+        upcoming={SHOW_UPCOMING_GROUPS ? <UpcomingGroupsSection /> : null}
         luxury={<LuxuryExperienceSection />}
       />
 

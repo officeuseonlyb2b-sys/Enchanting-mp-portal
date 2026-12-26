@@ -56,8 +56,11 @@ export default function CinematicEnvelopeGallery({
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [viewport, setViewport] = useState({ w: 1280, h: 800 });
   const [ready, setReady] = useState(false);
+  const [sectionApproached, setSectionApproached] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [aspectRatios, setAspectRatios] = useState<Record<string, number>>({});
+
+  const sectionRef = useRef<HTMLElement>(null);
 
   const handleRatio = useCallback((imageSrc: string, ratio: number) => {
     if (!imageSrc || !ratio || !isFinite(ratio) || ratio <= 0) return;
@@ -67,25 +70,57 @@ export default function CinematicEnvelopeGallery({
     });
   }, []);
 
-  // Pre-fetch natural aspect ratios of all photos in collection
+  // Defer gallery image preloading until the section approaches the viewport or opens
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || sectionApproached) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSectionApproached(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSectionApproached(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [sectionApproached]);
+
+  // Pre-fetch natural aspect ratios only after section is approached or gallery opens
   useEffect(() => {
     if (!photos || photos.length === 0) return;
+    if (!sectionApproached && state === "closed") return;
+    let cancelled = false;
+    const activeImages: HTMLImageElement[] = [];
     photos.forEach((photo) => {
       const src = photo.image;
       if (!src) return;
       const img = new Image();
+      activeImages.push(img);
+      img.decoding = "async";
       img.src = src;
       if (img.complete && img.naturalWidth && img.naturalHeight) {
         handleRatio(src, img.naturalWidth / img.naturalHeight);
       } else {
         img.onload = () => {
-          if (img.naturalWidth && img.naturalHeight) {
+          if (!cancelled && img.naturalWidth && img.naturalHeight) {
             handleRatio(src, img.naturalWidth / img.naturalHeight);
           }
         };
       }
     });
-  }, [photos, handleRatio]);
+    return () => {
+      cancelled = true;
+      activeImages.forEach((img) => {
+        img.onload = null;
+      });
+    };
+  }, [photos, handleRatio, sectionApproached, state]);
 
   const reducedMotion = usePrefersReducedMotion();
   const { isMobile, canHover } = useMediaFlags();
@@ -360,6 +395,7 @@ export default function CinematicEnvelopeGallery({
   return (
     <>
       <section
+        ref={sectionRef}
         className={`satpura satpura-section ${isLeavingIntro ? "is-leaving-intro" : ""} ${activeTheme.galleryBackgroundMode === "solid" ? "is-solid-mode" : ""}`}
         data-state={state}
         data-bg-mode={activeTheme.galleryBackgroundMode}
@@ -380,9 +416,9 @@ export default function CinematicEnvelopeGallery({
             state={state}
             canHover={canHover}
             onOpen={openCollection}
-            onHoverStart={() => { if (state === "closed" && total) setState("hoverOpen"); }}
+            onHoverStart={() => { setSectionApproached(true); if (state === "closed" && total) setState("hoverOpen"); }}
             onHoverEnd={() => { if (state === "hoverOpen") setState("closed"); }}
-            peekImages={photos.map((photo) => ({ src: photo.image, alt: photo.alt }))}
+            peekImages={sectionApproached ? photos.map((photo) => ({ src: photo.image, alt: photo.alt })) : []}
             monogram={content.envelopeMonogram}
             collectionName={content.collectionName}
           />

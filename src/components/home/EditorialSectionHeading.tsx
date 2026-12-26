@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import { useReveal } from "../../hooks/useReveal";
 import "./EditorialSectionHeading.css";
 
@@ -9,7 +9,12 @@ type EditorialSectionHeadingProps = {
   intro: string;
 };
 
-export function EditorialSectionHeading({ eyebrow, scriptWord, title, intro }: EditorialSectionHeadingProps) {
+export const EditorialSectionHeading = memo(function EditorialSectionHeading({
+  eyebrow,
+  scriptWord,
+  title,
+  intro,
+}: EditorialSectionHeadingProps) {
   const { ref, visible } = useReveal<HTMLElement>(0.2);
   const headingId = `${useId().replace(/:/g, "")}-heading`;
 
@@ -33,4 +38,4 @@ export function EditorialSectionHeading({ eyebrow, scriptWord, title, intro }: E
       <p className="editorial-heading__intro">{intro}</p>
     </header>
   );
-}
+});

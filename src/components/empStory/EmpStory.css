@@ -1,0 +1,156 @@
+
+.emp-journal *{box-sizing:border-box}
+.emp-journal{margin:0;background:#fff9ed;color:#153e32;font:17px/1.65 Arial,sans-serif}
+.emp-journal .ej-grid,.emp-journal .ej-steps,.emp-journal .ej-stats,.emp-journal .ej-buttons{display:flex;align-items:center;justify-content:space-between}
+.emp-journal .ej-buttons{gap:10px}
+.emp-journal a{font:bold 14px Arial;color:inherit;background:none;border:1px solid;border-radius:7px;padding:13px 18px}
+.emp-journal a:first-child{background:#154332;color:#fffaf0;border-color:#154332}
+
+.emp-journal .ej-hero{background:linear-gradient(90deg,#fffaeb9c,#fff2d9d9 42%,transparent 61%),var(--ej-panorama) center/100% 100%;height:33.33vw;padding:7.6vw 0 0 6%}
+
+.emp-journal .ej-kicker{font:bold 12px Arial;text-transform:uppercase;letter-spacing:3px;color:#965620}
+.emp-journal .ej-kicker:before{content:'';width:38px;height:1px;background:currentColor;display:inline-block;vertical-align:middle;margin-right:14px}
+
+.emp-journal h1,.emp-journal h2,.emp-journal h3,.emp-journal blockquote{font:400 54px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:-.035em;margin:16px 0 24px;text-wrap:balance}
+.emp-journal h1{font-size:4.05vw}
+.emp-journal i{color:#984624}
+.emp-journal p{margin:14px 0;color:#405249}
+.emp-journal section{padding:88px 10%}
+.emp-journal .ej-intro{text-align:center;padding:58px 15% 56px}
+.emp-journal .ej-intro h3{font-size:35px;line-height:1.13;margin:0 auto 22px;max-width:990px}
+.emp-journal .ej-intro p{max-width:835px;margin:auto}
+
+.emp-journal .ej-grid{gap:8%}
+.emp-journal .ej-grid>div{width:48%}
+.emp-journal .ej-story{padding-top:36px;padding-bottom:124px}
+.emp-journal .ej-album{position:relative;padding:0 6% 5% 0}
+.emp-journal .ej-album img{width:100%;height:510px;object-fit:cover;border-radius:260px 260px 4px 4px}
+.emp-journal .ej-album .ej-print{position:absolute;bottom:0;right:-1%;width:63%;height:205px;transform:rotate(6deg);border:9px solid white;border-bottom:30px solid white;border-radius:0;box-shadow:2px 8px 28px #3213}
+.emp-journal .ej-album em{font:italic 17px "Cormorant Garamond",Georgia,serif;position:absolute;bottom:2px;right:14%;transform:rotate(6deg);color:#5a4526}
+
+.emp-journal .ej-dark{background:#103c31;color:#fff6e4;text-align:center}
+.emp-journal .ej-dark .ej-kicker,.emp-journal .ej-dark i,.emp-journal .ej-dark b{color:#edc180}
+.emp-journal .ej-dark h2{font-size:41px;line-height:1.16;max-width:1020px;margin:23px auto 55px}
+.emp-journal .ej-stats{border-top:1px solid #efce894f;padding-top:44px;gap:6px}
+.emp-journal .ej-stats div{flex:1;font-size:14px}
+.emp-journal .ej-stats b{display:block;font:52px/1.26 "Cormorant Garamond",Georgia,serif}
+.emp-journal .ej-stats div+div{border-left:1px solid #efce894f}
+
+.emp-journal .ej-benefits{text-align:center}
+.emp-journal .ej-benefits>p{max-width:810px;margin:auto}
+.emp-journal .ej-steps{padding:24px 4%;border-block:1px solid #b2834e66;margin:42px 0 52px;font:bold 20px "Cormorant Garamond",Georgia,serif}
+.emp-journal .ej-steps span{color:#b07330}
+.emp-journal .ej-list{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 5%;text-align:left}
+.emp-journal .ej-list b{font:italic 24px "Cormorant Garamond",Georgia,serif;color:#a06332}
+.emp-journal .ej-list h3{margin:7px 0 9px;font-size:29px;letter-spacing:-.02em}
+.emp-journal .ej-list p{margin:0;font-size:16px}
+
+.emp-journal .ej-portal{background:#f5e8cf}
+.emp-journal .ej-portal img{width:100%;height:205px;object-fit:cover;margin-top:12px;border-radius:100px 4px 100px 4px}
+.emp-journal .ej-guide h3{font:36px "Cormorant Garamond",Georgia,serif}
+.emp-journal .ej-guide article{display:flex;align-items:center;gap:18px;border-top:1px solid #956f4e55;padding:15px 0}
+.emp-journal .ej-guide b{font:italic 51px "Cormorant Garamond",Georgia,serif;color:#954428;min-width:45px;text-align:center}
+.emp-journal .ej-guide p{font-size:15px;line-height:1.4;margin:0}
+.emp-journal .ej-guide strong{display:block;font:bold 23px "Cormorant Garamond",Georgia,serif;color:#153e32}
+
+.emp-journal .ej-quote{background:linear-gradient(90deg,#0a281fea,#10241e13);color:ivory;padding:100px 10%}
+.emp-journal .ej-quote .ej-kicker{color:#f4cd93}
+.emp-journal blockquote{max-width:730px;font:italic 53px/1.04 "Cormorant Garamond",Georgia,serif}
+.emp-journal .ej-end{text-align:center;padding-bottom:34px}
+.emp-journal .ej-end p{max-width:790px;margin:14px auto}
+.emp-journal .ej-end h3{font:italic 32px "Cormorant Garamond",Georgia,serif;color:#985032;margin:35px 0 22px}
+.emp-journal .ej-end .ej-buttons{justify-content:center;gap:18px}
+.emp-journal .ej-end a{padding:17px 24px}
+
+@media(max-width:800px){.emp-journal .ej-hero{height:365px;padding:29px 5%;background:linear-gradient(#ffedcc 38%,transparent 56%),var(--ej-panorama) 94% bottom/auto 230px no-repeat}
+.emp-journal h1{font-size:8.15vw;margin:10px 0}
+.emp-journal .ej-kicker{font-size:10px;letter-spacing:1.8px}
+.emp-journal .ej-kicker:before{width:24px;margin-right:8px}
+.emp-journal{font-size:15px}
+.emp-journal section,.emp-journal .ej-intro,.emp-journal .ej-quote{padding:45px 6%}
+.emp-journal .ej-intro h3,.emp-journal .ej-dark h2{font-size:27px}
+.emp-journal .ej-grid{display:block}
+.emp-journal .ej-grid>div{width:100%}
+.emp-journal .ej-album{margin-bottom:44px}
+.emp-journal .ej-album img{height:340px}
+.emp-journal .ej-album .ej-print{height:145px}
+.emp-journal .ej-album em{font-size:13px;right:10%}
+.emp-journal .ej-story{padding:0 6% 35px}
+.emp-journal h2,.emp-journal blockquote{font-size:36px}
+.emp-journal .ej-stats{display:grid;grid-template-columns:1fr 1fr;gap:22px 0;padding-top:28px}
+.emp-journal .ej-stats b{font-size:39px}
+.emp-journal .ej-stats div:nth-child(odd){border:none}
+.emp-journal .ej-stats div{font-size:12px}
+.emp-journal .ej-dark h2{margin-bottom:28px}
+.emp-journal .ej-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;font-size:18px;counter-reset:steps;padding:18px 0;margin:28px 0}
+.emp-journal .ej-steps span{display:none}
+.emp-journal .ej-steps div:before{counter-increment:steps;content:counter(steps) '  ';color:#9b542c}
+.emp-journal .ej-list{display:block}
+.emp-journal .ej-list article{margin-top:18px;padding-left:37px;position:relative}
+.emp-journal .ej-list b{position:absolute;left:0;font-size:20px}
+.emp-journal .ej-list h3{font-size:24px}
+.emp-journal .ej-list p{font-size:15px}
+.emp-journal .ej-guide h3{margin-top:35px;font-size:30px}
+.emp-journal .ej-guide b{font-size:41px}
+.emp-journal .ej-quote{padding:60px 6%}
+.emp-journal .ej-end .ej-buttons{display:grid;gap:10px}
+.emp-journal .ej-end h3{font-size:24px}
+.emp-journal .ej-end{padding-bottom:15px}
+}
+
+.emp-journal .ej-journal,.emp-journal .ej-benefits,.emp-journal .ej-portal,.emp-journal .ej-end,.emp-journal .ej-dark{position:relative;isolation:isolate}
+
+.emp-journal .ej-journal:before,.emp-journal .ej-benefits:before,.emp-journal .ej-portal:before,.emp-journal .ej-end:before,.emp-journal .ej-dark:before{position:absolute;inset:0;content:'';z-index:-1;background:var(--ej-river) center/100% 100% no-repeat;mix-blend-mode:multiply;opacity:.33;pointer-events:none}
+
+.emp-journal .ej-journal{padding-bottom:5vw}
+.emp-journal .ej-journal:before{mask-image:linear-gradient(#000 10%,#0007 24%,#0002 56%,#000 88%)}
+
+.emp-journal .ej-benefits:before{transform:scaleX(-1);opacity:.19;mask-image:linear-gradient(#000,transparent 38%,transparent 73%,#000)}
+
+.emp-journal .ej-portal:before{background-size:70% auto;background-position:0 0;mask-image:linear-gradient(#000,transparent 38%);opacity:.21}
+
+.emp-journal .ej-end:before{opacity:.23;mask-image:linear-gradient(#000,transparent 65%)}
+
+.emp-journal .ej-dark:before{mix-blend-mode:screen;filter:invert(1) grayscale(1);opacity:.12}
+
+.emp-journal .ej-dark{background:radial-gradient(ellipse at center,#1e5142,#0a3027)}
+
+.emp-journal .ej-stats b{font-variant-numeric:lining-nums}
+
+.emp-journal .ej-steps div{white-space:nowrap}
+
+@media(max-width:1050px){.emp-journal .ej-steps{font-size:16px;padding-inline:0}
+.emp-journal .ej-stats{flex-wrap:wrap}
+.emp-journal .ej-stats div{flex:1 0 30%}
+}
+
+@media(max-width:800px){.emp-journal .ej-journal:before,.emp-journal .ej-benefits:before,.emp-journal .ej-end:before{background-size:100% auto,125% auto;background-position:top center,bottom right;background-image:var(--ej-river),var(--ej-river);mask-image:linear-gradient(#000,transparent 110px,transparent calc(100% - 85px),#000);opacity:.29}
+.emp-journal .ej-journal{padding-bottom:45px}
+.emp-journal .ej-steps div{white-space:normal}
+.emp-journal .ej-quote{background-image:linear-gradient(90deg,#082a23e6,#0b2c2180)}
+.emp-journal .ej-hero{background-color:#ffedcc}
+}
+
+.emp-journal .ej-dark h3{font-size:clamp(28px,3.15vw,49px);margin-bottom:35px}
+.emp-journal .ej-journal:before{opacity:.26}
+
+.emp-journal{font-family:Outfit,Arial,sans-serif}
+.emp-journal .ej-kicker,.emp-journal .ej-stats b{line-height:1.3}
+.emp-journal .ej-buttons a{text-decoration:none;transition:transform .25s}
+.emp-journal .ej-buttons a:hover{transform:translateY(-3px)}
+.emp-journal .ej-buttons a:focus-visible{outline:3px solid #9d5627;outline-offset:4px}
+.emp-journal .ej-quote{position:relative;isolation:isolate;background:#153e32}
+.emp-journal .ej-quote img,.emp-journal .ej-quote:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.emp-journal .ej-quote:after{content:'';background:linear-gradient(90deg,#08271ff0,#0a291ebe 50%,#10241e26);z-index:-1}
+.emp-journal .ej-list b,.emp-journal .ej-guide b{display:block}
+.emp-journal .ej-album .ej-print{transition:transform .65s}
+@media(hover:hover){.emp-journal .ej-album:hover .ej-print{transform:translateY(-6px) rotate(4deg)}}
+@media(max-width:800px){.emp-journal .ej-quote:after{background:#082a23ac}}
+@media(prefers-reduced-motion:reduce){.emp-journal .ej-buttons a,.emp-journal .ej-album .ej-print,.emp-journal [data-ej-reveal]{transition:none !important;transform:none !important;opacity:1 !important}}
+.emp-journal[data-ej-motion="on"] [data-ej-reveal="hidden"]{opacity:0;transform:translateY(16px);transition:none}
+.emp-journal[data-ej-motion="on"] [data-ej-reveal="visible"]{opacity:1;transform:translateY(0);transition:opacity 570ms cubic-bezier(.22,1,.36,1) var(--ej-delay,0ms),transform 570ms cubic-bezier(.22,1,.36,1) var(--ej-delay,0ms)}
+.emp-journal .ej-buttons{flex-wrap:wrap}
+.emp-journal .ej-buttons a{display:inline-flex;justify-content:center;min-height:44px}
+.emp-journal .ej-stats b{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:tabular-nums lining-nums}
+.emp-journal .ej-steps{flex-wrap:wrap;gap:8px}
+@media(max-width:800px){.emp-journal .ej-end .ej-buttons{grid-template-columns:1fr}.emp-journal .ej-hero h1{font-size:min(8.15vw,42px)}}

@@ -1,0 +1,15 @@
+.emp-policy {background:#fffaf0;color:#273a31;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+.emp-policy .ep-banner {display:grid;place-items:center;min-height:clamp(150px,18vw,290px);background:linear-gradient(90deg,#071e1555,#071e1588,#071e1555),url("https://enchanting-mp-b2b.blr1.cdn.digitaloceanspaces.com/destination-gallery/madhav-national-park/madhav-leopard-kardhai-woodlands.webp") center 48%/cover #173f31}
+.emp-policy h1,.emp-policy h2 {font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.025em}
+.emp-policy h1 {color:white;font-size:clamp(36px,4vw,68px);margin:0;text-shadow:0 2px 8px #0006}
+.emp-policy .ep-copy {width:min(1040px,90%);margin:auto;padding:clamp(32px,5vw,72px) 0}
+.emp-policy h2 {font-size:clamp(29px,3vw,41px);color:#133d31;margin:1.25em 0 .55em;border-top:1px solid #dccfb9;padding-top:.85em}
+.emp-policy h3,.emp-policy h4 {color:#184834;font-weight:700;margin:1.3em 0 .45em;font-size:21px;line-height:1.35}
+.emp-policy h4 {font-size:17px}
+.emp-policy p {max-width:88ch;margin:0 0 1em}
+.emp-policy .ep-copy>p:first-child {font-weight:700;color:#885226}
+.emp-policy ul {list-style:disc outside;margin:.6em 0 1.5em;padding-left:1.3em}
+.emp-policy li {break-inside:avoid;padding:0 0 .65em .12em}
+.emp-policy li::marker {color:#51823a}
+.emp-policy a {color:#14573d;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){.emp-policy .ep-cols {columns:2;column-gap:3.25rem}}

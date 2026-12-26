@@ -1,5 +1,8 @@
-import { Link, useParams } from "../router/Router";
+import { EmpStory } from "../components/empStory/EmpStory";
+import { FleetGallery } from "../components/fleet/FleetGallery";
+import { Link, useParams, useSearchParams } from "../router/Router";
 import { aboutNavigation } from "../data/navigation";
+import { allFootprintEvents, getAllEventById } from "../data/allFootprintEvents";
 import { media } from "../data/media";
 import { cn } from "../utils/cn";
 
@@ -75,14 +78,20 @@ const content: Record<
 
 export function AboutPage() {
   const { slug } = useParams<{ slug: string }>();
+  const searchParams = useSearchParams();
   const key = slug && content[slug] ? slug : "who-we-are";
   const page = content[key];
+  if (key === "who-we-are") return <EmpStory />;
+  if (key === "fleet") return <FleetGallery />;
+
+  const storyId = key === "mp-in-motion" ? searchParams.get("story") : null;
+  const activeStory = storyId ? getAllEventById(storyId) : undefined;
 
   return (
     <div>
       <section className="relative min-h-[40vh] overflow-hidden">
         <img
-          src={key === "fleet" ? media.safari : media.heritageLobby}
+          src={media.heritageLobby}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -92,6 +101,7 @@ export function AboutPage() {
           <h1 className="mt-2 font-display text-5xl text-ivory sm:text-6xl">{page.title}</h1>
         </div>
       </section>
+
 
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-8">
         <aside>
@@ -118,17 +128,111 @@ export function AboutPage() {
             })}
           </nav>
         </aside>
-        <article className="max-w-2xl">
-          <p className="text-[18px] leading-relaxed text-ink">{page.lead}</p>
-          <div className="mt-10 space-y-8">
-            {page.body.map((block) => (
-              <section key={block.heading}>
-                <h2 className="font-display text-2xl text-ink">{block.heading}</h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{block.copy}</p>
-              </section>
-            ))}
-          </div>
-        </article>
+        {key === "mp-in-motion" ? (
+          activeStory ? (
+            <article className="max-w-3xl">
+              <Link
+                to="/about/mp-in-motion"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-forest-deep hover:underline"
+              >
+                <span aria-hidden="true">←</span> Back to all stories
+              </Link>
+              <p className="mt-6 text-[11px] font-semibold tracking-[0.16em] text-ink-soft uppercase">
+                {"status" in activeStory ? `${activeStory.status} · ` : ""}
+                {activeStory.category} · {activeStory.city}, {activeStory.country} · {activeStory.eventDates.join(" – ")} · {activeStory.readTime}
+              </p>
+              <h2 className="mt-2 font-display text-3xl text-ink sm:text-4xl">{activeStory.eventName}</h2>
+              <div className="mt-6 aspect-[16/10] w-full overflow-hidden rounded-xl bg-cream">
+                <img
+                  src={activeStory.image}
+                  alt={activeStory.imageAlt}
+                  className={cn(
+                    "h-full w-full",
+                    activeStory.id === "pench-2025" ? "object-contain" : "object-cover",
+                  )}
+                  loading="eager"
+                  decoding="async"
+                  onError={(event) => {
+                    event.currentTarget.style.opacity = "0";
+                  }}
+                />
+              </div>
+              <div className="mt-8 space-y-5">
+                {activeStory.body
+                  .split(/\n{2,}/)
+                  .map((paragraph) => paragraph.trim())
+                  .filter(Boolean)
+                  .map((paragraph, idx) => (
+                    <p key={idx} className="text-[16px] leading-relaxed text-ink-muted">
+                      {paragraph}
+                    </p>
+                  ))}
+              </div>
+              <div className="mt-10 pt-6 border-t border-ink/10">
+                <Link
+                  to="/about/mp-in-motion"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-forest-deep hover:underline"
+                >
+                  <span aria-hidden="true">←</span> Back to MP in Motion
+                </Link>
+              </div>
+            </article>
+          ) : (
+            <div className="max-w-4xl">
+              <p className="text-[18px] leading-relaxed text-ink">{page.lead}</p>
+              <div className="mt-10 grid gap-8 sm:grid-cols-2">
+                {allFootprintEvents.map((event) => (
+                  <article
+                    key={event.id}
+                    className="flex flex-col overflow-hidden rounded-xl border border-ink/10 bg-ivory"
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-cream">
+                      <img
+                        src={event.image}
+                        alt={event.imageAlt}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.style.opacity = "0";
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase">
+                        {"status" in event ? `${event.status} · ` : ""}
+                        {event.city}, {event.country} · {event.eventDates[0]}
+                      </p>
+                      <h2 className="mt-2 font-display text-2xl text-ink">{event.eventName}</h2>
+                      <p className="mt-2 flex-1 text-[14px] leading-relaxed text-ink-muted">
+                        {event.shortDescription}
+                      </p>
+                      <Link
+                        to={event.storyUrl}
+                        aria-label={`Read story: ${event.eventName}`}
+                        className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-forest-deep hover:underline"
+                      >
+                        Read Story <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )
+        ) : (
+          <article className="max-w-2xl">
+            <p className="text-[18px] leading-relaxed text-ink">{page.lead}</p>
+            <div className="mt-10 space-y-8">
+              {page.body.map((block) => (
+                <section key={block.heading}>
+                  <h2 className="font-display text-2xl text-ink">{block.heading}</h2>
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{block.copy}</p>
+                </section>
+              ))}
+            </div>
+          </article>
+        )}
       </div>
     </div>
   );

@@ -18,22 +18,27 @@ const AURA_SHAPES = [
 interface MadhyaPradeshHighlightSlideProps {
   item: MadhyaPradeshHighlight;
   index: number;
+  isClone?: boolean;
+  eagerLoad?: boolean;
 }
 
 export default function MadhyaPradeshHighlightSlide({
   item,
   index,
+  isClone = false,
+  eagerLoad = false,
 }: MadhyaPradeshHighlightSlideProps) {
   return (
     <article
       data-slide
+      aria-hidden={isClone || undefined}
       className={cn(
         "group flex w-[86%] shrink-0 snap-start flex-col items-center px-2 text-center sm:w-[72%] sm:px-3",
         "md:w-[calc((100%-2rem)/2)] md:px-4",
         "lg:w-[calc((100%-5rem)/3)]",
         "xl:w-[calc((100%-7.5rem)/4)] xl:px-5",
       )}
-      aria-label={`${item.sequence}. ${item.title}`}
+      aria-label={isClone ? undefined : `${item.sequence}. ${item.title}`}
     >
       <span className="mb-4 font-sans text-[10px] font-medium tracking-[0.32em] text-ink-soft md:mb-5 md:text-[11px]">
         {item.sequence}
@@ -52,10 +57,10 @@ export default function MadhyaPradeshHighlightSlide({
         {/* Illustration */}
         <img
           src={item.image}
-          alt={item.alt}
+          alt={isClone ? "" : item.alt}
           width={768}
           height={960}
-          loading="lazy"
+          loading={eagerLoad ? "eager" : "lazy"}
           decoding="async"
           className="relative z-[1] h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:will-change-transform group-hover:-translate-y-[5px] motion-reduce:transform-none motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
           draggable={false}

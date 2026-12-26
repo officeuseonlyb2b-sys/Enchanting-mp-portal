@@ -17,6 +17,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
   const navigate = useNavigate();
   const pathname = usePathname();
   const [activeThemeSlug, setActiveThemeSlug] = useState(discoverThemes[0].slug);
+  const [hasOpened, setHasOpened] = useState(open);
 
   const activeTheme = useMemo(
     () => discoverThemes.find((theme) => theme.slug === activeThemeSlug) ?? discoverThemes[0],
@@ -35,6 +36,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
   // Sync active theme and default first destination when mega-menu opens
   useEffect(() => {
     if (open) {
+      setHasOpened(true);
       const defaultTheme = discoverThemes[0];
       setActiveThemeSlug(defaultTheme.slug);
       const defaultPlaces = getDestinationsByIds(defaultTheme.featuredDestinationIds).slice(0, 5);
@@ -88,22 +90,22 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
       id={id}
       role="region"
       aria-label="Discover Madhya Pradesh"
-      className="nav-menu-surface overflow-hidden rounded-[18px] border"
+      className="nav-menu-surface nav-discover-menu overflow-hidden"
     >
-      <div className="grid grid-cols-1 gap-0 md:grid-cols-2 lg:grid-cols-[170px_185px_225px_minmax(0,1fr)]">
+      <div className="nav-discover-grid grid grid-cols-1 gap-0 md:grid-cols-2 lg:grid-cols-[170px_185px_225px_minmax(0,1fr)]">
         {/* Column 1: Discover Primary Hierarchy */}
-        <div className="border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <p className="px-2 pb-2 text-[11px] font-semibold tracking-[0.18em] text-ink-soft uppercase">
+        <div className="nav-discover-col border-b border-line lg:border-b-0 lg:border-r">
+          <p className="nav-dropdown-heading px-2 pb-2 font-semibold tracking-[0.18em] text-ink-soft uppercase">
             Discover
           </p>
           <button
             type="button"
             onClick={() => handleThemeActivate(discoverThemes[0].slug)}
-            className="group flex w-full items-center justify-between rounded-lg bg-ivory px-2 py-2 text-left text-[14px] font-semibold text-ink"
+            className="nav-dropdown-item-title group flex w-full items-center justify-between rounded-lg bg-ivory px-2 py-2 text-left font-semibold text-ink"
             aria-current="true"
           >
             Top Destinations
-            <ChevronRightIcon size={14} className="text-forest" />
+            <ChevronRightIcon size={14} className="nav-dropdown-icon text-forest" />
           </button>
           <SectionLink
             label="Top Experiences"
@@ -122,11 +124,11 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
         </div>
 
         {/* Column 2: Top Destinations Themes */}
-        <div className="border-b border-line p-4 md:border-r lg:border-b-0">
-          <p className="px-2 pb-2 text-[11px] font-semibold tracking-[0.18em] text-ink-soft uppercase">
+        <div className="nav-discover-col border-b border-line md:border-r lg:border-b-0">
+          <p className="nav-dropdown-heading px-2 pb-2 font-semibold tracking-[0.18em] text-ink-soft uppercase">
             Top Destinations
           </p>
-          <div className="space-y-1">
+          <div className="nav-discover-list">
             {discoverThemes.map((theme) => (
               <ThemeOption
                 key={theme.slug}
@@ -140,11 +142,11 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
         </div>
 
         {/* Column 3: Destination Places (4-5 items + View More) */}
-        <div className="border-b border-line p-4 md:border-b-0 md:border-r">
-          <p className="px-2 pb-2 text-[11px] font-semibold tracking-[0.18em] text-ink-soft uppercase">
+        <div className="nav-discover-col border-b border-line md:border-b-0 md:border-r">
+          <p className="nav-dropdown-heading px-2 pb-2 font-semibold tracking-[0.18em] text-ink-soft uppercase">
             {activeTheme.name} Places
           </p>
-          <ul className="space-y-1">
+          <ul className="nav-discover-list">
             {currentPlaces.map((destination) => {
               const isActive = destination.slug === activePlace?.slug;
               return (
@@ -155,7 +157,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
                     onMouseEnter={() => handlePlaceHover(destination.slug)}
                     onFocus={() => handlePlaceHover(destination.slug)}
                     className={cn(
-                      "group flex items-center justify-between rounded-md px-2.5 py-1.5 text-[14px] transition-colors duration-150",
+                      "nav-dropdown-item-title group flex items-center justify-between rounded-md px-2.5 py-1.5 transition-colors duration-150",
                       isActive
                         ? "bg-ivory font-semibold text-forest shadow-xs"
                         : "text-ink hover:bg-ivory hover:text-forest",
@@ -166,7 +168,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
                     <ChevronRightIcon
                       size={13}
                       className={cn(
-                        "transition-[color,opacity,transform] duration-150",
+                        "nav-dropdown-icon transition-[color,opacity,transform] duration-150",
                         isActive
                           ? "translate-x-0 text-forest opacity-100"
                           : "text-ink-soft opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100",
@@ -182,7 +184,7 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
             onClick={onNavigate}
             className="mt-3 inline-flex items-center gap-1.5 px-2.5 text-[13px] font-semibold text-forest hover:text-forest-deep"
           >
-            View More {activeTheme.name} <ArrowRightIcon size={13} />
+            View More {activeTheme.name} <ArrowRightIcon size={13} className="nav-dropdown-icon" />
           </Link>
         </div>
 
@@ -191,6 +193,8 @@ export function DiscoverMegaMenu({ id, onNavigate, open }: DiscoverMegaMenuProps
           <PlacePreviewCarousel
             activePlace={activePlace}
             activeTheme={activeTheme}
+            open={open}
+            shouldLoadImages={hasOpened}
             onNavigate={onNavigate}
           />
         )}
@@ -253,12 +257,16 @@ function ThemeOption({
 interface PlacePreviewCarouselProps {
   activePlace: Destination;
   activeTheme: DiscoverTheme;
+  open: boolean;
+  shouldLoadImages: boolean;
   onNavigate: () => void;
 }
 
 function PlacePreviewCarousel({
   activePlace,
   activeTheme,
+  open,
+  shouldLoadImages,
   onNavigate,
 }: PlacePreviewCarouselProps) {
   const images = useMemo(
@@ -275,9 +283,9 @@ function PlacePreviewCarousel({
     setSlideIndex(0);
   }, [activePlace.slug]);
 
-  // Autoplay carousel timer: 3000ms interval (2.8s-3.2s)
+  // Autoplay carousel timer: 3000ms interval (2.8s-3.2s) only while open
   useEffect(() => {
-    if (isPaused || images.length <= 1) return;
+    if (!open || isPaused || images.length <= 1) return;
 
     const timerId = window.setInterval(() => {
       setSlideIndex((current) => (current + 1) % images.length);
@@ -286,7 +294,7 @@ function PlacePreviewCarousel({
     return () => {
       window.clearInterval(timerId);
     };
-  }, [activePlace.slug, isPaused, images.length]);
+  }, [activePlace.slug, open, isPaused, images.length]);
 
   // Clear any scheduled resume timeout on unmount
   useEffect(() => {
@@ -331,7 +339,7 @@ function PlacePreviewCarousel({
         className="group relative block h-[260px] w-full overflow-hidden rounded-[14px] bg-[#1e2722] focus-visible:outline-2 focus-visible:outline-forest lg:h-[275px]"
         aria-label={`Explore ${activePlace.name}`}
       >
-        {images.map((imgSrc, idx) => {
+        {shouldLoadImages && images.map((imgSrc, idx) => {
           const isActive = idx === slideIndex;
           return (
             <img
@@ -339,6 +347,8 @@ function PlacePreviewCarousel({
               src={imgSrc}
               alt={isActive ? `${activePlace.name} preview ${idx + 1}` : ""}
               aria-hidden={!isActive}
+              loading="lazy"
+              decoding="async"
               className={cn(
                 "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ease-out",
                 isActive
@@ -408,11 +418,15 @@ function PlacePreviewCarousel({
                     : "border-transparent opacity-60 hover:opacity-90",
                 )}
               >
-                <img
-                  src={imgSrc}
-                  alt=""
-                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none"
-                />
+                {shouldLoadImages && (
+                  <img
+                    src={imgSrc}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transform-none"
+                  />
+                )}
                 {isActive && (
                   <span
                     key={`${activePlace.slug}-${idx}-${isPaused ? "paused" : "running"}`}

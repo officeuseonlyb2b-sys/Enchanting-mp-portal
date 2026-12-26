@@ -19,7 +19,7 @@ import {
 } from './spiritualityDestinationConfig';
 
 // Lazy-load the heavy gallery bundle — only fetched when destination has a registered gallery
-const CinematicEnvelopeGallery = lazy(() => import('./gallery/components/CinematicEnvelopeGallery'));
+const CinematicEnvelopeGallery = lazy(() => import('./gallery/components/MemoryEnvelope'));
 
 /**
  * DestinationGallerySection
@@ -170,6 +170,7 @@ function Picture({ src, alt, eager = false }: { src: string; alt: string; eager?
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
+      fetchPriority={eager ? 'high' : undefined}
       onError={() => setFailed(true)}
     />
   );

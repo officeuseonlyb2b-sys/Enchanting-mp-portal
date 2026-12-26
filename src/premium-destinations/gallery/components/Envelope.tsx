@@ -110,7 +110,7 @@ export const Envelope = forwardRef<HTMLDivElement, EnvelopeProps>(
               <div className="env-peeks" aria-hidden="true">
                 {peekImages.slice(0, 5).map((img, i) => (
                   <div key={img.src} className={`peek-print peek-${i}`}>
-                    <img src={img.src} alt="" />
+                    <img src={img.src} alt="" loading="lazy" decoding="async" />
                   </div>
                 ))}
               </div>

@@ -1,0 +1,66 @@
+.mp-footer .emp-art{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2048/682;margin-bottom:-5.6%;pointer-events:none;background:var(--mp-bg)}
+.mp-footer .emp-art-base,.mp-footer .emp-art-fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mp-footer .emp-art:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 72%,var(--mp-bg) 92%);pointer-events:none}
+.mp-footer .emp-art-sun{position:absolute;left:43.5%;top:22%;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffea955e,transparent 70%);animation:empGlow 5s ease-in-out infinite alternate}
+.mp-footer .emp-mist{position:absolute;top:56%;left:74%;width:29%;height:24%;opacity:.7;animation:empDrift 7s ease-in-out infinite alternate}
+.mp-footer .emp-mist-high{top:54%;left:77%;animation-duration:10s;animation-delay:-6s;opacity:.48}
+.mp-footer .emp-drop{stroke:#fffbee;stroke-linecap:round;opacity:.51;stroke-dasharray:3 13 12 8 2 12;animation:empDrop 1s linear infinite}
+.mp-footer .emp-ring{transform-origin:1317px 503px;animation:empRing 3s ease-out infinite}
+.mp-footer .emp-glint{animation:empGlint 3s ease-in-out infinite alternate}
+.mp-footer .emp-flag{transform-origin:819px 148px;animation:empFlag 1.9s ease-in-out infinite alternate}
+.mp-footer .emp-flock{color:var(--mp-bg);animation:empFly 25s linear infinite}
+.mp-footer .emp-wing{animation:empFlap 1.1s ease-in-out infinite alternate}
+.mp-footer[data-river-offscreen="true"] .emp-art *{animation-play-state:paused!important}
+.mp-footer .mp-footer-main{isolation:isolate}
+.mp-footer .mp-contact-item a{overflow-wrap:anywhere}
+@media(min-width:801px){
+ .mp-footer .mp-footer-main:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-5vw;right:0;width:33%;height:13vw;background:var(--emp-falls) 95% 69% / 405% auto no-repeat;opacity:var(--emp-fog-opacity);mask-image:radial-gradient(ellipse 63% 49% at 58% 50%,black 10%,transparent 98%)}
+ .mp-footer .mp-footer-main{padding-top:1.2vw}
+}
+@media(max-width:800px){.mp-footer .emp-art{margin-bottom:-2%}}
+@media(prefers-reduced-motion:reduce){.mp-footer .emp-art :is(svg,img.emp-mist,span){display:none}.mp-footer .emp-art *{animation:none!important}}
+@keyframes empDrop{to{stroke-dashoffset:-100}}
+@keyframes empDrift{from{transform:translate(3%,4%)}to{transform:translate(-8%,-21%) scale(1.12)}}
+@keyframes empGlow{from{opacity:.24}to{opacity:1}}
+@keyframes empRing{from{transform:scale(.16);opacity:.95}to{transform:scale(1.4);opacity:0}}
+@keyframes empGlint{from{transform:translateX(-12px);opacity:.05}to{transform:translateX(12px);opacity:.86}}
+@keyframes empFlag{from{transform:skewY(-6deg) scaleX(.9)}to{transform:skewY(6deg) scaleX(1.08)}}
+@keyframes empFlap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+@keyframes empFly{0%{transform:translate(338px,165px);opacity:0}12%,83%{opacity:.8}50%{transform:translate(943px,72px)}100%{transform:translate(1670px,132px);opacity:0}}
+/* Trim empty sky and blend the river into the existing contact column. */
+.mp-footer .emp-art{aspect-ratio:2048/598;margin-bottom:-6.4%}
+.mp-footer .emp-art-base,.mp-footer .emp-art-fx{top:auto;bottom:0;height:114.047%}
+.mp-footer .emp-art-sun{top:11%}
+.mp-footer .emp-mist{top:50%;height:27%}
+.mp-footer .emp-mist-high{top:48%}
+@media(max-width:800px){.mp-footer .emp-art{margin-bottom:-2%}}
+
+/* Sepia panorama only. SVG coordinates use the original 2048 x 682 canvas. */
+.mp-footer .emp-art[data-sepia] .emp-ring{transform-origin:1292px 569px}
+.mp-footer .emp-art[data-sepia] .emp-flag{transform-origin:770px 132px}
+.mp-footer .emp-art[data-sepia] .emp-art-sun{left:42.3%;top:22%;width:13%}
+.mp-footer .emp-art[data-sepia] .emp-mist{top:58%;height:23%}
+.mp-footer .emp-art[data-sepia] .emp-mist-high{top:56%}
+.mp-footer .emp-art[data-sepia]:after{background:linear-gradient(transparent 78%,var(--mp-bg) 94%)}
+
+/* Green footer variants reuse burgundy.webp + sepia FX; replace only the bottom burgundy ramp with --mp-bg. */
+.mp-footer .emp-art[data-sepia][data-green] .emp-art-base{
+  -webkit-mask-image:linear-gradient(to bottom,#000 70%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.14) 90%,transparent 95%);
+  mask-image:linear-gradient(to bottom,#000 70%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.14) 90%,transparent 95%);
+}
+.mp-footer .emp-art[data-sepia][data-green]::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent 62%,var(--mp-bg) 82%);
+  mix-blend-mode:color;
+}
+.mp-footer .emp-art[data-sepia][data-green] :is(.emp-art-sun,.emp-art-fx,.emp-mist){z-index:2}
+.mp-footer .emp-art[data-sepia][data-green]:after{
+  z-index:3;
+  background:linear-gradient(transparent 74%,var(--mp-bg) 92%);
+}
+@media(min-width:801px){
+  .mp-footer[data-green="true"] .mp-footer-main:before{
+    mix-blend-mode:luminosity;
+    opacity:calc(var(--emp-fog-opacity) * .65);
+  }
+}

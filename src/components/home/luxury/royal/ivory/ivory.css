@@ -1,0 +1,94 @@
+/* Import AFTER ./royal/collection.css in LuxuryExperienceSection.tsx.
+   Canonical external URLs are loaded once via .lx-art-ready when scrolled near. */
+#luxury.lx-root {
+  /* QUICK EDIT: match the actual surfaces above and below the chapter. */
+  --royal-in: var(--home-page-bg, #fdf5e2);
+  --royal-out: var(--home-page-bg, #fdf5e2);
+  --royal-entry: clamp(90px, 11vw, 210px);
+  --royal-exit: clamp(70px, 8vw, 160px);
+  --royal-tail: clamp(22px, 3vw, 64px);
+  --royal-edge-mask: linear-gradient(to bottom,
+    transparent, #000 var(--royal-entry),
+    #000 calc(100% - var(--royal-exit)), transparent);
+  --emp-paper: none;
+  --emp-loom: none;
+  --emp-jharokha: none;
+  --emp-lantern: none;
+  --emp-wilds: none;
+  --emp-journey: none;
+  --emp-corner: none;
+  /* The illustration and text occupy separate layers. */
+  background:
+    linear-gradient(to bottom, var(--royal-in), transparent var(--royal-entry),
+      transparent calc(100% - var(--royal-exit)), var(--royal-out)),
+    radial-gradient(ellipse at 50% 0%, #fff9ed70, transparent 65%),
+    linear-gradient(#fff7e6ab,#fff5e2ab), var(--emp-paper, none) repeat, #faefd9;
+}
+/* Active decorative image URLs are injected root-relatively by LuxuryExperienceSection.tsx via .lx-art-ready */
+#luxury .lx-content { padding-bottom: var(--royal-tail); }
+#luxury .lx-texture, #luxury .lx-vignette {
+  -webkit-mask-image: var(--royal-edge-mask);
+  mask-image: var(--royal-edge-mask);
+}
+#luxury .lx-content::before, #luxury .lx-content::after {
+  /* Keep the original horizontal feather and fade the textile vertically. */
+  -webkit-mask-image: linear-gradient(to right,#000 48%,transparent),var(--royal-edge-mask);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right,#000 48%,transparent),var(--royal-edge-mask);
+  mask-composite: intersect;
+}
+#luxury .emp-wings i {
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 64%,transparent);
+  mask-image:linear-gradient(transparent,#000 15%,#000 64%,transparent);
+}
+#luxury .lp-section::before {
+  /* Fade only the lower river bank. Preserve the wildlife above it. */
+  -webkit-mask-image:linear-gradient(transparent,#000 23%,#000 83%,transparent 100%);
+  mask-image:linear-gradient(transparent,#000 23%,#000 83%,transparent 100%);
+}
+/* QUICK EDIT. Original rail was 3.25%. Change the colour in border.svg. */
+#luxury.lx-root {
+  --royal-rail:clamp(7px,1.7vw,32px);
+  --royal-rail-alpha:.45;
+  --royal-ornament-alpha:.84;
+  --royal-scenery-alpha:.91;
+  --emp-margin:10%;
+}
+#luxury .lx-vignette {
+  background:url('./border.svg') left top/var(--royal-rail) auto repeat-y,
+             url('./border.svg') right top/var(--royal-rail) auto repeat-y;
+  opacity:var(--royal-rail-alpha);
+}
+#luxury .lx-content::before,#luxury .lx-content::after{opacity:.15}
+#luxury .emp-wings{opacity:var(--royal-ornament-alpha)}
+#luxury .emp-wings i:first-child{background-image:var(--emp-jharokha,none),var(--emp-lantern,none);background-position:left top,right top;background-size:15% auto,16% auto;background-repeat:no-repeat}
+#luxury .emp-wings i:nth-child(2){background-image:var(--emp-lantern,none),var(--emp-jharokha,none);background-position:right top,left 35%;background-size:16% auto,14% auto;background-repeat:no-repeat}
+#luxury .emp-wings i:nth-child(3),#luxury .emp-wings i:nth-child(3)::after{background-image:var(--emp-jharokha,none)}
+/* Empty stay region, no sample photos or changes to the existing media binding. */
+#luxury .es-frame-media{background:radial-gradient(ellipse at 50% 20%,#faeacb,#d9bc88)}
+#luxury .emp-river{
+  inset:auto 0 0;height:33.3333vw;opacity:var(--royal-scenery-alpha);
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 80%,transparent 99%);
+  mask-image:linear-gradient(transparent,#000 15%,#000 80%,transparent 99%);
+}
+#luxury .lp-section::before{
+  height:33.42vw;background:var(--emp-wilds,none) center bottom/100% auto no-repeat;
+  opacity:var(--royal-scenery-alpha);
+}
+#luxury .lx-bridge::after{bottom:14%}
+@media (min-width:900px){
+  #luxury .lx-bridge{min-height:32vw;padding-top:10vw}
+  #luxury .lp-section{padding-bottom:clamp(10rem,16vw,26rem)}
+}
+@media (max-width:899px){
+  #luxury.lx-root{--royal-entry:76px;--royal-exit:64px}
+  #luxury .lx-bridge{padding-bottom:32vw}
+  #luxury .emp-river i{margin-top:0}
+  #luxury .lx-bridge::after{bottom:4.6vw}
+  #luxury .lp-section{padding-bottom:33vw}
+  #luxury .emp-wings i:first-child,
+  #luxury .emp-wings i:nth-child(2),
+  #luxury .emp-wings i:nth-child(3),
+  #luxury .emp-wings i:nth-child(3)::after{background-size:12% auto}
+  #luxury .es-frame{aspect-ratio:1596/985}
+}

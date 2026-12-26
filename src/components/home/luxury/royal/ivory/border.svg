@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="92" viewBox="0 0 32 92">
+<g stroke="#b08447" fill="none" stroke-width=".8">
+<path d="M2 0V92M5 0V92M27 0V92M30 0V92M16 0C16 12 6 12 6 23S16 34 16 46 6 58 6 69 16 80 16 92M16 0C16 12 26 12 26 23S16 34 16 46 26 58 26 69 16 80 16 92"/>
+<g id="lotus"><path d="M16 34Q7 23 16 12Q25 23 16 34ZM16 33Q9 30 9 21L16 26 23 21Q23 30 16 33Z"/><circle cx="16" cy="21" r="1.6" fill="#b08447"/></g><use href="#lotus" y="46"/>
+</g></svg>

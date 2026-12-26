@@ -33,15 +33,19 @@
   --wo-card-min-height: 420px;
   --wo-card-radius: 24px;
   --wo-image-position: center;
-  --wo-image-veil-height: 52%;
-  --wo-image-veil-color: rgba(14, 25, 20, 0.50);
+  --wo-image-veil-height: 38%;
+  --wo-image-veil-color: rgba(14, 25, 20, 0.42);
+
+  /* Top header overlay over image */
+  --wo-top-eyebrow-color: #eab364;
+  --wo-top-title-color: #ffffff;
 
   /* Glass content position / size */
   --wo-glass-left: 24px;
   --wo-glass-right: 24px;
   --wo-glass-bottom: 24px;
-  --wo-glass-max-height: calc(100% - 48px);
-  --wo-glass-padding: 1.35rem 1.55rem;
+  --wo-glass-max-height: calc(100% - 135px);
+  --wo-glass-padding: 1.05rem 1.45rem;
   --wo-glass-radius: 18px;
 
   /* Glass color — VS Code color swatches work on these literal values */
@@ -84,19 +88,11 @@
 
 
 .wo-section {
-
   position: relative;
-
+  overflow-x: clip;
   padding: var(--home-section-padding-y) 0;
-
-
-
   background: var(--home-page-bg);
-
-
-
-  scroll-margin-top: 4.75rem;
-
+  scroll-margin-top: calc(var(--nav-scroll-height, 67px) + 9px);
 }
 
 
@@ -414,6 +410,51 @@
   z-index: 2;
 }
 
+.wo-image-veil-top {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.28) 13%,
+    rgba(0, 0, 0, 0.08) 23%,
+    rgba(0, 0, 0, 0) 32%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.wo-top-overlay {
+  position: absolute;
+  top: clamp(20px, 2.2vw, 28px);
+  left: 4.5%;
+  right: 4.5%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wo-top-overlay .wo-cat {
+  margin: 0 0 0.28rem;
+  color: var(--wo-top-eyebrow-color);
+  font-size: clamp(12px, 0.9vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.wo-top-overlay .wo-title {
+  margin: 0;
+  max-width: min(32ch, 88%);
+  color: var(--wo-top-title-color);
+  font-family: var(--font-display, "Cormorant Garamond", serif);
+  font-size: clamp(28px, 2.35vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+
 
 
 
@@ -500,11 +541,11 @@
 
 
 .wo-desc {
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.9rem;
   color: var(--wo-glass-body-color);
-  font-size: 1.02rem;
+  font-size: 0.97rem;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.58;
 }
 
 
@@ -1580,16 +1621,26 @@
 
 
 
+  .wo-top-overlay {
+    top: 18px;
+    left: 4%;
+    right: 4%;
+  }
+
+  .wo-top-overlay .wo-cat {
+    font-size: 12px;
+  }
+
+  .wo-top-overlay .wo-title {
+    font-size: clamp(24px, 3vw, 32px);
+  }
+
   .wo-body {
-
-    padding:
-
-      1.75rem
-
-      1.8rem
-
-      2rem;
-
+    --wo-glass-left: 18px;
+    --wo-glass-right: 18px;
+    --wo-glass-bottom: 18px;
+    --wo-glass-max-height: calc(100% - 110px);
+    padding: 0.95rem 1.25rem;
   }
 
 
@@ -1600,13 +1651,13 @@
 
     min-height:
 
-      280px;
+      360px;
 
 
 
     height:
 
-      42vh;
+      44vh;
 
   }
 
@@ -1961,17 +2012,43 @@
 
 
 
+  .wo-top-overlay {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .wo-top-overlay .wo-cat {
+    font-size: 11px;
+    margin-bottom: 0.22rem;
+  }
+
+  .wo-top-overlay .wo-title {
+    font-size: clamp(22px, 5.6vw, 28px);
+    line-height: 1.1;
+  }
+
+  .wo-image-veil-top {
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.62) 0%,
+      rgba(0, 0, 0, 0.34) 22%,
+      rgba(0, 0, 0, 0.1) 38%,
+      rgba(0, 0, 0, 0) 52%
+    );
+  }
+
   .wo-image-stage {
 
     height:
 
-      220px;
+      245px;
 
 
 
     min-height:
 
-      220px;
+      245px;
 
   }
 
@@ -2055,11 +2132,11 @@
 
 
 
-  .wo-title {
+  .wo-top-overlay .wo-title {
 
     font-size:
 
-      1.6rem;
+      1.45rem;
 
   }
 
@@ -2083,13 +2160,13 @@
 
     height:
 
-      200px;
+      225px;
 
 
 
     min-height:
 
-      200px;
+      225px;
 
   }
 

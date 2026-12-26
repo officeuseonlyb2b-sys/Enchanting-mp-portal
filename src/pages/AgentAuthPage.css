@@ -66,15 +66,7 @@
 .emp-agent-terms input { margin-top:3px; accent-color:var(--emp-green); }
 .emp-agent-approval-hint { text-align:center; color:#657265; font-size:12px; margin:25px 0 15px; }
 .emp-agent-register-submit { width:100%; border-radius:5px; }
-.emp-agent-nav-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:6px 12px; border:1px solid rgb(157 173 148 / .45); border-radius:20px; font-size:12px; font-weight:700; white-space:nowrap; color:inherit; }
-.emp-agent-nav-link:hover { background:rgb(90 135 70 / .12); }
-.emp-agent-nav-link--compact { min-height:34px; }
-.emp-agent-account { position:relative; }
-.emp-agent-account-menu { position:absolute; top:calc(100% + 7px); right:0; min-width:190px; background:#fff; color:#213127; border:1px solid #dfe6da; border-radius:10px; box-shadow:0 12px 30px rgb(0 0 0 / .12); z-index:99; padding:8px; }
-.emp-agent-account-menu p { font-size:12px; padding:7px; color:#6f796d; }
-.emp-agent-account-menu button { width:100%; text-align:left; padding:9px; font-size:13px; border-radius:6px; }
-.emp-agent-account-menu button:hover { background:#eef4ea; }
 @media (max-width:960px) { .emp-agent-login-inner { grid-template-columns:1fr minmax(320px,420px); width:calc(100% - 3rem); gap:24px; }.emp-agent-hero-copy h1 { font-size:clamp(32px,4vw,52px); }.emp-agent-hero-copy p { font-size:16px; }.emp-agent-form-columns { gap:26px; } }
 @media (max-width:730px) { .emp-agent-login-inner { grid-template-columns:1fr; width:calc(100% - 2rem); padding:38px 0; }.emp-agent-hero-copy { max-width:560px; }.emp-agent-hero-copy h1 { font-size:37px; margin:10px 0; }.emp-agent-hero-copy p { font-size:15px; }.emp-agent-hero-cta { margin-top:14px; }.emp-agent-login-card { width:100%; max-width:470px; margin:auto; }.emp-agent-form-columns { grid-template-columns:1fr; }.emp-agent-register-intro { flex-direction:column; align-items:flex-start; gap:8px; }.emp-agent-register-section { padding:28px 0; }.emp-agent-register-hero-inner { width:calc(100% - 2rem); }.emp-agent-register-form { padding:21px; } }
 @media (max-width:420px) { .emp-agent-login-card { padding:25px 17px; }.emp-agent-grid-2 { grid-template-columns:1fr; }.emp-agent-gst { gap:9px; }.emp-agent-login-hero { min-height:auto; } }
-@media (prefers-reduced-motion:reduce) { .emp-agent-auth *, .emp-agent-nav-link { transition:none !important; } }
+@media (prefers-reduced-motion:reduce) { .emp-agent-auth * { transition:none !important; } }

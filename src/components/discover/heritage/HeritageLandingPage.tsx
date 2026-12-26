@@ -299,7 +299,8 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
                   src={chapter.image}
                   alt={chapter.imageAlt}
                   className={index === activeExpression ? "is-active" : ""}
-                  loading={index === 0 ? "eager" : "lazy"}
+                  loading="lazy"
+                  decoding="async"
                 />
               ))}
               <div className="heritage-expression-panel__shade" />
@@ -376,7 +377,7 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
 
           {/* Full-photo overlay destination grid — matching Nature's card design */}
           <div className="heritage-destination-mosaic">
-            {destinations.map((destination, index) => {
+            {destinations.map((destination) => {
               const imageUrl = getDestinationCardImage(destination);
               return (
                 <Link
@@ -390,7 +391,8 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
                     alt={destination.imageAlt}
                     onError={(event) => handleDestinationCardImageError(event, destination)}
                     className="heritage-dest-card__media"
-                    loading={index < 3 ? "eager" : "lazy"}
+                    loading="lazy"
+                    decoding="async"
                   />
                   <div className="heritage-dest-card__overlay" />
                   <div className="heritage-dest-card__content">
@@ -447,7 +449,7 @@ export function HeritageLandingPage({ destinations, packages }: HeritageLandingP
                 return (
                   <article key={pkg.id} className="heritage-package-card" data-heritage-reveal>
                     <div className="heritage-package-card__media-wrap">
-                      <img src={imageUrl} alt={pkg.imageAlt} loading="lazy" />
+                      <img src={imageUrl} alt={pkg.imageAlt} loading="lazy" decoding="async" />
                       {pkg.limitedOffer && (
                         <span className="heritage-package-card__badge">{pkg.offerLabel ?? "Trade Exclusive"}</span>
                       )}

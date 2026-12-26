@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "../../utils/cn";
 import { usePathname } from "../../router/Router";
+import { readNavScrollThresholds } from "../../data/navigation";
 import { Logo } from "../logo/Logo";
-import { UtilityBar } from "./UtilityBar";
 import { MainNavigation, type MenuKey } from "../navigation/MainNavigation";
 import { CreateQueryButton } from "../navigation/CreateQueryButton";
 import { OffersButton } from "../navigation/OffersButton";
+import { AgentAccessMenu } from "../navigation/AgentAccessMenu";
 import { MobileNavigation } from "../navigation/MobileNavigation";
 import { MenuIcon } from "../icons/Icons";
 
-const ENTER_COMPACT_SCROLL_Y = 80;
-const EXIT_COMPACT_SCROLL_Y = 20;
-
 export function Header() {
+  const thresholdsRef = useRef({ enterY: 80, exitY: 20 });
   const [scrolled, setScrolled] = useState(
-    () => typeof window !== "undefined" && window.scrollY > ENTER_COMPACT_SCROLL_Y,
+    () => typeof window !== "undefined" && window.scrollY > readNavScrollThresholds().enterY,
   );
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const utilityWrapRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -27,12 +24,14 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    thresholdsRef.current = readNavScrollThresholds();
     let rafId: number | null = null;
 
     const updateScrollState = () => {
       rafId = null;
       const y = window.scrollY;
-      setScrolled((prev) => (prev ? y > EXIT_COMPACT_SCROLL_Y : y > ENTER_COMPACT_SCROLL_Y));
+      const { enterY, exitY } = thresholdsRef.current;
+      setScrolled((prev) => (prev ? y > exitY : y > enterY));
     };
 
     const onScroll = () => {
@@ -47,13 +46,6 @@ export function Header() {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
-
-  useEffect(() => {
-    const el = utilityWrapRef.current as (HTMLDivElement & { inert: boolean }) | null;
-    if (el) {
-      el.inert = scrolled;
-    }
-  }, [scrolled]);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -87,59 +79,35 @@ export function Header() {
       >
         Skip to content
       </a>
-      {/* Constant in-flow spacer matching expanded header height (36px utility + 76px bar + 1px border) prevents scroll feedback loops */}
-      <div aria-hidden="true" className="h-[113px] shrink-0" />
-      <header className="fixed inset-x-0 top-0 z-50">
-        <div
-          className={cn(
-            "transition-transform duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
-            scrolled ? "-translate-y-9" : "translate-y-0",
-          )}
-        >
-          <div
-            ref={utilityWrapRef}
-            className={cn(
-              "transition-opacity duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-              scrolled ? "pointer-events-none opacity-0" : "pointer-events-auto opacity-100",
-            )}
-            aria-hidden={scrolled}
-          >
-            <UtilityBar />
-          </div>
-          <div className="nav-main-surface border-b">
-            <div
-              className={cn(
-                "mx-auto flex max-w-[1440px] items-center justify-between px-4 transition-[height] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 lg:px-5 xl:px-8 motion-reduce:transition-none",
-                scrolled ? "h-16" : "h-[76px]",
-              )}
-            >
-              <Logo compact={scrolled} />
-              <MainNavigation openMenu={openMenu} setOpenMenu={setOpenMenu} />
-              <div className="flex shrink-0 items-center gap-2">
-                <div
-                  className={cn(
-                    "hidden lg:flex lg:items-center transition-[opacity,transform] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                    scrolled
-                      ? "pointer-events-auto translate-y-0 opacity-100"
-                      : "pointer-events-none -translate-y-1.5 opacity-0",
-                  )}
-                  aria-hidden={!scrolled}
-                >
-                  <CreateQueryButton variant="nav" tabIndex={scrolled ? undefined : -1} />
-                </div>
-                <div className="hidden md:block">
-                  <OffersButton />
-                </div>
-                <button
-                  type="button"
-                  className="nav-text flex h-10 w-10 items-center justify-center rounded-full nav-hover-bg lg:hidden"
-                  aria-label="Open menu"
-                  aria-expanded={mobileOpen}
-                  onClick={() => setMobileOpen(true)}
-                >
-                  <MenuIcon size={20} />
-                </button>
-              </div>
+      {/* Constant in-flow spacer synced via --nav-height prevents scroll feedback loops */}
+      <div aria-hidden="true" className="nav-header-spacer shrink-0" />
+      <header className="nav-header fixed inset-x-0 top-0" data-scrolled={scrolled ? "true" : "false"}>
+        <div className="nav-main-surface">
+          <div className="nav-header-inner">
+            <Logo compact={scrolled} className="shrink-0" />
+
+            <MainNavigation openMenu={openMenu} setOpenMenu={setOpenMenu} />
+
+            {/* Desktop single-row action group: Deals -> Create Query -> Agent Login */}
+            <div className="nav-actions">
+              <OffersButton />
+              <CreateQueryButton variant="nav" />
+              <AgentAccessMenu />
+            </div>
+
+            {/* Compact mobile & tablet header controls */}
+            <div className="nav-mobile-actions">
+              <OffersButton compact className="hidden min-[380px]:inline-flex" />
+              <AgentAccessMenu iconOnly />
+              <button
+                type="button"
+                className="nav-burger-button nav-hover-bg"
+                aria-label="Open menu"
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen(true)}
+              >
+                <MenuIcon size={20} className="nav-burger-icon" />
+              </button>
             </div>
           </div>
         </div>

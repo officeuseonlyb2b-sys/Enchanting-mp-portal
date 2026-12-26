@@ -62,11 +62,13 @@
   mix-blend-mode: normal;
 }
 
+/* Planned optional files under /wildlife-emerald-background/*.jpg are omitted when absent
+   so CSS does not issue invalid SPA HTML fallback requests; gradient overlays remain intact. */
 .wildlife-emerald-background__photo--canopy {
   inset: 0 0 auto;
   height: 58%;
   opacity: var(--emerald-canopy-opacity);
-  background-image: linear-gradient(to bottom, rgba(7,20,16,.18), transparent 72%), url("/wildlife-emerald-background/canopy.jpg");
+  background-image: linear-gradient(to bottom, rgba(7,20,16,.18), transparent 72%);
   background-position: var(--emerald-canopy-position);
   background-size: var(--emerald-canopy-size);
   mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.65) 38%, transparent 100%);
@@ -77,7 +79,7 @@
   inset: auto 0 0;
   height: 48%;
   opacity: var(--emerald-undergrowth-opacity);
-  background-image: linear-gradient(to top, rgba(7,20,16,.2), transparent 72%), url("/wildlife-emerald-background/undergrowth.jpg");
+  background-image: linear-gradient(to top, rgba(7,20,16,.2), transparent 72%);
   background-position: var(--emerald-undergrowth-position);
   background-size: var(--emerald-undergrowth-size);
   mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 40%, transparent 100%);
@@ -96,14 +98,14 @@
 
 .wildlife-emerald-background__photo--left {
   left: 0;
-  background-image: url("/wildlife-emerald-background/foliage-left.jpg");
+  background-image: none;
   mask-image: linear-gradient(to right, #000 0%, #000 28%, rgba(0,0,0,.45) 52%, transparent 100%);
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 28%, rgba(0,0,0,.45) 52%, transparent 100%);
 }
 
 .wildlife-emerald-background__photo--right {
   right: 0;
-  background-image: url("/wildlife-emerald-background/foliage-right.jpg");
+  background-image: none;
   mask-image: linear-gradient(to left, #000 0%, #000 28%, rgba(0,0,0,.45) 52%, transparent 100%);
   -webkit-mask-image: linear-gradient(to left, #000 0%, #000 28%, rgba(0,0,0,.45) 52%, transparent 100%);
 }

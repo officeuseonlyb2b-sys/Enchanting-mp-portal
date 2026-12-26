@@ -82,6 +82,8 @@ export function PhotoPrint({
             ref={imgRef}
             src={photo.image}
             alt={photo.alt || `Photograph ${number}`}
+            loading="lazy"
+            decoding="async"
             style={{ objectPosition: photo.focal }}
             onError={() => setFailed(true)}
             onLoad={(e) => {

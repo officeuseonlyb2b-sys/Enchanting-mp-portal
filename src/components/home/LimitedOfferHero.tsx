@@ -30,12 +30,12 @@ import { cn } from "../../utils/cn";
    ========================================================= */
 
 const HERO_LAYOUT = {
-  heroHeight: "calc(100dvh - 100px)",
+  heroHeight: "calc(100dvh - var(--nav-height, 81px))",
   minHeight: 680,
   buttonsBottomGap: 30,
   contentBottomPadding: 35,
-  mobileHeroHeight: "calc(100dvh - 85px)",
-  mobileMinHeight: 620,
+  mobileHeroHeight: "calc(100dvh - var(--nav-mobile-height, var(--nav-height, 81px)))",
+  mobileMinHeight: 776,
 };
 
 const HERO_BRAND_BACKGROUND =
@@ -320,9 +320,14 @@ function OfferDeckHero({
             min-height: ${HERO_LAYOUT.minHeight}px;
           }
 
-          @media (max-width: 767px) {
+          @media (max-width: 1159px) {
             #hero-offers {
               height: ${HERO_LAYOUT.mobileHeroHeight};
+            }
+          }
+
+          @media (max-width: 767px) {
+            #hero-offers {
               min-height: ${HERO_LAYOUT.mobileMinHeight}px;
             }
           }

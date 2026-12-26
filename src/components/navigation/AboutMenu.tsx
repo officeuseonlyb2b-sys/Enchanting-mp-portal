@@ -13,7 +13,7 @@ export function AboutMenu({ id, onNavigate }: AboutMenuProps) {
       id={id}
       role="region"
       aria-label="About us"
-      className="nav-menu-surface w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-[18px] border py-3"
+      className="nav-menu-surface nav-about-menu overflow-hidden"
     >
       <ul>
         {aboutNavigation.map((item) => (
@@ -24,14 +24,14 @@ export function AboutMenu({ id, onNavigate }: AboutMenuProps) {
               className="group mx-2 flex items-center justify-between rounded-lg px-3 py-2.5 transition-colors duration-150 hover:bg-ivory"
             >
               <span>
-                <span className="block text-[14px] font-medium text-ink">{item.label}</span>
+                <span className="nav-dropdown-item-title block text-ink">{item.label}</span>
                 {item.description && (
                   <span className="mt-0.5 block text-[12px] text-ink-soft">{item.description}</span>
                 )}
               </span>
               <ChevronRightIcon
                 size={14}
-                className="text-ink-soft opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
+                className="nav-dropdown-icon text-ink-soft opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100"
               />
             </Link>
           </li>

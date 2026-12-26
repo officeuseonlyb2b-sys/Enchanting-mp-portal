@@ -260,15 +260,17 @@ export function WildlifeLandingPage({ theme, destinations, packages }: WildlifeL
       </section>
 
       <section className="wildlife-cta" data-emerald-section="cta" aria-labelledby="wildlife-cta-title">
-        <img
-          src={cfg.closingCTA.image}
-          alt="Tiger in a Madhya Pradesh wilderness setting"
-          loading="lazy"
-          decoding="async"
-          onError={(event) => {
-            event.currentTarget.style.opacity = "0";
-          }}
-        />
+        {cfg.closingCTA.image && (
+          <img
+            src={cfg.closingCTA.image}
+            alt="Tiger in a Madhya Pradesh wilderness setting"
+            loading="lazy"
+            decoding="async"
+            onError={(event) => {
+              event.currentTarget.style.opacity = "0";
+            }}
+          />
+        )}
         <div className="wildlife-cta__shade" aria-hidden="true" />
         <div className="wildlife-shell wildlife-cta__inner">
           <div className="wildlife-cta__copy">

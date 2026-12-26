@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { featuredAccommodations } from "../../data/featuredAccommodations";
 import { footprintEvents } from "../../data/footprints";
 import { media } from "../../data/media";
+import { SHOW_UPCOMING_GROUPS } from "../../config/homeSectionVisibility";
 import { offerings } from "../../data/whatWeOffer";
 import { topActivities } from "../../data/topActivities";
 import { topDestinations } from "../../data/topDestinations";
@@ -84,14 +85,18 @@ const sections: SectionData[] = [
     image: media.khajuraho,
     kicker: "Routes",
   },
-  {
-    id: "upcoming-groups",
-    label: "Upcoming Groups & Fixed Tours",
-    title: "Upcoming Groups & Fixed Tours",
-    description: "Scheduled departures and curated group tours ready for your clients.",
-    image: media.pachmarhi,
-    kicker: "Calendar",
-  },
+  ...(SHOW_UPCOMING_GROUPS
+    ? [
+        {
+          id: "upcoming-groups",
+          label: "Upcoming Groups & Fixed Tours",
+          title: "Upcoming Groups & Fixed Tours",
+          description: "Scheduled departures and curated group tours ready for your clients.",
+          image: media.pachmarhi,
+          kicker: "Calendar",
+        },
+      ]
+    : []),
   {
     id: "luxury",
     label: "Curated Luxury",
@@ -196,16 +201,17 @@ export function LivingMapDrawer() {
     const header = document.querySelector("header");
     if (!header) return;
 
-    const updateHeaderBottom = () => setHeaderBottom(header.getBoundingClientRect().bottom);
+    const updateHeaderBottom = () => {
+      const next = header.getBoundingClientRect().bottom;
+      setHeaderBottom((prev) => (Math.abs(prev - next) < 0.5 ? prev : next));
+    };
     const observer = new ResizeObserver(updateHeaderBottom);
     observer.observe(header);
     updateHeaderBottom();
-    window.addEventListener("scroll", updateHeaderBottom, { passive: true });
     window.addEventListener("resize", updateHeaderBottom);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", updateHeaderBottom);
       window.removeEventListener("resize", updateHeaderBottom);
     };
   }, []);

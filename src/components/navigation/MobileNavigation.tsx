@@ -40,9 +40,10 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
   return (
     <div
       className={cn(
-        "fixed inset-0 z-[60] lg:hidden",
-        open ? "pointer-events-auto" : "pointer-events-none",
+        "nav-mobile-root fixed inset-0 z-[60] overflow-hidden min-[1160px]:hidden",
+        open ? "pointer-events-auto visible" : "pointer-events-none invisible",
       )}
+      aria-hidden={!open}
     >
       <button
         type="button"
@@ -50,7 +51,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
         tabIndex={open ? 0 : -1}
         onClick={onClose}
         className={cn(
-          "absolute inset-0 bg-ink/40 transition-opacity duration-200 motion-reduce:transition-none",
+          "nav-mobile-backdrop absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
           open ? "opacity-100" : "opacity-0",
         )}
       />
@@ -59,7 +60,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
         aria-modal="true"
         aria-label="Menu"
         className={cn(
-          "nav-menu-surface absolute inset-y-0 right-0 flex w-[min(100%,400px)] flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "nav-menu-surface nav-mobile-drawer absolute inset-y-0 right-0 flex flex-col transition-transform ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
@@ -71,7 +72,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
             className="nav-text flex h-10 w-10 items-center justify-center rounded-full nav-hover-bg"
             aria-label="Close menu"
           >
-            <CloseIcon size={18} />
+            <CloseIcon size={18} className="nav-drawer-close-icon" />
           </button>
         </div>
 
@@ -82,7 +83,7 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
             onClick={onClose}
             className={(active) =>
               cn(
-                "flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium",
+                "nav-mobile-drawer-link flex min-h-11 items-center px-3 font-medium",
                 active ? "bg-ivory text-forest-deep" : "text-ink hover:bg-cream",
               )
             }
@@ -125,7 +126,12 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
             </Link>
           </Accordion>
 
-          <Accordion title="About Us" defaultOpen={pathname.startsWith("/about")}>
+          <Accordion
+            title="About Us"
+            href="/about/who-we-are"
+            onNavigate={onClose}
+            defaultOpen={pathname.startsWith("/about")}
+          >
             {aboutNavigation.map((item) => (
               <Link
                 key={item.id}
@@ -159,10 +165,10 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
           </Accordion>
         </div>
 
-        <div className="space-y-2 border-t border-line p-4">
+        <div className="nav-mobile-drawer-actions border-t border-line p-4">
+          <OffersButton className="nav-offer-button--mobile-full" onClick={onClose} />
           <CreateQueryButton variant="mobile" onClick={onClose} />
-          <OffersButton className="h-11 w-full justify-center" onClick={onClose} />
-          <div className="flex items-center gap-2 pt-1"><AgentAccessMenu /></div>
+          <AgentAccessMenu fullWidth onAction={onClose} />
         </div>
       </aside>
     </div>
@@ -171,10 +177,14 @@ export function MobileNavigation({ open, onClose }: MobileNavigationProps) {
 
 function Accordion({
   title,
+  href,
+  onNavigate,
   children,
   defaultOpen = false,
 }: {
   title: string;
+  href?: string;
+  onNavigate?: () => void;
   children: ReactNode;
   defaultOpen?: boolean;
 }) {
@@ -183,19 +193,44 @@ function Accordion({
 
   return (
     <div className="border-b border-line/80">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center justify-between px-3 text-[15px] font-medium text-ink"
-      >
-        {title}
-        <ChevronDownIcon
-          size={16}
-          className={cn("text-ink-soft transition-transform duration-200", open && "rotate-180")}
-        />
-      </button>
+      {href ? (
+        <div className="flex min-h-12 w-full items-center justify-between">
+          <Link
+            to={href}
+            onClick={onNavigate}
+            className="nav-mobile-drawer-link flex min-h-12 flex-1 items-center px-3 font-medium text-ink"
+          >
+            {title}
+          </Link>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={`Toggle ${title} submenu`}
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-ivory hover:text-ink"
+          >
+            <ChevronDownIcon
+              size={16}
+              className={cn("transition-transform duration-200", open && "rotate-180")}
+            />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className="nav-mobile-drawer-link flex min-h-12 w-full items-center justify-between px-3 font-medium text-ink"
+        >
+          {title}
+          <ChevronDownIcon
+            size={16}
+            className={cn("text-ink-soft transition-transform duration-200", open && "rotate-180")}
+          />
+        </button>
+      )}
       <div id={panelId} hidden={!open} className="pb-2">
         {children}
       </div>

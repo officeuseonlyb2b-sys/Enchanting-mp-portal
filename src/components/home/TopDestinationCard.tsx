@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Link } from "../../router/Router";
 import type { Destination } from "../../types";
 import { getDestinationVideo } from "../../data/destinationVideos";
@@ -31,7 +31,7 @@ interface TopDestinationCardProps {
   onHoverEnd: () => void;
 }
 
-export function TopDestinationCard({
+function TopDestinationCardInner({
   destination,
   position,
   isHovered,
@@ -184,3 +184,14 @@ export function TopDestinationCard({
     </Link>
   );
 }
+
+export const TopDestinationCard = memo(
+  TopDestinationCardInner,
+  (prev, next) =>
+    prev.destination === next.destination &&
+    prev.position === next.position &&
+    prev.isHovered === next.isHovered &&
+    prev.isDimmed === next.isDimmed &&
+    prev.isMobileActive === next.isMobileActive &&
+    prev.variant === next.variant,
+);

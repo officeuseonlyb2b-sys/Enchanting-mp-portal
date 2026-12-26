@@ -2,7 +2,11 @@ import { useCallback, useState, type KeyboardEvent } from "react";
 import { experientialStays } from "../../../data/experientialStays";
 import { EditorialSectionHeading } from "../EditorialSectionHeading";
 import { PremiumTilt } from "../../ui/PremiumTilt";
+import { HotelLoop } from "../HotelLoop";
 import { Link } from "../../../router/Router";
+
+// Renders DigitalOcean CDN cover.webp URLs; missing covers stay transparent via onError.
+const HAS_LOCAL_STAY_PHOTOS = true;
 
 export default function ExperientialStays() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -40,7 +44,8 @@ export default function ExperientialStays() {
     : `/create-query?notes=${encodeURIComponent(`Inquiry regarding ${active.name}, ${active.location}`)}`;
 
   return (
-    <section className="es-section" aria-label="Experiential Stays">
+    <section className="es-section" data-emp-scene={activeIndex % 3} aria-label="Experiential Stays">
+      <div className="emp-wings" aria-hidden="true"><i /><i /><i /></div>
       <div className="lx-container">
         {/*
           Master EditorialSectionHeading:
@@ -51,7 +56,7 @@ export default function ExperientialStays() {
           eyebrow="CURATED PRIVATE RETREATS"
           scriptWord="Experiential"
           title="Stays"
-          intro="Five private retreats, each chosen for character rather than category — a fort, a palace, two lodges and a camp, shown one story at a time."
+          intro="Six private retreats, each chosen for character rather than category — palaces, a fort, lodges and a camp, shown one story at a time."
         />
 
         <div className="es-stage">
@@ -67,7 +72,7 @@ export default function ExperientialStays() {
               aria-label={`${active.name}, ${active.location}`}
             >
               <div className="es-frame-media">
-                {experientialStays.map((stay, index) => (
+                {HAS_LOCAL_STAY_PHOTOS && experientialStays.map((stay, index) => (
                   <img
                     key={stay.id}
                     src={stay.image}
@@ -80,6 +85,7 @@ export default function ExperientialStays() {
                     }}
                   />
                 ))}
+                <HotelLoop id={active.id} className="es-img is-active" />
               </div>
               <div className="es-frame-scrim" />
               <div className="es-frame-meta">

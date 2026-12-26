@@ -173,7 +173,7 @@ export function OfferingsPremiumView({
     '--op-shadow': config.palette.shadow,
     '--op-max-width': config.layout.maxWidth,
     '--op-hero-height': config.hero.height,
-    '--op-hero-image': `url("${config.hero.image}")`,
+    '--op-hero-image': config.hero.image ? `url("${config.hero.image}")` : 'none',
     '--op-hero-position': config.hero.imagePosition,
     '--op-hero-tint': config.hero.tintOpacity,
     '--op-section-gap': config.layout.sectionGap,
