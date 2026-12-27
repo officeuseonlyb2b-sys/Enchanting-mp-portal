@@ -240,3 +240,23 @@
 @media(prefers-reduced-motion:reduce){
   .emp-card,.ef-card--revealed,.ef-show-all-chevron,.ef-dl-card,.ef-card-fs-btn{transition:none;animation:none}
 }
+
+/* Keep different vehicle silhouettes aligned within the carousel. */
+.emp-card .emp-card__media {
+  padding: clamp(8px, 1.25vw, 20px);
+  background: radial-gradient(ellipse at 50% 38%, #fff 20%, #f6f1e6 84%);
+}
+.emp-card .emp-card__media img {
+  object-fit: contain;
+  object-position: center 58%;
+  border-radius: 12px;
+}
+.emp-card--active .emp-card__surface {
+  border-color: #ba9144;
+  box-shadow: 0 20px 42px -17px rgba(12,53,42,.48), 0 0 0 3px #fff9;
+}
+.emp-card .emp-card__surface:focus-visible { outline: 3px solid #174c3d; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .emp-card .emp-card__media img { transition: transform .4s ease; }
+  .emp-card--active .emp-card__surface:hover img { transform: scale(1.035); }
+}
