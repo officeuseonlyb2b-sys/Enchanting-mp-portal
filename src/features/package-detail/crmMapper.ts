@@ -41,7 +41,7 @@ function mapMedia(payload: CrmPublicPayload): JourneyMedia {
 function mapItineraryDay(day: CrmPublicPayload['itineraries'][number]): JourneyDay {
   return {
     dayLabel: day.dayLabel ?? '',
-    title: day.title ?? '',
+    title: [Reflect.get(day, 'cityName'), Reflect.get(day, 'city_name'), Reflect.get(day, 'city'), day.title].find((value): value is string => typeof value === 'string' && !!value.trim()) ?? '',
     body: day.body ?? '',
   };
 }
