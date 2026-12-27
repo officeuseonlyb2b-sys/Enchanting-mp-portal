@@ -21,6 +21,7 @@ function notifySubscribers(next: AgentAuthSnapshot) {
 
 function subscribeAgentAuth(cb: (snap: AgentAuthSnapshot) => void) {
   subscribers.add(cb);
+  cb(sharedSnapshot);
 
   if (!activeAuthSubscription) {
     const client = getPortalAgentAuthClient();
@@ -53,6 +54,12 @@ function subscribeAgentAuth(cb: (snap: AgentAuthSnapshot) => void) {
   };
 }
 
+export function usePortalAgent() {
+  const [snapshot, setSnapshot] = useState(sharedSnapshot);
+  useEffect(() => subscribeAgentAuth(setSnapshot), []);
+  return snapshot;
+}
+
 export type AgentAccessMenuProps = {
   compact?: boolean;
   iconOnly?: boolean;
@@ -69,11 +76,11 @@ export function AgentAccessMenu({
   onAction,
 }: AgentAccessMenuProps) {
   const navigate = useNavigate();
-  const [{ user, approved }, setAuth] = useState<AgentAuthSnapshot>(sharedSnapshot);
+  const { user, approved } = usePortalAgent();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => subscribeAgentAuth(setAuth), []);
+
 
   useEffect(() => {
     if (!open) return;
