@@ -14,9 +14,9 @@ import {
 import PremiumJourneyTimeline from './PremiumJourneyTimeline';
 import './CompactPackageDetailView.css';
 
-const SECTION_IDS = ['highlights', 'itinerary', 'included', 'excluded', 'notes', 'pricing'] as const;
+const SECTION_IDS = ['itinerary', 'included', 'excluded', 'notes', 'pricing'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
-type NavSectionId = 'highlights' | 'itinerary' | 'inclusions' | 'notes' | 'pricing';
+type NavSectionId = 'itinerary' | 'inclusions' | 'notes' | 'pricing';
 
 export type CompactPackageDetailViewProps = {
   /** Existing public-safe record already loaded by packageService (NOT confidential pricing). */
@@ -98,7 +98,40 @@ function Entries({ items, kind }: { items: string[]; kind: 'highlight' | 'includ
 function DayPhotoCarousel({ day, dayIndex }: { day: CompactDay; dayIndex: number }) {
   const [currentPhoto, setCurrentPhoto] = useState(0);
   const [broken, setBroken] = useState(false);
-  const photos = day.photos;
+  const [gallery, setGallery] = useState<CompactDay['photos']>([]);
+  const photos = gallery.length ? gallery : day.photos;
+  useEffect(() => {
+    let live = true;
+    setGallery([]);
+    void Promise.all([
+      import('../../destination-gallery/staticCatalogGalleryRepository'),
+      import('../../../data/destinationMediaCatalogue'),
+    ]).then(async ([{ StaticCatalogGalleryRepository }, { destinationMediaCatalogue }]) => {
+      const route = ' ' + day.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+      const cities = Object.keys(destinationMediaCatalogue)
+        .map(slug => ({ slug, pos: route.indexOf(' ' + slug.replace(/-/g, ' ') + ' ') }))
+        .filter(city => city.pos >= 0).sort((a, b) => a.pos - b.pos);
+      const repo = new StaticCatalogGalleryRepository();
+      const groups = await Promise.all(cities.map(async ({ slug }) => {
+        const result = await repo.getGalleryByDestinationSlug(slug);
+        return result.items.map(item => ({ src: item.image, alt: item.alt || day.title }));
+      }));
+      if (live && groups.flat().length) {
+        setCurrentPhoto(0);
+        setBroken(false);
+        setGallery(groups.flat());
+      }
+    }).catch(() => { /* Keep the published day photos if the catalogue is unavailable. */ });
+    return () => { live = false; };
+  }, [day.title, day.id]);
+  useEffect(() => {
+    if (photos.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => {
+      setCurrentPhoto(previous => (previous + 1) % photos.length);
+      setBroken(false);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [photos.length, currentPhoto, day.id]);
 
   useEffect(() => {
     setCurrentPhoto(0);
@@ -279,10 +312,9 @@ export function CompactPackageDetailView({
       if (fact.title.toLowerCase() === 'overview' && /not been added to the published package/i.test(fact.description)) fact.description = publishedOverview;
     }
   }
-  const [activeSection, setActiveSection] = useState<NavSectionId>('highlights');
+  const [activeSection, setActiveSection] = useState<NavSectionId>('itinerary');
 
   // Accordion open states
-  const [highlightsOpen, setHighlightsOpen] = useState(false);
   const [inclusionsOpen, setInclusionsOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
 
@@ -290,7 +322,6 @@ export function CompactPackageDetailView({
   const navRef = useRef<HTMLElement>(null);
 
   const sections: Array<{ id: NavSectionId; label: string }> = [
-    { id: 'highlights', label: 'Highlights' },
     { id: 'itinerary', label: 'Itinerary' },
     { id: 'inclusions', label: 'Inclusions / Exclusion' },
     { id: 'notes', label: 'Please Notes' },
@@ -337,10 +368,6 @@ export function CompactPackageDetailView({
           id: 'cpd-itinerary',
           getSection: () => 'itinerary',
         },
-        {
-          id: 'cpd-highlights',
-          getSection: () => 'highlights',
-        },
       ];
 
       for (const cfg of sectionConfigs) {
@@ -355,8 +382,7 @@ export function CompactPackageDetailView({
         }
       }
 
-      // Above highlights (in hero or intro): default to highlights
-      setActiveSection('highlights');
+      setActiveSection('itinerary');
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -372,9 +398,7 @@ export function CompactPackageDetailView({
 
   const navigate = (section: NavSectionId) => {
     // Automatically expand target accordion if navigating to it, without closing other sections
-    if (section === 'highlights') {
-      setHighlightsOpen(true);
-    } else if (section === 'inclusions') {
+    if (section === 'inclusions') {
       setInclusionsOpen(true);
     } else if (section === 'notes') {
       setNotesOpen(true);
@@ -424,7 +448,7 @@ export function CompactPackageDetailView({
         style={
           pkg.hero && heroImageLoaded
             ? {
-                backgroundImage: `linear-gradient(90deg,rgba(2,31,22,.92),rgba(3,28,22,.18)),linear-gradient(0deg,rgba(2,25,19,.82),transparent 40%),url(${JSON.stringify(pkg.hero.src)})`,
+                backgroundImage: `linear-gradient(90deg,rgba(2,31,22,.72),transparent 72%),linear-gradient(0deg,rgba(2,25,19,.45),transparent 40%),url(${JSON.stringify(pkg.hero.src)})`,
               }
             : undefined
         }
@@ -501,16 +525,6 @@ export function CompactPackageDetailView({
             </button>
           ))}
         </nav>
-
-        <Accordion
-          id="highlights"
-          title="Highlights of the Tour"
-          symbol="☷"
-          isOpen={highlightsOpen}
-          onToggle={() => setHighlightsOpen((prev) => !prev)}
-        >
-          <Entries items={pkg.highlights} kind="highlight" />
-        </Accordion>
 
         <section className="cpd-card cpd-section" id="cpd-itinerary">
           <div className="cpd-panel-heading">
