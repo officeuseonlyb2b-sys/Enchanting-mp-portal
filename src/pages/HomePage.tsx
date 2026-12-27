@@ -1,3 +1,5 @@
+import { usePortalAgent } from "../components/navigation/AgentAccessMenu";
+import { useRouter } from "../router/Router";
 import { Link } from "../router/Router";
 import { LimitedOfferHero } from "../components/home/LimitedOfferHero";
 import { HomeAgentAccess } from "../components/home/HomeAgentAccess";
@@ -19,12 +21,14 @@ import { PartnerVoicesSection } from "../components/home/PartnerVoicesSection";
 import { LivingMapDrawer } from "../components/navigation/LivingMapDrawer";
 
 export function HomePage() {
+  const { user, approved } = usePortalAgent();
+  const { hash } = useRouter();
   return (
     <div className="home-page">
-      <LivingMapDrawer />
+      {approved && <LivingMapDrawer />}
       <div className="emp-home-hero-with-auth">
         <LimitedOfferHero />
-        <HomeAgentAccess />
+        {!user && ["#agent-access", "#agent-register"].includes(hash) && <HomeAgentAccess />}
       </div>
 
       <KnowMadhyaPradeshSection />
@@ -35,6 +39,7 @@ export function HomePage() {
       {/* ── Map the Heart of India ───────────────────────────────────────────── */}
       <MapSection />
 
+      {approved && <>
       <WhatWeOfferSection />
 
       <TopDestinationsSection />
@@ -75,6 +80,7 @@ export function HomePage() {
           </Link>
         </div>
       </section>
+      </>}
     </div>
   );
 }
